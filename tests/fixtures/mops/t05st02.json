@@ -1,0 +1,19 @@
+{
+  "code": 200,
+  "message": "查詢成功",
+  "result": {
+    "titles": [
+      {"main": "發言日期"},
+      {"main": "發言時間"},
+      {"main": "公司代號"},
+      {"main": "公司名稱"},
+      {"main": "主旨"},
+      {"main": "詳細資料"}
+    ],
+    "data": [
+      ["115/10/21", "17:32:37", "3712", "永崴投控", "公告本公司115年第一次\r\n股東臨時會重要決議事項",
+       {"apiName": "t05st02_detail",
+        "parameters": {"companyId": "3712", "marketKind": "otc", "enterDate": "1151021", "serialNumber": "1"}}]
+    ]
+  }
+}

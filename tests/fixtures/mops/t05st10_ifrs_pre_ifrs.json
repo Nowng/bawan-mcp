@@ -1,0 +1,8 @@
+{
+  "code": 200,
+  "message": "查詢成功",
+  "result": {
+    "marketKindName": "上市",
+    "yymm": "09812"
+  }
+}
