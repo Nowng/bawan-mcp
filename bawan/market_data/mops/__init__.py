@@ -7,7 +7,8 @@ which register the mops-tagged tools onto the shared registrar.
 
 from typing import TYPE_CHECKING, Optional
 
-from . import dividend
+from . import dividend, financial_statements, investor_conference, major_news, monthly_revenue, \
+    treasury_guarantees
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ...platform.api_client import TWSEAPIClient
@@ -17,3 +18,8 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"] = None) -> None:
     """Register the MOPS tools with the MCP instance."""
     dividend.register_tools(registrar, client)
+    financial_statements.register_tools(registrar, client)
+    investor_conference.register_tools(registrar, client)
+    major_news.register_tools(registrar, client)
+    monthly_revenue.register_tools(registrar, client)
+    treasury_guarantees.register_tools(registrar, client)
