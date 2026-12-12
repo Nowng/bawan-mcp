@@ -6,9 +6,9 @@ Tool modules (``company/``, ``history/``, ``market/``, ``otc/``, ``mops/``, ``et
 sub-package holds non-tool domain helpers (market snapshot, price series) that those tools consume.
 
 As of P2a the C1/C2 services plus the ``company/`` (listing), ``market/``, ``trading/``,
-``mops/``, ``etf/`` and ``realtime/`` tool groups have landed; later Phase-D integration adds
-``history/``, ``otc/``, ``macro/`` and the company custom tools and extends ``register_tools``.
-The function must exist regardless: ``register_all_tools`` discovers every
+``mops/``, ``etf/``, ``realtime/`` and ``macro/`` tool groups have landed; later Phase-D
+integration adds ``history/``, ``otc/`` and the company custom tools and extends
+``register_tools``. The function must exist regardless: ``register_all_tools`` discovers every
 ``bawan/<domain>/`` package and fails fast if one lacks ``register_tools``.
 """
 
@@ -26,10 +26,11 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     requires every discovered domain package to expose ``register_tools`` — does not fail fast
     on this domain.
     """
-    from . import company, etf, market, mops, realtime, trading
+    from . import company, etf, macro, market, mops, realtime, trading
 
     company.register_tools(registrar, client)
     etf.register_tools(registrar, client)
+    macro.register_tools(registrar, client)
     market.register_tools(registrar, client)
     mops.register_tools(registrar, client)
     realtime.register_tools(registrar, client)
