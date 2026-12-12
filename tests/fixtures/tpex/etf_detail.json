@@ -1,0 +1,26 @@
+{
+  "stat": "ok",
+  "date": "20261022",
+  "tables": [
+    {
+      "title": "商品規格",
+      "fields": ["名稱", "ETF簡稱", "證券代號", "ETF類別", "上櫃日期", "基金經理公司", "標的指數", "管理費", "保管費",
+                 "基金經理公司網站"],
+      "data": [
+        ["元大富櫃50ETF", "元大富櫃50", "006201", "指數型", "100/01/27", "元大證券投資信託顧問股份有限公司",
+         "富櫃50指數", "0.25%", "0.03%",
+         "<a href=\"http://www.yuantaetfs.com/\" target=\"_blank\">http://www.yuantaetfs.com/</a>"]
+      ]
+    },
+    {
+      "title": "申購買回清單PCF",
+      "fields": [""],
+      "data": [["<a href=\"http://www.yuantaetfs.com/pcf\">http://www.yuantaetfs.com/pcf</a>"]]
+    },
+    {
+      "title": "標的指數資訊",
+      "fields": ["指數名稱", "指數代號"],
+      "data": [["富櫃50指數", "CVS50"]]
+    }
+  ]
+}
