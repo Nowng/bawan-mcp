@@ -1,0 +1,289 @@
+"""Company basic information tools."""
+
+from typing import Optional
+from fastmcp import FastMCP
+from ...platform.api_client import TWSEAPIClient
+from ...platform.factory import MSG_NO_DATA
+from ...platform.formatters import format_list_response, format_meaningful_fields_only, has_meaningful_data, truncate
+from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, MSG_NO_MATCHING_DATA, Page
+from ...platform.params import Limit, Offset
+from ...platform.decorators import handle_api_errors
+
+def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+    """Register company basic info tools with the MCP instance."""
+
+    _client = client or TWSEAPIClient.get_instance()
+
+    # --- Complex tools with custom logic ---
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_company_board_insufficient_shares(name: str = "", limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢上市公司董事、監察人持股不足法定成數彙總表。
+
+        Args:
+            name: 公司名稱關鍵字（選填）
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        data = _client.fetch_data("/opendata/t187ap08_L")
+        if not data:
+            return MSG_NO_DATA.format(data_type="董監事持股不足法定成數")
+
+        deficient = [
+            item for item in data
+            if item.get("全體董事不足股數", "") or item.get("全體監察人不足股數", "")
+        ]
+        if name:
+            deficient = [d for d in deficient if name in d.get("公司名稱", "")]
+
+        def formatter(item):
+            company_code = item.get("公司代號", "N/A")
+            company_name = item.get("公司名稱", "N/A")
+            parts = []
+            if item.get("全體董事不足股數", ""):
+                parts.append(f"董事不足 {item['全體董事不足股數']} 股")
+            if item.get("全體監察人不足股數", ""):
+                parts.append(f"監察人不足 {item['全體監察人不足股數']} 股")
+            return f"- {company_name} ({company_code}): {', '.join(parts)}\n"
+
+        return format_list_response(deficient, "董監事持股不足法定成數資料", formatter, limit=limit, offset=offset)
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_companies_with_independent_directors(name: str = "", limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢上市公司獨立董監事兼任情形彙總表。
+
+        Args:
+            name: 公司名稱關鍵字（選填）
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        data = _client.fetch_data("/opendata/t187ap30_L")
+        if not data:
+            return MSG_NO_DATA.format(data_type="上市公司獨立董監事兼任情形")
+
+        companies: dict = {}
+        for item in data:
+            code = item.get("公司代號", "N/A")
+            company_name = item.get("公司名稱", "N/A")
+            if code != "N/A":
+                companies[code] = company_name
+
+        sorted_companies = sorted(companies.items())
+        if name:
+            sorted_companies = [(c, n) for c, n in sorted_companies if name in n]
+            if not sorted_companies:
+                return MSG_NO_MATCHING_DATA.format(data_type="上市公司獨立董監事兼任情形")
+
+        paged = Page(limit, offset).take(sorted_companies)
+        if paged.past_end:
+            return paged.out_of_range("具有獨立董監事資料的上市公司")
+
+        header = f"共有 {paged.total} 家公司具有獨立董監事資料"
+        if paged.span():
+            header += f"（{paged.span()}）"
+        header += "：\n\n"
+
+        result = header + "".join(f"- {company_name} ({code})\n" for code, company_name in paged.rows)
+        if paged.more():
+            result += "\n" + paged.more()
+        return result
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_companies_with_csr_reports_103(limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢民國103年應編製及申報企業社會責任報告書之公司。
+
+        Args:
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        # TWSE 已下架這份 2015 年的靜態資料集：端點回 302 導向自家 /404.html。
+        # 這裡是唯一保留在地捕捉的地方——來源確定不存在，而非暫時故障，
+        # 回一句「查詢失敗」對使用者沒有幫助，不如直接指路。其餘端點一律讓
+        # 例外往上傳，避免故障被偽裝成查無資料。
+        unavailable = (
+            "查無 103 年度 CSR 報告名單：來源端點已由 TWSE 下架（轉址至 404）。\n"
+            "建議改查近年永續報告（ESG）相關端點，或至公司官網/公告查詢。"
+        )
+        try:
+            data = _client.fetch_data("/static/20151104/CSR103")
+        except ValueError:
+            return unavailable
+        if not data:
+            return unavailable
+
+        valid = [it for it in data if isinstance(it, dict) and has_meaningful_data(it, ["公司代號", "公司名稱"])]
+        if not valid:
+            return "查無有效的公司名單（欄位皆為空或 N/A）。\n請稍後再試或改查其他相關來源。"
+
+        def formatter(item):
+            return f"- {item.get('公司名稱', 'N/A')} ({item.get('公司代號', 'N/A')})\n"
+
+        return format_list_response(valid, "103年度需編製CSR報告書公司", formatter, limit=limit, offset=offset)
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_company_board_insufficient_shares_consecutive() -> str:
+        """查詢上市公司董事、監察人持股不足法定成數連續達3個月以上彙總表。"""
+        data = _client.fetch_data("/opendata/t187ap10_L")
+        if not data:
+            return MSG_NO_DATA.format(data_type="")
+
+        result = "董監事持股不足法定成數連續達 3 個月以上的公司：\n\n"
+        for item in data:
+            for month_field in ["連續不足達3個月", "連續不足達4個月", "連續不足達5個月",
+                                "連續不足達6個月", "連續不足達7個月", "連續不足達8個月",
+                                "連續不足達9個月", "連續不足達10個月", "連續不足達11個月",
+                                "連續不足達12個月", "連續不足逾1年以上"]:
+                codes = item.get(month_field, "")
+                if codes and codes.strip():
+                    result += f"{month_field}: {codes}\n"
+        return result
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_company_shareholder_meeting_announcements(name: str = "", limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢上市公司股東會公告-召集股東常(臨時)會公告資料彙總表(95年度起適用)。
+
+        Args:
+            name: 公司名稱關鍵字（選填）
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        data = _client.fetch_data("/opendata/t187ap38_L")
+        if not data:
+            return MSG_NO_DATA.format(data_type="上市公司股東會公告")
+
+        filtered = [
+            it for it in data
+            if isinstance(it, dict) and has_meaningful_data(it, [
+                "公司代號", "公司名稱", "股東常(臨時)會日期-日期", "股東常(臨時)會日期-常或臨時"
+            ])
+        ]
+        if not filtered:
+            return "查無有效的股東會公告資料。"
+
+        if name:
+            filtered = [d for d in filtered if name in d.get("公司名稱", "")]
+
+        def formatter(item):
+            company_code = item.get("公司代號", "N/A")
+            company_name = item.get("公司名稱", "N/A")
+            meaningful_fields = format_meaningful_fields_only(item, ["公司代號", "公司名稱", "出表日期"])
+            result = f"【{company_name} ({company_code})】\n"
+            if meaningful_fields:
+                indented = "\n".join(f"   {line}" for line in meaningful_fields.split("\n") if line.strip())
+                result += f"{indented}\n"
+            return result + "\n"
+
+        return format_list_response(filtered, "上市公司股東會公告資料", formatter, limit=limit, offset=offset)
+
+    @mcp.tool
+    @handle_api_errors(use_code_param=True)
+    def get_company_shareholder_meeting_announcements_by_code(code: str) -> str:
+        """根據股票代號查詢上市公司股東會公告-召集股東常(臨時)會公告資料彙總表。"""
+        data = _client.fetch_company_data("/opendata/t187ap38_L", code)
+        if not data:
+            return f"查無股票代碼 {code} 的股東會公告資料。"
+
+        if not has_meaningful_data(data, [
+            "公司代號", "公司名稱", "股東常(臨時)會日期-日期", "股東常(臨時)會日期-常或臨時"
+        ]):
+            return f"股票代碼 {code} 的股東會公告資料無效或不完整。"
+
+        company_name = data.get("公司名稱", "N/A")
+        company_code = data.get("公司代號", code)
+        result = f"{company_name} ({company_code}) 股東會公告資訊：\n\n"
+        meaningful_fields = format_meaningful_fields_only(data, ["公司代號", "公司名稱", "出表日期"])
+        result += meaningful_fields if meaningful_fields else "無其他詳細資訊。"
+        return result
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_company_shareholder_meeting_dates(name: str = "", limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢上市公司召開股東常(臨時)會日期、地點及採用電子投票情形等資料彙總表。
+
+        Args:
+            name: 公司名稱關鍵字（選填）
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        data = _client.fetch_data("/opendata/t187ap41_L")
+        if not data:
+            return MSG_NO_DATA.format(data_type="上市公司股東會日期地點電子投票")
+
+        filtered = [
+            it for it in data
+            if isinstance(it, dict) and has_meaningful_data(it, [
+                "公司代號", "公司名稱", "開會日期", "開會地點", "是否採電子投票"
+            ])
+        ]
+        if not filtered:
+            return "查無有效的股東會日期/地點/電子投票資料。"
+
+        if name:
+            filtered = [d for d in filtered if name in d.get("公司名稱", "")]
+
+        def formatter(item):
+            company_code = item.get("公司代號", "N/A")
+            company_name = item.get("公司名稱", "N/A")
+            meeting_date = item.get("開會日期", "N/A")
+            location = item.get("開會地點", "N/A")
+            electronic_voting = item.get("是否採電子投票", "N/A")
+            meeting_type = item.get("股東常(臨時)會", "N/A")
+            return f"- {company_name} ({company_code}): {meeting_type} - {meeting_date} at {location}, 電子投票: {electronic_voting}\n"
+
+        return format_list_response(filtered, "上市公司股東會日期地點電子投票資料", formatter, limit=limit, offset=offset)
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_companies_with_business_scope_changes(name: str = "", limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢上市公司經營權及營業範圍異(變)動專區-營業範圍重大變更公司。
+
+        Args:
+            name: 公司名稱關鍵字（選填）
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        data = _client.fetch_data("/opendata/t187ap25_L")
+        if not data:
+            return MSG_NO_DATA.format(data_type="上市公司營業範圍重大變更")
+
+        valid_data = [item for item in data if item.get("公司代號") and item.get("公司名稱")]
+        if not valid_data:
+            return MSG_NO_DATA.format(data_type="上市公司營業範圍重大變更")
+
+        if name:
+            valid_data = [d for d in valid_data if name in d.get("公司名稱", "")]
+
+        def formatter(item):
+            company_code = item.get("公司代號", "N/A")
+            company_name = item.get("公司名稱", "N/A")
+            year = item.get("年度", "N/A")
+            quarter = item.get("季別", "N/A")
+            description = item.get("營業範圍重大變更說明", "")
+            result = f"- {company_name} ({company_code}): {year}Q{quarter}\n"
+            if description:
+                result += f"  變更說明: {truncate(description)}\n"
+            return result
+
+        return format_list_response(valid_data, "上市公司營業範圍重大變更資料", formatter, limit=limit, offset=offset)
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_company_board_pledged_shares() -> str:
+        """查詢上市公司董事、監察人質權設定占董事及監察人實際持有股數彙總表。"""
+        data = _client.fetch_data("/opendata/t187ap09_L")
+        if not data:
+            return MSG_NO_DATA.format(data_type="")
+
+        result = "董監事質權設定占實際持有股數資料：\n\n"
+        for item in data:
+            percentage_range = item.get("百分比", "N/A")
+            companies_text = item.get("公司名稱", "")
+            if companies_text:
+                result += f"質權比例 {percentage_range}%：\n{companies_text}\n\n"
+        return result
+

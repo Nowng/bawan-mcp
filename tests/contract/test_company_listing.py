@@ -10,11 +10,16 @@ import json
 
 from fastmcp import FastMCP
 
-from bawan.market_data.company import register_tools
+# Ruling (D2-register-count): D1's exact-count assertion is scoped to the LISTING MODULE
+# (not the package) because D2 legitimately extends ``company/__init__.py`` to delegate to
+# basic_info/esg/financials/news as well (19 package-level tools). The package-level wiring is
+# covered by each module's own exact-count contract test; a package-total assertion would be
+# brittle against future group additions.
 from bawan.market_data.company.listing import (
     LISTING_TOOLS,
     _date,
     normalize_local_application,
+    register_tools,
 )
 from bawan.platform.api_client import TWSEAPIClient
 from bawan.platform.factory import MSG_NO_DATA, create_list_tool
