@@ -5,9 +5,9 @@ Each returns the latest trading day when ``date`` is omitted and any past date o
 The day-trading and index tools replace OpenAPI versions (/exchangeReport/TWTB4U,
 /exchangeReport/MI_INDEX) that only covered the latest day with fewer columns.
 
-P2a note: the 當日沖銷交易 sub-tool (``get_daily_day_trading_targets``, TWTB4U) is deferred to
-P2c — the twtb4u source is not yet ported — so only the ex-right results and index-board
-tools land here.
+P2a note: the 當日沖銷交易 sub-tool (``get_daily_day_trading_targets``, TWTB4U) remains deferred —
+its source gateway (``bawan/sources/twse/twtb4u.py``) landed in P2c, but the tool backfill is
+unscheduled — so only the ex-right results and index-board tools land here.
 """
 
 from datetime import datetime

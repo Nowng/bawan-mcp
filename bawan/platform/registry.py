@@ -54,7 +54,7 @@ SOURCES: Dict[str, str] = {
 SOURCE_TAGS: Dict[str, FrozenSet[str]] = {
     "bawan.market_data": frozenset({"twse", "tpex"}),       # price series and snapshots of both markets
     "bawan.derivatives": frozenset({"taifex"}),
-    "bawan.chips": frozenset({"tdcc", "twse"}),             # 三大法人、融資融券、當沖
+    "bawan.chips": frozenset({"tdcc", "twse", "tpex", "mops"}),  # 三大法人、融資融券、當沖、集保、內部人、OTC 法人
     "bawan.technical": frozenset({"twse", "tpex"}),         # computed from market data
     "bawan.screening": frozenset({"twse", "tpex"}),
     "bawan.backtest": frozenset({"twse", "tpex"}),
