@@ -5,9 +5,9 @@ Tool modules (``company/``, ``history/``, ``market/``, ``otc/``, ``mops/``, ``et
 ``trading/``, ``realtime/``) register MCP tools through :func:`register_tools`; the ``services/``
 sub-package holds non-tool domain helpers (market snapshot, price series) that those tools consume.
 
-As of P2a the C1/C2 services plus the ``company/`` (listing + custom), ``history/``,
-``market/``, ``trading/``, ``mops/``, ``etf/``, ``realtime/`` and ``macro/`` tool groups
-have landed; later Phase-D integration adds ``otc/`` and extends ``register_tools``. The function must exist regardless: ``register_all_tools`` discovers every
+As of P2a the C1/C2 services plus the ``company/`` (listing + custom), ``history/``, ``market/``,
+``otc/``, ``trading/``, ``mops/``, ``etf/``, ``realtime/`` and ``macro/`` tool groups have landed.
+The function must exist regardless: ``register_all_tools`` discovers every
 ``bawan/<domain>/`` package and fails fast if one lacks ``register_tools``.
 """
 
@@ -25,7 +25,7 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     requires every discovered domain package to expose ``register_tools`` — does not fail fast
     on this domain.
     """
-    from . import company, etf, history, macro, market, mops, realtime, trading
+    from . import company, etf, history, macro, market, mops, otc, realtime, trading
 
     company.register_tools(registrar, client)
     etf.register_tools(registrar, client)
@@ -33,5 +33,6 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     macro.register_tools(registrar, client)
     market.register_tools(registrar, client)
     mops.register_tools(registrar, client)
+    otc.register_tools(registrar, client)
     realtime.register_tools(registrar, client)
     trading.register_tools(registrar, client)
