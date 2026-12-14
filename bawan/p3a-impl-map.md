@@ -102,16 +102,18 @@ Mirror maverick's three backtesting contracts into `bawan-mcp/pyproject.toml`
 2. `Bawan backtest core never imports other domains` — independent modules:
    `bawan.backtest.{engine,optimization,analysis,config,types}` and
    `bawan.backtest.strategies[.*]`; forbidden: `bawan.market_data`, `bawan.screening`,
-   `bawan.portfolio`, `bawan.technical`, `bawan.chips`, `bawan.derivatives`,
-   `bawan.research` (mirrors maverick :283-287, extended with the bawan domains that exist).
+   `bawan.portfolio` ONLY — exact mirror of maverick's "The backtesting core never imports
+   domains" contract (maverick pyproject, forbidden_modules = market_data/screening/portfolio).
+   NOT extended to technical/chips/derivatives/research: the reference legitimately allows
+   core→technical (`strategies/ml/feature_engineering.py:23` imports the pandas indicators;
+   in bawan this maps to `bawan.technical.frame_indicators` per contract §1).
 3. `Bawan backtest service and tools never import other domains` — independent modules:
    `bawan.backtest.{service,service_ml,service_walk_forward,service_support,tools,tools_ml,
-   tools_support}`; forbidden: same domain list. NOTE: contract 2's forbidden list must NOT
-   include `bawan.technical`... actually it may, since nothing in the core imports it (R4 is
-   TYPE_CHECKING-only in `service.py`, and import-linter ignores TYPE_CHECKING-only imports
-   only when they are truly lazy — verify with `uv run lint-imports`; if contract 2 flags
-   `service.py`→`price_adapter`, move that import under contract 3's sources by splitting the
-   module set, or annotate and record the deviation in the ledger).
+   tools_support}`; forbidden: same list as contract 2. NOTE: `service.py`'s TYPE_CHECKING
+   import of `bawan.technical.price_adapter` is NOT flagged because `bawan.technical` is not
+   in the forbidden set — same policy as the reference (a service-layer seam into another
+   domain stays legal). If `uv run lint-imports` flags anything at Task F, the fix is a
+   documented §1/ledger deviation, NOT a widened forbidden list.
 
 `test_layers.py` (ported to `tests/backtest/`) runs `uv run lint-imports` in a subprocess and
 asserts returncode 0 + "0 broken" — keep verbatim under the R2 rename.
