@@ -47,6 +47,29 @@ layers = [
     "bawan.technical.types",
 ]
 
+[[tool.importlinter.contracts]]
+name = "Bawan backtest layers are forward-only"
+type = "layers"
+layers = [
+    "bawan.backtest.tools : bawan.backtest.tools_ml : bawan.backtest.tools_support",
+    "bawan.backtest.service : bawan.backtest.service_ml : bawan.backtest.service_walk_forward : bawan.backtest.service_support",
+    "bawan.backtest.engine | bawan.backtest.optimization | bawan.backtest.analysis | bawan.backtest.strategies",
+    "bawan.backtest.config",
+    "bawan.backtest.types",
+]
+
+[[tool.importlinter.contracts]]
+name = "Bawan backtest core never imports other domains"
+type = "forbidden"
+source_modules = ["bawan.backtest.engine", "bawan.backtest.optimization", "bawan.backtest.analysis", "bawan.backtest.strategies", "bawan.backtest.config", "bawan.backtest.types"]
+forbidden_modules = ["bawan.market_data"]
+
+[[tool.importlinter.contracts]]
+name = "Bawan backtest service and tools never import other domains"
+type = "forbidden"
+source_modules = ["bawan.backtest.service", "bawan.backtest.service_ml", "bawan.backtest.service_walk_forward", "bawan.backtest.service_support", "bawan.backtest.tools", "bawan.backtest.tools_ml", "bawan.backtest.tools_support"]
+forbidden_modules = []
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
