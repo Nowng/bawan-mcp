@@ -16,6 +16,11 @@ dependencies = [
     # URL scheme at runtime; psycopg2-binary is dev-only (see dev extra below).
     "sqlalchemy[asyncio]>=2.0.50",
     "aiosqlite>=0.22.1",
+    # P3d R3: storage deps — maverick core pins (maverick-mcp/pyproject.toml:27-28).
+    # serde.py imports msgpack at module level; cache.py imports redis.asyncio
+    # lazily in _build_redis_client, but maverick carries redis as a core dep.
+    "redis[hiredis]>=8.0.1",
+    "msgpack>=1.2.1",
 ]
 
 [project.optional-dependencies]
@@ -34,7 +39,10 @@ packages = ["bawan"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["offline: unit/contract test that must not hit a live API"]
+markers = [
+    "offline: unit/contract test that must not hit a live API",
+    "redis: marks tests that require Redis access",
+]
 addopts = "-m 'not integration'"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
