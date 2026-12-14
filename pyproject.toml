@@ -11,10 +11,15 @@ dependencies = [
     "python-dotenv",
     "pydantic",
     "pandas>=2.3",
+    # P3b R2: platform db prerequisites (maverick core pins). Runtime deps stay
+    # driver-free (deviation D2, amended per ruling R2): db.py loads drivers by
+    # URL scheme at runtime; psycopg2-binary is dev-only (see dev extra below).
+    "sqlalchemy[asyncio]>=2.0.50",
+    "aiosqlite>=0.22.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-asyncio>=1.3.0", "import-linter>=2.13", "ruff==0.17.1", "pytest-timeout>=2.4.0"]
+dev = ["pytest", "pytest-asyncio>=1.3.0", "import-linter>=2.13", "ruff==0.17.1", "pytest-timeout>=2.4.0", "psycopg2-binary"]
 # P3a: backtest engine + ML strategies (maverick pins, see maverick-mcp/pyproject.toml).
 # Optional by design: bawan.backtest.tools keeps maverick's availability contract —
 # zero backtesting tools registered (with one clear warning) when this extra is absent.

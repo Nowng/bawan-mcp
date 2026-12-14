@@ -36,10 +36,9 @@ Gate after every wave: `uv run pytest tests/ -q` green, `uv run lint-imports` gr
    - Add only the module-level imports the appended block needs (`os`, `functools.lru_cache` or whatever the reference uses — match the reference header, minus duplicate helpers).
    - **Deviation D1 (record in ledger):** `_resolve_database_url` default SQLite filename `maverick.db` → `bawan.db`.
 4. `bawan-mcp/pyproject.toml` dependencies += `sqlalchemy[asyncio]>=2.0.50`, `aiosqlite>=0.22.1`.
-   - **Deviation D2 (record in ledger):** NO `psycopg2-binary`/`asyncpg` — postgres drivers load by URL scheme when configured; keep base install light (R2).
+   - **Deviation D2 (record in ledger; amended per orchestrator ruling R2):** `psycopg2-binary` is DEV-ONLY (dev extra) so the verbatim postgres-dialect tests in `tests/unit/test_db.py` pass; runtime deps stay driver-free — postgres drivers load by URL scheme when configured; `asyncpg` absent (R2).
 5. Tests → `tests/unit/`:
    - `maverick-mcp/tests/platform/test_db.py` → `tests/unit/test_db.py`
-   - `maverick-mcp/tests/platform/test_db_memory.py` → `tests/unit/test_db_memory.py`
    - `maverick-mcp/tests/platform/test_telemetry.py` → `tests/unit/test_telemetry.py`
    - Renames only per this table (`maverick.` → `bawan.`). Assertions verbatim.
    - Do NOT port `test_config.py`/`test_cache.py`/`test_http*.py`/`test_llm*.py`/`test_serde.py` (out of P3b scope).
@@ -80,6 +79,8 @@ Tests → `tests/portfolio/` (+ empty `tests/portfolio/__init__.py`, port `tests
 | **NEW glue** | `bawan/portfolio/market_adapter.py` | Per §1C — this is an adaptation file, NOT a verbatim port. Header per §2B. |
 
 Tests → `tests/portfolio/`: `test_service.py`, `test_service_journal.py`, `test_service_concurrency.py` — renames only. `StubMarketData` (`test_service.py:69-130`) stays **verbatim** (structural Protocol match; if its annotation names `MarketDataService`, swap the annotation to `PortfolioMarketDataSource` — documented). Tests importing `maverick.market_data.types` → `bawan.market_data.types`.
+
+Deferred from Task A (ruling R1): `maverick-mcp/tests/platform/test_db_memory.py` → `tests/unit/test_db_memory.py` (deferred from A — runtime imports `bawan.portfolio.{service,data}`; lands with those modules). Renames only; assertions verbatim.
 
 ### Task D — tool layer + wiring
 
