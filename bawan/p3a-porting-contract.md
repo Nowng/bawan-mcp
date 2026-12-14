@@ -103,7 +103,15 @@ Task F also:
   `[tool.importlinter.contracts]`;
 - updates any server-level test pinning tool count 110 → 122 (grep tests for `110`);
 - runs the FULL gate: `uv run pytest tests/unit tests/contract tests/backtest -q` +
-  `uv run lint-imports` + `uv run ruff check bawan tests` — all green.
+  `uv run lint-imports` — all green.
+- Ruff ruling (Task A, orchestrator): `uv run ruff check bawan tests` is NOT a repo gate — the
+  tree carries ~1308 pre-existing violations (bawan `[tool.ruff]` sets line-length/target only,
+  no lint select; ruff 0.17.1 expanded defaults flag UP045/UP006/UP035/I001/PIE790… across
+  sources/, chips/, platform/). Per task: run `uv run ruff check <ported files>` as ADVISORY;
+  fix only violations INTRODUCED by the port; violations inherited from verbatim reference lines
+  are tolerated (fidelity §3 outranks lint) and noted in the task report/ledger.
+  Task A precedent: 3× PIE790 `pass`-after-docstring kept verbatim at
+  bawan/backtest/strategies/base.py:39,45,51.
 
 ## §5 — Test policy
 
