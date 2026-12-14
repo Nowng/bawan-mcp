@@ -147,6 +147,10 @@ class ToolRegistrar:
             return self._register(name_or_fn, None, kwargs)
         return lambda fn: self._register(fn, name_or_fn, kwargs)
 
+    def resource(self, *args: Any, **kwargs: Any) -> Any:
+        """R4 passthrough: portfolio tools_journal/tools register resources via the registrar."""
+        return self._mcp.resource(*args, **kwargs)
+
     def _register(self, fn: Callable[..., Any], name: Optional[str], kwargs: dict) -> Any:
         if inspect.signature(fn, eval_str=True).return_annotation is str:
             kwargs = {"output_schema": None, **kwargs}

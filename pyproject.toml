@@ -75,6 +75,37 @@ type = "forbidden"
 source_modules = ["bawan.backtest.service", "bawan.backtest.service_ml", "bawan.backtest.service_walk_forward", "bawan.backtest.service_support", "bawan.backtest.tools", "bawan.backtest.tools_ml", "bawan.backtest.tools_support"]
 forbidden_modules = []
 
+[[tool.importlinter.contracts]]
+name = "Bawan portfolio layers are forward-only"
+type = "layers"
+layers = [
+    "bawan.portfolio.tools : bawan.portfolio.tools_journal",
+    "bawan.portfolio.service : bawan.portfolio.service_risk : bawan.portfolio.service_watchlist : bawan.portfolio.service_journal",
+    "bawan.portfolio.analysis | bawan.portfolio.risk",
+    "bawan.portfolio.data | bawan.portfolio.ledger | bawan.portfolio.watchlist | bawan.portfolio.journal",
+    "bawan.portfolio.config",
+    "bawan.portfolio.types",
+]
+
+[[tool.importlinter.contracts]]
+name = "Bawan portfolio core never imports other domains"
+type = "forbidden"
+source_modules = [
+    "bawan.portfolio.types",
+    "bawan.portfolio.config",
+    "bawan.portfolio.ledger",
+    "bawan.portfolio.data",
+    "bawan.portfolio.watchlist",
+    "bawan.portfolio.journal",
+]
+forbidden_modules = [
+    "bawan.market_data",
+    "bawan.technical",
+    "bawan.backtest",
+    "bawan.chips",
+    "bawan.derivatives",
+]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
