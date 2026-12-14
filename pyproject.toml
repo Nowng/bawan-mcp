@@ -106,6 +106,25 @@ forbidden_modules = [
     "bawan.derivatives",
 ]
 
+# P3c R6: screens is deliberately NOT a source below -- it legitimately reads
+# bawan.technical.frame_indicators (impl-map R6; contract §4).
+[[tool.importlinter.contracts]]
+name = "Bawan screening layers are forward-only"
+type = "layers"
+layers = [
+    "bawan.screening.tools",
+    "bawan.screening.service",
+    "bawan.screening.data | bawan.screening.screens",
+    "bawan.screening.config",
+    "bawan.screening.types",
+]
+
+[[tool.importlinter.contracts]]
+name = "Bawan screening core never imports other domains"
+type = "forbidden"
+source_modules = ["bawan.screening.types", "bawan.screening.config", "bawan.screening.data"]
+forbidden_modules = ["bawan.market_data", "bawan.technical", "bawan.backtest", "bawan.portfolio"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"
