@@ -84,7 +84,7 @@ Reference paths: `maverick-mcp/maverick/platform/<f>.py`, `TWSEMCPServer/prompts
   2. Workflow prompts: `from bawan.platform.prompts import register as register_workflow_prompts;
      register_workflow_prompts(mcp)`. Order: tools → templates → workflows.
   3. The 13 known missing names (R1) are the EXPECTED LookupError set — the warning must fire for
-     the 7 affected modules and NOT for `taifex_derivatives_prompt` (0 missing).
+     the 8 affected modules and NOT for `taifex_derivatives_prompt` (0 missing).
 - `bawan/prompts/__init__.py` is a port (§1), but package `__init__` needs no lazy-wiring pattern
   (no domain services behind it).
 - Probe (after Task B): `build_server()` → `list_tools()` count stays **151**; `list_prompts()`
