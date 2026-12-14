@@ -14,7 +14,7 @@ Spec nodes (all `confirmed` in the wagui store): `bawan.portfolio.{types-free se
 | A | platform prereqs: `telemetry.py`, `db.py`, config cluster, pyproject deps + platform tests | 0 | 122 |
 | B | portfolio core: types/config/ledger/watchlist/journal/analysis/risk/data + core tests | 0 | 122 |
 | C | services: service/service_journal/service_risk/service_watchlist + `bawan/market_data/types.py` + `market_adapter.py` + service tests | 0 | 122 |
-| D | tools.py/tools_journal.py/`__init__.py` + registrar `resource()` + layer contracts + tool tests | +13 | **135** |
+| D | tools.py/tools_journal.py/`__init__.py` + registrar `resource()` + layer contracts + tool tests | +21 (13 read-only loop + 8 individual; see D1) | **143** |
 
 Gate after every wave: `uv run pytest tests/ -q` green, `uv run lint-imports` green, `uv run ruff check .` + `uv run ruff format --check .` clean. Commit after every wave.
 
@@ -234,7 +234,10 @@ forbidden_modules = [
 
 `market_adapter` is deliberately **unlisted** in the layers contract (mirrors the reference; unlisted modules are unconstrained). `SOURCE_TAGS["bawan.portfolio"] = {"twse", "tpex"}` already exists (`registry.py:61`, R7) — zero registry tag edits.
 
-**Probe (end of Task D):** `uv run python` — `register_all_tools(build_server())` → `len(await mcp.list_tools()) == 135` (122 + 13) and resource `portfolio://my-holdings` registered.
+**Probe (end of Task D):** `uv run python` — `register_all_tools(build_server())` → `len(await mcp.list_tools()) == 143` (122 + 21) and resource `portfolio://my-holdings` registered.
+
+- **Ruling D1 (probe count):** the original "135 (122+13)" was an orchestrator miscount — 13 is the `_READ_ONLY_TOOLS` loop subset only. The reference `maverick/portfolio/tools.py:417` docstring reads "Register all twenty-one portfolio tools"; 13 loop + 8 individual = 21; the reference test `test_register_attaches_twenty_one_tools` passes. **143 stands.**
+- **Ruling D6 (test-state isolation, deviation from verbatim):** the verbatim `test_tools.py` wires REAL services into module globals (`tools._service`, `tools_journal._journal_service`) with no autouse reset; the reference's own `tools.configure(None)` reset sits inside one early test. Maverick masks the leak via directory ordering (`tests/platform/` runs before `tests/portfolio/`); bawan's Task A mapping put the db test in `tests/unit/` (sorts AFTER `tests/portfolio/`), unmasks it: leaked engines keep `bawan/platform/db.py` `_schema_created` WeakKeyDictionary entries alive → `tests/unit/test_db.py::test_ensure_schema_memoization_does_not_leak_engines` `assert 2 == 1` fails. **Fix:** add an autouse fixture in `tests/portfolio/test_tools.py` (or `tests/portfolio/conftest.py` if it already has one from Task B's D3 — append there) that resets both module globals (`tools.configure(None)`, `tools_journal.configure(None)` if the signature allows, else direct attribute reset) after each test — teardown only, mirrors the reference's own reset mechanism, assertion bodies stay verbatim. Documented as deviation **D6** in the ledger.
 
 ## §5 Test policy
 
