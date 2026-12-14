@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff==0.17.1"]
+dev = ["pytest", "pytest-asyncio>=1.3.0", "import-linter>=2.13", "ruff==0.17.1"]
 
 [build-system]
 requires = ["hatchling"]
@@ -27,6 +27,21 @@ packages = ["bawan"]
 testpaths = ["tests"]
 markers = ["offline: unit/contract test that must not hit a live API"]
 addopts = "-m 'not integration'"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.importlinter]
+root_packages = ["bawan"]
+
+[[tool.importlinter.contracts]]
+name = "Technical layers are forward-only"
+type = "layers"
+layers = [
+    "bawan.technical.service",
+    "bawan.technical.frame_indicators | bawan.technical.analysis",
+    "bawan.technical.config",
+    "bawan.technical.types",
+]
 
 [tool.ruff]
 line-length = 100
