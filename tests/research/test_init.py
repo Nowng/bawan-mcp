@@ -1,28 +1,33 @@
-"""Smoke tests for maverick.research's public API surface (`__init__.py`).
+"""Smoke tests for bawan.research's public API surface (`__init__.py`).
 
 Two paths are proven, per the phase's availability contract:
 
-- **Extra installed** (this dev environment has langchain/langgraph/exa-py
-  via `--extra research`): every name in `__all__` -- both the always-safe
+- **Extra installed** (this dev environment has langchain/langgraph via
+  `--extra research`): every name in `__all__` -- both the always-safe
   base layer and the lazily-resolved extra-only layer -- is importable from
   the package root, mirroring `maverick.backtesting`'s close-out (phase 6).
 - **Extra absent, simulated**: `monkeypatch.setattr(research, "research_extra_available", ...)`
   the same way `tests/research/test_tools_availability.py` monkeypatches
-  `tools._research_extra_available` -- proving `import maverick.research`
-  and access to the base-layer names never depend on langchain/langgraph/
-  exa-py actually being installed, and that touching an extra-only name
+  `tools._research_extra_available` -- proving `import bawan.research`
+  and access to the base-layer names never depend on langchain/langgraph
+  actually being installed, and that touching an extra-only name
   fails with one clear `ImportError` naming the extra rather than an
   opaque upstream trace or a bare `AttributeError`.
+
+P4e note: langgraph is the only extra-tier package (R8/T1 -- the exa-py probe
+is gone; Exa is cancelled and SearXNG is keyless), and the extra-tier service
+members resolve for real since P4e E1/E2 ported `bawan.research.service`.
 """
 # P4a port: verbatim from maverick-mcp/tests/research/test_init.py (spec node bawan.research.research-root).
-# Import adaptations per bawan/p4-porting-contract.md §1. Justified deviation: the two
-# extra-installed-tier tests are guarded with pytest.importorskip("langgraph")/("exa_py") — the
-# reference assumed the extra installed (maverick CI); bawan P4a declares but does not install it
-# (contract §5 offline rule). All other lines identical.
+# Import adaptations per bawan/p4-porting-contract.md §1. P4e-E2 release (contract §5 item 4):
+# the stale exa_py / providers.exa / service importorskip guards and the
+# ExaSearchProvider import/assert are gone (Exa cancelled, R7/R8; the service
+# module landed in E1) -- the extra-installed-tier tests now run behind the
+# langgraph guard only.
 
 import pytest
 
-import bawan.research as research
+from bawan import research
 
 
 def test_import_types_from_package():
@@ -106,16 +111,9 @@ def test_import_extra_only_members_from_package():
     # P4a: bawan declares but does not install the `research` extra -- skip when absent
     # (contract §5 offline rule; see file header).
     pytest.importorskip("langgraph")
-    pytest.importorskip("exa_py")
-    # P4b: the extra tier still includes the BLOCKED providers/service modules
-    # (contract §7 / impl-map R5, pending the user ruling) -- skip while those
-    # modules do not exist; once they are ported this test runs unmodified.
-    pytest.importorskip("bawan.research.providers.exa")
-    pytest.importorskip("bawan.research.service")
     from bawan.research import (
         ContentAnalyzer,
         DeepResearchAgent,
-        ExaSearchProvider,
         ResearchAgentError,
         ResearchService,
         WebSearchError,
@@ -128,7 +126,6 @@ def test_import_extra_only_members_from_package():
     assert isinstance(WebSearchProvider, type)
     assert issubclass(WebSearchError, Exception)
     assert issubclass(ResearchAgentError, Exception)
-    assert isinstance(ExaSearchProvider, type)
 
 
 def test_all_matches_expected_export_set():
@@ -179,12 +176,6 @@ def test_every_exported_name_resolves_on_the_package():
     ones -- must resolve via __getattr__."""
     # P4a: skip when the extra is absent (contract §5 offline rule; see file header).
     pytest.importorskip("langgraph")
-    pytest.importorskip("exa_py")
-    # P4b: __all__ still lists the BLOCKED providers/service members (contract
-    # §7 / impl-map R5, pending the user ruling) -- skip while those modules do
-    # not exist; once they are ported this test runs unmodified.
-    pytest.importorskip("bawan.research.providers.exa")
-    pytest.importorskip("bawan.research.service")
     for name in research.__all__:
         assert hasattr(research, name), (
             f"{name!r} listed in __all__ but not resolvable on the package"
