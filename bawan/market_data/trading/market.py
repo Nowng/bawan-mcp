@@ -1,13 +1,45 @@
 """Market trading tools for TWSE data."""
 
-from typing import Optional
+from typing import List, Optional
 from fastmcp import FastMCP
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
-from ...platform.factory import MSG_NO_DATA
+from ...platform.factory import ListToolSpec, MSG_NO_DATA, create_list_tool
 from ...platform.formatters import format_list_response
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, MSG_NO_MATCHING_DATA, Page
 from ...platform.params import Limit, Offset
+
+# P3e port: verbatim entries from TWSEMCPServer/tools/trading/market.py:25-38,66-72,98-104 (spec nodes bawan.marketdata.financial-program-abnormal-recommendations, bawan.marketdata.suspended-day-trading-announcement, bawan.marketdata.margin-loan-restrictions-announcement, bawan.marketdata.securities-trading-changes); impl-map R1 — gap list only.
+P3E_LIST_TOOLS: List[ListToolSpec] = [
+    ListToolSpec(
+        endpoint="/Announcement/BFZFZU_T", name="get_financial_program_abnormal_recommendations",
+        summary="查詢投資理財節目異常推介個股。",
+        label="投資理財節目異常推介個股資料", empty_data_type="投資理財節目異常推介個股",
+        filter_field="Name", name_hint="股票名稱關鍵字（選填）",
+        formatter=lambda i: f"- {i.get('Name', 'N/A')} ({i.get('Code', 'N/A')}): {i.get('Number', 'N/A')}\n",
+    ),
+    ListToolSpec(
+        endpoint="/exchangeReport/TWTBAU1", name="get_suspended_day_trading_announcement",
+        summary="查詢集中市場暫停先賣後買當日沖銷交易標的預告表。",
+        label="集中市場暫停先賣後買當日沖銷交易標的預告表資料", empty_data_type="集中市場暫停先賣後買當日沖銷交易標的預告表",
+        filter_field="Name", name_hint="股票名稱關鍵字（選填）",
+        formatter=lambda i: f"- {i.get('Name', 'N/A')} ({i.get('Code', 'N/A')}): 暫停日期 {i.get('StartDate', 'N/A')}\n",
+    ),
+    ListToolSpec(
+        endpoint="/exchangeReport/BFI84U", name="get_margin_loan_restrictions_announcement",
+        summary="查詢集中市場停資停券預告表。",
+        label="集中市場停資停券預告表資料", empty_data_type="集中市場停資停券預告表",
+        filter_field="Name", name_hint="股票名稱關鍵字（選填）",
+        formatter=lambda i: f"- {i.get('Name', 'N/A')} ({i.get('Code', 'N/A')}): {i.get('Reason', 'N/A')}\n",
+    ),
+    ListToolSpec(
+        endpoint="/exchangeReport/TWT85U", name="get_securities_trading_changes",
+        summary="查詢集中市場證券變更交易。",
+        label="集中市場證券變更交易資料", empty_data_type="集中市場證券變更交易",
+        filter_field="Name", name_hint="股票名稱關鍵字（選填）",
+        formatter=lambda i: f"- {i.get('Name', 'N/A')} ({i.get('Code', 'N/A')}): {i.get('PeriodicCallAuctionTrading', 'N/A')}\n",
+    ),
+]
 
 
 def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
@@ -251,3 +283,6 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
             sections.append(section)
 
         return f"共有 {len(data)} 筆上市上櫃股票當日可借券賣出股數資料：\n\n" + "\n".join(sections)
+
+    for spec in P3E_LIST_TOOLS:
+        create_list_tool(mcp, spec, _client)

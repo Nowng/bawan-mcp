@@ -51,6 +51,9 @@ HISTORY_GROUP_TOOLS = SIMPLE_TOOLS | {
     "get_stock_daily_trading",
     "get_exright_results_history",
     "get_market_index_info",
+    # P3e: ported into exright_indices.py (TWSEMCPServer/tools/history/
+    # exright_day_trading_indices.py:85-133, node bawan.marketdata.exright-day-trading-indices).
+    "get_daily_day_trading_targets",
 }
 
 
@@ -120,7 +123,7 @@ def test_simple_registers_exactly_five():
     assert all(tags == frozenset({"twse"}) for tags in registered.tags.values())
 
 
-def test_history_group_registers_all_ten():
+def test_history_group_registers_all_eleven():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)

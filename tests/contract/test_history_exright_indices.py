@@ -26,7 +26,9 @@ def _fixture(name):
     return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
 
 
-TOOLS = {"get_exright_results_history", "get_market_index_info"}
+# P3e: get_daily_day_trading_targets added (TWSEMCPServer/tools/history/
+# exright_day_trading_indices.py:85-133, node bawan.marketdata.exright-day-trading-indices).
+TOOLS = {"get_exright_results_history", "get_market_index_info", "get_daily_day_trading_targets"}
 
 
 class _StubClient:
@@ -63,7 +65,7 @@ def _tools():
     return registrar.tools
 
 
-def test_registers_exactly_two():
+def test_registers_exactly_three():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)

@@ -3,8 +3,9 @@
 Offline: no MCP server process, no live API. Registration is inspected through a real
 ``ToolRegistrar`` over ``FastMCP`` (``RegisteredTools`` collects the tool names); the render path
 runs against a scripted local server (``tests.helpers.scripted_server``). Verifies the faithful
-port of the three custom tools of ``TWSEMCPServer/tools/company/esg.py`` (the SIMPLE_ESG_TOOLS
-bundle is deferred per the P2a conflict-#1 scope decision).
+port of the three custom tools of ``TWSEMCPServer/tools/company/esg.py``, plus the P3e
+gap-list entry get_company_governance_info from the SIMPLE_ESG_TOOLS bundle; the rest of that
+bundle remains deferred per the P2a conflict-#1 scope decision.
 """
 
 import json
@@ -13,6 +14,7 @@ from fastmcp import FastMCP
 
 from bawan.market_data.company import esg
 from bawan.platform.api_client import TWSEAPIClient
+from bawan.platform.factory import create_company_tool
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
 
@@ -22,6 +24,8 @@ EXPECTED_TOOLS = {
     "get_companies_with_anticompetitive_losses",
     "get_companies_with_inclusive_finance_data",
     "get_companies_with_refineries_in_populated_areas",
+    # P3e gap-list entry
+    "get_company_governance_info",
 }
 
 
@@ -36,15 +40,20 @@ class _CaptureRegistrar:
     def __init__(self):
         self.tools = {}
 
-    def tool(self, fn):
-        self.tools[fn.__name__] = fn
-        return fn
+    def tool(self, fn=None, **kwargs):
+        # P3e: factory-created spec-table tools register via ``mcp.tool(name=..., description=...)``
+        # (platform/factory.py:92,125) — accept the decorator form like tests/contract/
+        # test_trading_market.py::_CaptureMCP does.
+        def decorate(f):
+            self.tools[f.__name__] = f
+            return f
+        return decorate(fn) if fn is not None else decorate
 
 
 # --- register_tools wiring ---
 
 
-def test_register_tools_registers_exactly_three():
+def test_register_tools_registers_exactly_four():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
@@ -146,3 +155,18 @@ def test_refineries_empty_message():
         tools = _register(client)
         out = tools["get_companies_with_refineries_in_populated_areas"]()
     assert out == "目前沒有公司報告在人口密集地區設有煉油廠。"
+
+
+# --- P3e: get_company_governance_info (spec-table, factory) ---
+
+
+def test_company_governance_info_renders_properties():
+    body = json.dumps([
+        {"公司代號": "2330", "公司名稱": "台積電", "董事會結構": "設置審計委員會"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in esg.P3E_COMPANY_TOOLS if s.name == "get_company_governance_info")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert "公司名稱: 台積電" in out
+    assert "董事會結構: 設置審計委員會" in out

@@ -25,26 +25,12 @@ PROMPTS_DIR = Path(__file__).resolve().parents[2] / "bawan" / "prompts"
 CALL_REF = re.compile(r"`(get_[a-z0-9_]+)\(([^`]*)\)`")
 KEYWORD = re.compile(r"\b([a-z_][a-z0-9_]*)=")
 
-# impl-map R1 (P3d): the known P2 coverage gap — these 13 tool names are referenced by the prompt
-# templates but not yet ported into bawan (they exist in the TWSE reference). Documented deviation
-# per R6/contract §5: the integrity test below asserts the observed missing set equals KNOWN_GAP in
-# BOTH directions, so the list fails loudly if it goes stale either way (a new missing name not in
-# KNOWN_GAP, or a gap name that is now registered but still listed here).
-KNOWN_GAP = frozenset({
-    "get_company_eps_statistics",
-    "get_company_governance_info",
-    "get_company_profile",
-    "get_company_profitability_analysis",
-    "get_company_quarterly_audit_variance",
-    "get_company_quarterly_earnings_forecast_achievement",
-    "get_daily_day_trading_targets",
-    "get_financial_program_abnormal_recommendations",
-    "get_margin_loan_restrictions_announcement",
-    "get_market_disposal_stocks",
-    "get_otc_institutional",
-    "get_securities_trading_changes",
-    "get_suspended_day_trading_announcement",
-})
+# P3e (impl-map R5): the 13-name P2 coverage gap is RETIRED — every tool name the prompt
+# templates reference is now ported into bawan. KNOWN_GAP is empty; the bidirectional assert
+# below still proves integrity in BOTH directions: any newly-unregistered prompt name fails
+# `observed <= KNOWN_GAP`, and re-populating KNOWN_GAP with a name that is registered again
+# fails `KNOWN_GAP <= observed`.
+KNOWN_GAP = frozenset()
 
 
 @pytest.fixture

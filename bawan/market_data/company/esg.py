@@ -1,10 +1,17 @@
 """Company ESG and governance tools."""
 
-from typing import Optional
+from typing import List, Optional
 from fastmcp import FastMCP
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
+from ...platform.factory import CompanyToolSpec, create_company_tool
 from ...platform.formatters import has_meaningful_data
+
+# P3e port: verbatim entries from TWSEMCPServer/tools/company/esg.py:10-11 (spec node bawan.marketdata.company-governance-info); impl-map R1 — gap list only.
+P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
+    CompanyToolSpec("/opendata/t187ap46_L_9", "get_company_governance_info",
+                    "根據股票代號查詢上市公司公司治理資訊。"),
+]
 
 def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
     """Register company ESG tools with the MCP instance."""
@@ -95,3 +102,6 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
             result += f"- {company_name} ({company_code}): {refinery_count} 座 (報告年度: {report_year})\n"
 
         return result
+
+    for spec in P3E_COMPANY_TOOLS:
+        create_company_tool(mcp, spec, _client)

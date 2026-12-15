@@ -3,8 +3,10 @@
 Offline: no MCP server process, no live API. Registration is inspected through a real
 ``ToolRegistrar`` over ``FastMCP`` (``RegisteredTools`` collects the tool names); the render path
 runs against a scripted local server (``tests.helpers.scripted_server``). Verifies the faithful
-port of the nine custom tools of ``TWSEMCPServer/tools/company/basic_info.py`` (the SIMPLE_LIST /
-SIMPLE_BASIC_INFO_TOOLS bundles are deferred per the P2a conflict-#1 scope decision).
+port of the nine custom tools of ``TWSEMCPServer/tools/company/basic_info.py``, plus the three
+P3e gap-list entries (get_market_disposal_stocks, get_company_profile,
+get_company_eps_statistics) from the SIMPLE_LIST / SIMPLE_BASIC_INFO_TOOLS bundles; the rest of
+those bundles remain deferred per the P2a conflict-#1 scope decision.
 """
 
 import json
@@ -13,7 +15,7 @@ from fastmcp import FastMCP
 
 from bawan.market_data.company import basic_info
 from bawan.platform.api_client import TWSEAPIClient
-from bawan.platform.factory import MSG_NO_DATA
+from bawan.platform.factory import MSG_NO_DATA, MSG_NO_DATA_FOR_CODE, create_company_tool, create_list_tool
 from bawan.platform.pagination import MSG_NO_MATCHING_DATA
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
@@ -28,6 +30,10 @@ EXPECTED_TOOLS = {
     "get_company_shareholder_meeting_dates",
     "get_companies_with_business_scope_changes",
     "get_company_board_pledged_shares",
+    # P3e gap-list entries
+    "get_market_disposal_stocks",
+    "get_company_profile",
+    "get_company_eps_statistics",
 }
 
 
@@ -42,9 +48,14 @@ class _CaptureRegistrar:
     def __init__(self):
         self.tools = {}
 
-    def tool(self, fn):
-        self.tools[fn.__name__] = fn
-        return fn
+    def tool(self, fn=None, **kwargs):
+        # P3e: factory-created spec-table tools register via ``mcp.tool(name=..., description=...)``
+        # (platform/factory.py:92,125) — accept the decorator form like tests/contract/
+        # test_trading_market.py::_CaptureMCP does.
+        def decorate(f):
+            self.tools[f.__name__] = f
+            return f
+        return decorate(fn) if fn is not None else decorate
 
 
 def _register(client):
@@ -56,7 +67,7 @@ def _register(client):
 # --- register_tools wiring ---
 
 
-def test_register_tools_registers_exactly_nine():
+def test_register_tools_registers_exactly_twelve():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
@@ -315,3 +326,66 @@ def test_pledged_shares_empty_message():
         tools = _register(client)
         out = tools["get_company_board_pledged_shares"]()
     assert out == MSG_NO_DATA.format(data_type="")
+
+
+# --- P3e: get_market_disposal_stocks (spec-table, factory) ---
+
+
+def test_market_disposal_stocks_renders_rows():
+    body = json.dumps([
+        {"Code": "2330", "Name": "台積電", "DispositionMeasures": "注意交易",
+         "ReasonsOfDisposition": "累積次數達標準"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.P3E_LIST_TOOLS if s.name == "get_market_disposal_stocks")
+        out = create_list_tool(FastMCP("t"), spec, client=client)()
+    assert out == (
+        "共有 1 筆集中市場公布處置股票：\n\n"
+        "- 台積電 (2330): 注意交易 - 累積次數達標準\n"
+    )
+
+
+def test_market_disposal_stocks_empty():
+    with scripted_server((200, json.dumps([]).encode(), "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.P3E_LIST_TOOLS if s.name == "get_market_disposal_stocks")
+        out = create_list_tool(FastMCP("t"), spec, client=client)()
+    assert out == "目前沒有集中市場公布處置股票資料。"
+
+
+# --- P3e: get_company_profile / get_company_eps_statistics (spec-table, factory) ---
+
+
+def test_company_profile_renders_properties():
+    body = json.dumps([
+        {"公司代號": "2330", "公司名稱": "台積電", "產業別": "半導體業", "董事長": "魏哲家"},
+        {"公司代號": "2317", "公司名稱": "鴻海", "產業別": "其他"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.P3E_COMPANY_TOOLS if s.name == "get_company_profile")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert "公司名稱: 台積電" in out
+    assert "產業別: 半導體業" in out
+    assert "鴻海" not in out
+
+
+def test_company_profile_missing_code():
+    with scripted_server((200, json.dumps([]).encode(), "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.P3E_COMPANY_TOOLS if s.name == "get_company_profile")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("9999")
+    assert out == MSG_NO_DATA_FOR_CODE.format(query_target="公司代號 9999", data_type="資料")
+
+
+def test_company_eps_statistics_renders_properties():
+    body = json.dumps([
+        {"公司代號": "2330", "公司名稱": "台積電", "產業別": "半導體業", "本期EPS(元)": "10.5"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.P3E_COMPANY_TOOLS if s.name == "get_company_eps_statistics")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert "公司名稱: 台積電" in out
+    assert "本期EPS(元): 10.5" in out

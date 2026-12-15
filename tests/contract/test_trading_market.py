@@ -5,9 +5,10 @@ Offline: no MCP server process, no live API. Registration is inspected through a
 logic of the six custom tools runs against canned responses through a scripted local server
 (``tests.helpers.scripted_server``) plus a capturing stand-in for ``FastMCP`` that hands the
 registered tool functions back to the test. Verifies the faithful port of
-``TWSEMCPServer/tools/trading/market.py`` lines 127-358 (the six custom tools). The file's
-SIMPLE_LIST_TOOLS factory bundle (lines 17-113) is covered by no spec node — impl-map
-Conflict #1 — and is deliberately NOT ported.
+``TWSEMCPServer/tools/trading/market.py`` lines 127-358 (the six custom tools), plus the four
+P3e gap-list entries ported from the file's SIMPLE_LIST_TOOLS factory bundle (lines 17-113);
+the remaining bundle entries are covered by no spec node (impl-map Conflict #1) and stay
+unported.
 """
 
 import json
@@ -92,7 +93,7 @@ class _CaptureMCP:
 def _tools(client):
     cap = _CaptureMCP()
     market.register_tools(cap, client)
-    assert len(cap.tools) == 6
+    assert len(cap.tools) == 10
     return cap.tools
 
 
@@ -102,9 +103,9 @@ def _run(body, tool_name, client=None, **kwargs):
         return _tools(api)[tool_name](**kwargs)
 
 
-# --- registration (EARS wiring: six tools, twse tags, str-return -> no output schema) ---
+# --- registration (EARS wiring: ten tools, twse tags, str-return -> no output schema) ---
 
-def test_register_tools_registers_exactly_six():
+def test_register_tools_registers_exactly_ten():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
@@ -116,6 +117,11 @@ def test_register_tools_registers_exactly_six():
         "get_abnormal_accumulated_notice_stocks",
         "get_today_notice_stocks",
         "get_daily_securities_lending_volume",
+        # P3e gap-list entries
+        "get_financial_program_abnormal_recommendations",
+        "get_suspended_day_trading_announcement",
+        "get_margin_loan_restrictions_announcement",
+        "get_securities_trading_changes",
     }
     assert all(tags == frozenset({"twse"}) for tags in registered.tags.values())
     assert not registered.structured  # every tool returns str -> output_schema None
@@ -126,7 +132,7 @@ def test_group_register_tools_wires_market_and_warrants():
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
     trading.register_tools(registrar, client=_StubClient())
-    assert len(registered.tags) == 10  # 6 market + 4 warrants
+    assert len(registered.tags) == 14  # 10 market + 4 warrants
     assert "get_top_20_volume_stocks" in registered.tags
     assert "get_warrant_basic_info" in registered.tags
 

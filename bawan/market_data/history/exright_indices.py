@@ -5,9 +5,10 @@ Each returns the latest trading day when ``date`` is omitted and any past date o
 The day-trading and index tools replace OpenAPI versions (/exchangeReport/TWTB4U,
 /exchangeReport/MI_INDEX) that only covered the latest day with fewer columns.
 
-P2a note: the 當日沖銷交易 sub-tool (``get_daily_day_trading_targets``, TWTB4U) remains deferred —
-its source gateway (``bawan/sources/twse/twtb4u.py``) landed in P2c, but the tool backfill is
-unscheduled — so only the ex-right results and index-board tools land here.
+P3e note: the 當日沖銷交易 sub-tool (``get_daily_day_trading_targets``, TWTB4U) was deferred in
+P2a (its source gateway ``bawan/sources/twse/twtb4u.py`` landed in P2c); P3e ports it here per
+spec node ``bawan.marketdata.exright-day-trading-indices`` — the gap is closed and nothing in
+this module is deferred anymore.
 """
 
 from datetime import datetime
@@ -20,6 +21,7 @@ from ...platform.params import Limit, Offset, RequiredTradingDate, TradingDate
 from ...platform.decorators import handle_api_errors
 from ...sources.twse.mi_index import index_quotes
 from ...sources.twse.twt49u import exright_results
+from ...sources.twse.twtb4u import DayTradingTarget, day_trading
 
 
 def _any(*patterns):
@@ -130,3 +132,55 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
             cond = f"分類 {category}" + (f"、名稱包含「{keyword}」" if keyword else "")
             return f"查無 {label} 符合{cond}的指數"
         return "\n".join(lines)
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_daily_day_trading_targets(date: TradingDate = "", stock_no: str = "", name: str = "",
+                                      limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢上市股票當日沖銷交易標的與統計：預設最新交易日，也可回溯任意過去交易日。
+        含全市場當沖占比、每檔可當沖股票的「暫停先賣後買」註記、當沖成交股數與買賣金額。
+        證交所於交易日晚間才公布當日量值（T+2 前仍可能修正），盤中查詢當天可能只有標的清單。
+
+        回傳：全市場當沖成交股數與占比、買進/賣出金額與占比；各股票的暫停先賣後買註記、
+        當沖成交股數、當沖買進/賣出成交金額
+
+        Args:
+            date: 查詢日期，格式 西元 YYYYMMDD，例如 "20260803"（選填，留空＝最新交易日）
+            stock_no: 股票代號（選填）
+            name: 股票名稱關鍵字（選填）
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        label = date or "最新交易日"
+        report = day_trading(_client, date.strip())
+        if report is None or (report.summary is None and not report.targets):
+            return f"查無 {label} 的當日沖銷交易資料，請確認該日期為交易日（非假日或週末）"
+        day = report.date or label
+
+        header = ""
+        s = report.summary
+        if s is not None:
+            header = (
+                f"全市場當沖: 成交股數 {printed(s.volume)}（占 {printed(s.volume_pct)}%）| "
+                f"買進金額 {printed(s.buy_value)}（占 {printed(s.buy_pct)}%）| "
+                f"賣出金額 {printed(s.sell_value)}（占 {printed(s.sell_pct)}%）\n\n"
+            )
+
+        rows = report.targets
+        if stock_no:
+            rows = [t for t in rows if t.code == stock_no.strip()]
+        if name:
+            rows = [t for t in rows if name in t.name]
+
+        # 證交所於交易日晚間才公布量值；在那之前當天的個股表只有「代號、名稱、註記」三格
+        if not report.published:
+            header += "（當日當沖量值尚未公布，以下僅列可當沖標的）\n\n"
+
+        def fmt(t: DayTradingTarget) -> str:
+            flag = "（暫停先賣後買）" if t.sell_first_suspended else ""
+            if not report.published:
+                return f"{t.code} {t.name}{flag}\n"
+            return (f"{t.code} {t.name}{flag} | 當沖股數:{printed(t.volume)} | 買進:{printed(t.buy_value)} | "
+                    f"賣出:{printed(t.sell_value)}\n")
+
+        return header + format_list_response(rows, f" {day} 上市個股當日沖銷交易", fmt, limit, offset)

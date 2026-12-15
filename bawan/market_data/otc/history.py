@@ -6,16 +6,22 @@ The website's own endpoints (``/www/zh-tw/...?response=json``) return the latest
 coverage TWSE stocks get from tools/history/. Each is read through its gateway in sources/tpex/.
 """
 
+import re
 from typing import Optional
 from fastmcp import FastMCP
+from fastmcp.exceptions import ToolError
+from ...chips.ranking import SIDES, SORT_LABELS, Investor, Side, rank
 from ...platform.api_client import TWSEAPIClient
 from ...platform.formatters import format_list_response, printed
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT
 from ...platform.params import Limit, Offset, RequiredTradingDate, TradingDate
 from ...platform.decorators import handle_api_errors
 from ...platform.date_helper import roc_date
+from ...sources.tpex.insti_daily import tpex_flows
 from ...sources.tpex.margin_balance import otc_margin_balances
 from ...sources.tpex.trading_stock import trading_stock_month
+
+OTC_SECTS = {"": "EW", "stock": "EW", "etf": "EE", "all": "AL"}  # stock = EW minus 00-prefixed ETFs
 
 
 def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
@@ -92,3 +98,59 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
                 for t in report.totals
             )
         return body
+
+    @mcp.tool
+    @handle_api_errors()
+    def get_otc_institutional(date: TradingDate = "", stock_no: str = "", name: str = "",
+                              category: str = "",
+                              sort_by: Investor = "total", side: Side = "abs",
+                              limit: Limit = DEFAULT_DISPLAY_LIMIT, offset: Offset = 0) -> str:
+        """查詢上櫃個股三大法人買賣超（單位：股）：可查單一股票，或做排行（例如上櫃外資買超前 20 名）。
+        預設最新交易日，可查任意過去交易日；預設排除權證與牛熊證。
+        上市股票請改用 get_twse_institutional_investors_summary（排行）或
+        get_twse_institutional_investors_by_stock（單一個股）；上櫃市場整體的法人買賣金額請用
+        get_otc_institutional_summary。
+
+        回傳：每支股票的外資（不含外資自營商、外資自營商）、投信、自營商（自行買賣／避險）
+        買賣超股數與三大法人合計
+
+        Args:
+            date: 查詢日期 西元 YYYYMMDD（選填，留空＝最新交易日）
+            stock_no: 股票代號（選填，指定時只回傳該股）
+            name: 股票名稱關鍵字（選填）
+            category: 範圍（選填）：留空＝不含權證、牛熊證（含 ETF，債券 ETF 常佔外資買賣超前幾名）；
+                "stock"＝再排除 ETF；"etf"＝只看上櫃 ETF；"all"＝含權證；或產業代碼，例如 "24"（半導體業）
+            sort_by: 依誰的買賣超排序：total（三大法人合計，預設）、foreign（外資，含外資自營商）、
+                trust（投信）、dealer（自營商）
+            side: buy（只列買超，由大到小）、sell（只列賣超，由大到小）、abs（依絕對值混排，預設）
+            limit: 回傳筆數上限（預設 50）
+            offset: 跳過前 N 筆（預設 0，搭配 limit 分頁）
+        """
+        sect = OTC_SECTS.get(category.strip().lower())
+        if sect is None:
+            sect = category.strip().upper() if re.fullmatch(r"[0-9A-Za-z]{2}", category.strip()) else None
+        if sect is None:
+            raise ToolError("category 必須留空，或是 stock、etf、all、產業代碼（例如 24）")
+        report = tpex_flows(_client, sect, date)
+        if report is None:
+            return f"查無 {date or '最新交易日'} 的上櫃三大法人資料，請確認該日期為交易日（非假日或週末）及 category"
+        day = report.date or date or "最新交易日"
+        flows = report.flows
+        if stock_no:
+            flows = [f for f in flows if f.code == stock_no.strip()]
+        if name:
+            flows = [f for f in flows if name in f.name]
+        if category.strip().lower() == "stock":
+            flows = [f for f in flows if not f.code.startswith("00")]
+        if not stock_no:
+            flows = rank(flows, lambda f: f.net(sort_by), side)
+
+        def fmt(f):
+            return (
+                f"{f.code} {f.name} | 外資:{f.foreign.net:,}（不含自營商 {f.foreign_ex_dealer.net:,}，"
+                f"外資自營商 {f.foreign_dealer.net:,}）| 投信:{f.trust.net:,} | 自營商:{f.dealer.net:,}"
+                f"（自行 {f.dealer_self.net:,}，避險 {f.dealer_hedge.net:,}）| 三大法人合計:{f.total_net:,}\n"
+            )
+
+        order = "" if stock_no else f"，依{SORT_LABELS[sort_by]}{SIDES[side]}排序"
+        return format_list_response(flows, f" {day} 上櫃三大法人買賣超（單位：股{order}）", fmt, limit, offset)

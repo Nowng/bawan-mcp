@@ -26,7 +26,9 @@ from bawan.sources.tpex.margin_balance import (
 from bawan.sources.tpex.trading_stock import TradingStockMonth, TradingStockRow
 
 
-TOOL_NAMES = {"get_otc_stock_history", "get_otc_margin_balance"}
+# P3e: get_otc_institutional added (TWSEMCPServer/tools/otc/history.py:57-108, node
+# bawan.marketdata.otc-history).
+TOOL_NAMES = {"get_otc_stock_history", "get_otc_margin_balance", "get_otc_institutional"}
 
 
 class _StubClient:
@@ -53,7 +55,7 @@ def _row(**kw):
     return TradingStockRow(**base)
 
 
-def test_registers_exactly_two_tools():
+def test_registers_exactly_three_tools():
     _, registered = _register(_StubClient())
     assert set(registered.tags) == TOOL_NAMES
     assert all(tags == frozenset({"twse", "tpex"}) for tags in registered.tags.values())

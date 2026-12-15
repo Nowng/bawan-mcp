@@ -2,10 +2,11 @@
 analysis, etc.). The statements themselves (損益表/資產負債表/現金流量表) live in
 tools/mops/financial_statements.py."""
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, List, Literal, Optional
 from fastmcp import FastMCP
 from pydantic import Field
 from ...platform.api_client import TWSEAPIClient
+from ...platform.factory import CompanyToolSpec, create_company_tool
 from ...platform.pagination import Page
 from ...platform.params import Offset
 from ...platform.decorators import handle_api_errors
@@ -38,6 +39,17 @@ ProfitabilitySort = Literal[
 def profitability_sort_field(order_by: str) -> str:
     """The t187ap17_L column for ``order_by`` (a ``ProfitabilitySort`` value; the schema rejects others)."""
     return PROFITABILITY_SORT_FIELDS.get(order_by, order_by)
+
+
+# P3e port: verbatim entries from TWSEMCPServer/tools/company/financials.py:42-47 (spec nodes bawan.marketdata.company-earnings-forecast-achievement, bawan.marketdata.company-quarterly-audit-variance, bawan.marketdata.company-profitability-analysis); impl-map R1 — gap list only.
+P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
+    CompanyToolSpec("/opendata/t187ap15_L", "get_company_quarterly_earnings_forecast_achievement",
+                    "根據股票代號查詢上市公司截至各季綜合損益財測達成情形(簡式)。"),
+    CompanyToolSpec("/opendata/t187ap16_L", "get_company_quarterly_audit_variance",
+                    "根據股票代號查詢上市公司當季綜合損益經會計師查核(核閱)數與當季預測數差異達百分之十以上者(簡式)。"),
+    CompanyToolSpec("/opendata/t187ap17_L", "get_company_profitability_analysis",
+                    "根據股票代號查詢上市公司營益分析。"),
+]
 
 
 def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
@@ -101,3 +113,6 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
         if paged.more():
             result += "\n" + paged.more()
         return result
+
+    for spec in P3E_COMPANY_TOOLS:
+        create_company_tool(mcp, spec, _client)

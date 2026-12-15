@@ -1,13 +1,32 @@
 """Company basic information tools."""
 
-from typing import Optional
+from typing import List, Optional
 from fastmcp import FastMCP
 from ...platform.api_client import TWSEAPIClient
-from ...platform.factory import MSG_NO_DATA
+from ...platform.factory import CompanyToolSpec, ListToolSpec, MSG_NO_DATA, create_company_tool, create_list_tool
 from ...platform.formatters import format_list_response, format_meaningful_fields_only, has_meaningful_data, truncate
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, MSG_NO_MATCHING_DATA, Page
 from ...platform.params import Limit, Offset
 from ...platform.decorators import handle_api_errors
+
+# P3e port: verbatim entries from TWSEMCPServer/tools/company/basic_info.py:50-56 (spec node bawan.marketdata.market-disposal-stocks); impl-map R1 — gap list only.
+P3E_LIST_TOOLS: List[ListToolSpec] = [
+    ListToolSpec(
+        endpoint="/announcement/punish", name="get_market_disposal_stocks",
+        summary="查詢集中市場公布處置股票。",
+        label="集中市場公布處置股票", empty_data_type="集中市場公布處置股票",
+        filter_field="Name", name_hint="股票名稱關鍵字（選填）",
+        formatter=lambda i: f"- {i.get('Name', 'N/A')} ({i.get('Code', 'N/A')}): {i.get('DispositionMeasures', 'N/A')} - {i.get('ReasonsOfDisposition', 'N/A')}\n",
+    ),
+]
+
+# P3e port: verbatim entries from TWSEMCPServer/tools/company/basic_info.py:103-104,107-108 (spec nodes bawan.marketdata.company-profile, bawan.marketdata.company-eps-statistics); impl-map R1 — gap list only.
+P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
+    CompanyToolSpec("/opendata/t187ap03_L", "get_company_profile",
+                    "根據股票代號查詢上市公司基本資料（公司資料）：產業別、董事長、總經理、成立與上市日期、實收資本額、地址、網址等。"),
+    CompanyToolSpec("/opendata/t187ap14_L", "get_company_eps_statistics",
+                    "根據股票代號查詢上市公司各產業EPS統計資訊。"),
+]
 
 def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
     """Register company basic info tools with the MCP instance."""
@@ -286,4 +305,9 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
             if companies_text:
                 result += f"質權比例 {percentage_range}%：\n{companies_text}\n\n"
         return result
+
+    for spec in P3E_LIST_TOOLS:
+        create_list_tool(mcp, spec, _client)
+    for spec in P3E_COMPANY_TOOLS:
+        create_company_tool(mcp, spec, _client)
 

@@ -3,8 +3,11 @@
 Offline: no MCP server process, no live API. Registration is inspected through a real
 ``ToolRegistrar`` over ``FastMCP`` (``RegisteredTools`` collects the tool names); the render path
 runs against a scripted local server (``tests.helpers.scripted_server``). Verifies the faithful
-port of the custom tool of ``TWSEMCPServer/tools/company/financials.py`` (the
-SIMPLE_FINANCIAL_TOOLS bundle is deferred per the P2a conflict-#1 scope decision).
+port of the custom tool of ``TWSEMCPServer/tools/company/financials.py``, plus the three P3e
+gap-list entries (get_company_quarterly_earnings_forecast_achievement,
+get_company_quarterly_audit_variance, get_company_profitability_analysis) from the
+SIMPLE_FINANCIAL_TOOLS bundle; the rest of that bundle remains deferred per the P2a
+conflict-#1 scope decision.
 """
 
 import json
@@ -16,6 +19,7 @@ from fastmcp.exceptions import ToolError
 from bawan.market_data.company import financials
 from bawan.market_data.company.financials import profitability_sort_field
 from bawan.platform.api_client import TWSEAPIClient
+from bawan.platform.factory import create_company_tool
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
 
@@ -33,9 +37,14 @@ class _CaptureRegistrar:
     def __init__(self):
         self.tools = {}
 
-    def tool(self, fn):
-        self.tools[fn.__name__] = fn
-        return fn
+    def tool(self, fn=None, **kwargs):
+        # P3e: factory-created spec-table tools register via ``mcp.tool(name=..., description=...)``
+        # (platform/factory.py:92,125) — accept the decorator form like tests/contract/
+        # test_trading_market.py::_CaptureMCP does.
+        def decorate(f):
+            self.tools[f.__name__] = f
+            return f
+        return decorate(fn) if fn is not None else decorate
 
 
 def _register(client):
@@ -58,12 +67,18 @@ def _profit_row(code, name, net_margin):
 # --- register_tools wiring ---
 
 
-def test_register_tools_registers_exactly_one():
+def test_register_tools_registers_exactly_four():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
     financials.register_tools(registrar, client=_StubClient())
-    assert set(registered.tags) == {"get_company_profitability_analysis_summary"}
+    assert set(registered.tags) == {
+        "get_company_profitability_analysis_summary",
+        # P3e gap-list entries
+        "get_company_quarterly_earnings_forecast_achievement",
+        "get_company_quarterly_audit_variance",
+        "get_company_profitability_analysis",
+    }
 
 
 # --- sort-field mapping ---
@@ -135,3 +150,54 @@ def test_limit_over_max_raises_tool_error():
     with pytest.raises(ToolError, match="limit 必須介於"):
         tools = _register(_StubClient())
         tools["get_company_profitability_analysis_summary"](limit=101)
+
+
+# --- P3e: spec-table gap-list entries (factory) ---
+
+
+def _company_spec(name):
+    return next(s for s in financials.P3E_COMPANY_TOOLS if s.name == name)
+
+
+def test_earnings_forecast_achievement_renders_properties():
+    body = json.dumps([
+        {"公司代號": "2330", "公司名稱": "台積電", "季別": "114Q3", "財測達成情形": "達成"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = _company_spec("get_company_quarterly_earnings_forecast_achievement")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert "公司名稱: 台積電" in out
+    assert "財測達成情形: 達成" in out
+
+
+def test_quarterly_audit_variance_renders_properties():
+    body = json.dumps([
+        {"公司代號": "2330", "公司名稱": "台積電", "差異說明": "稅務調整"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = _company_spec("get_company_quarterly_audit_variance")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert "公司名稱: 台積電" in out
+    assert "差異說明: 稅務調整" in out
+
+
+def test_profitability_analysis_renders_properties():
+    body = json.dumps([
+        {"公司代號": "2330", "公司名稱": "台積電", "毛利率(%)": "55.2"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = _company_spec("get_company_profitability_analysis")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert "公司名稱: 台積電" in out
+    assert "毛利率(%): 55.2" in out
+
+
+def test_p3e_company_tools_missing_code():
+    with scripted_server((200, json.dumps([]).encode(), "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = _company_spec("get_company_profitability_analysis")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("9999")
+    assert "查無" in out and "9999" in out
