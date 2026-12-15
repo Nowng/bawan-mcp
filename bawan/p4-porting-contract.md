@@ -17,9 +17,15 @@ Two categories, never mixed:
    have NO maverick source. Implement exactly the operations/invariants of their contract docs;
    the verbatim rule does not apply. Header per §2 (contract-authored form).
 
-**BLOCKED files (§7): `providers/base.py`, `providers/exa.py`, `providers/searxng.py`,
-`service.py` must NOT be ported until the user ruling arrives.** No stubs, no placeholders, no
-"port now, rewrite later".
+**RULING RECEIVED (2026-12-15, user): 「台股專屬 vs verbatim」通過 — confirms FEATURE-MAP
+決策 #2: maverick agent architecture retained, providers replaced with 台股專屬
+(FinMind＋TWSE官方＋Anue/CMoney). Consequences:** `providers/exa.py` and
+`providers/searxng.py` are **CANCELLED** (not ported; kept as P4e reference material).
+`providers/base.py` (provider-agnostic architecture) and `service.py` (architecture kept,
+provider wiring adapted to TW) are **deferred to P4e**. Until P4e: no stubs, no placeholders,
+no "port now, rewrite later". Research tools `configure()` wiring lands at P4e.
+Store notes recorded on: bawan.research.provider-exa / provider-searxng / providers-base /
+service (all 2026-12-15, by=orchestrator).
 
 ## §1 Import adaptations
 
@@ -95,7 +101,7 @@ complete range list in the store node — cite the store, not this doc, for fide
 | bawan.research.synthesis | `agents/synthesis.py` 12 ranges | `bawan/research/agents/synthesis.py` | P4b |
 | bawan.research.scoring | `providers/scoring.py:98-100, 103-154` | `bawan/research/providers/scoring.py` | P4b |
 
-### research — BLOCKED (§7), do not port
+### research — deferred to P4e (ruling 2026-12-15; exa/searxng cancelled, base/service adapted)
 
 | spec node | reference ranges | would-be landing |
 |---|---|---|
