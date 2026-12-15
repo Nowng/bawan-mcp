@@ -39,7 +39,7 @@ backtesting = ["vectorbt>=1.1.0", "scikit-learn>=1.9.0"]
 # P4a R4: research domain extra (maverick pins, see maverick-mcp/pyproject.toml:56-61).
 # Optional by design: bawan.research.tools keeps maverick's availability contract —
 # zero research tools registered (with one clear warning) when this extra is absent.
-research = ["langchain-anthropic>=1.4.6", "langchain-core>=1.6.3", "langchain-openai>=1.3.5", "langgraph>=1.2.11", "exa-py>=2.13.0"]
+research = ["langchain-anthropic>=1.4.6", "langchain-core>=1.6.3", "langchain-openai>=1.3.5", "langgraph>=1.2.11"]
 
 [build-system]
 requires = ["hatchling"]
@@ -143,6 +143,31 @@ name = "Bawan screening core never imports other domains"
 type = "forbidden"
 source_modules = ["bawan.screening.types", "bawan.screening.config", "bawan.screening.data"]
 forbidden_modules = ["bawan.market_data", "bawan.technical", "bawan.backtest", "bawan.portfolio"]
+
+# P4e R9: research contracts ported from maverick-mcp/pyproject.toml:296-316 (maverick.* -> bawan.*;
+# forbidden domain modules per bawan's on-disk layout -- bawan.backtest, not maverick's backtesting).
+[[tool.importlinter.contracts]]
+name = "Research layers are forward-only"
+type = "layers"
+layers = [
+    "bawan.research.tools",
+    "bawan.research.service : bawan.research.service_support",
+    "bawan.research.agents | bawan.research.providers",
+    "bawan.research.config",
+    "bawan.research.types",
+]
+
+[[tool.importlinter.contracts]]
+name = "The research core never imports domains"
+type = "forbidden"
+source_modules = ["bawan.research.agents", "bawan.research.providers", "bawan.research.config", "bawan.research.types"]
+forbidden_modules = ["bawan.market_data", "bawan.screening", "bawan.portfolio", "bawan.technical", "bawan.backtest"]
+
+[[tool.importlinter.contracts]]
+name = "Research service and tools never import other domains"
+type = "forbidden"
+source_modules = ["bawan.research.service", "bawan.research.service_support", "bawan.research.tools"]
+forbidden_modules = ["bawan.screening", "bawan.portfolio", "bawan.technical", "bawan.backtest"]
 
 [tool.ruff]
 line-length = 100
