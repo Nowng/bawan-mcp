@@ -48,14 +48,11 @@ package's import reach:
 
 - `search_circuit_breaker_failure_threshold` (default 8) and
   `search_circuit_breaker_recovery_seconds` (default 30.0): the
-  "more tolerant" search-specific breaker knobs (`settings.py:765-782`),
-  consumed by `ExaSearchProvider._search_with_strategy`'s
-  `circuit_manager.get_or_create("exa_search", failure_threshold=..., recovery_timeout=...)`
-  call (`maverick_mcp/agents/research/providers/exa.py:110-122`). The
-  provider layer maps them onto `maverick.platform.http.get_breaker`'s
-  `HttpSettings.breaker_failure_threshold`/`breaker_recovery_seconds`
-  instead of porting a parallel circuit-breaker implementation -- see that
-  module's docstring for the full comparison. `_seconds` (float) rather
+  "more tolerant" search-specific breaker knobs (`settings.py:765-782`).
+  In bawan (P4e, 2026-12-15) they are consumed by the Anue/FinMind/SearXNG
+  providers, which map them onto `bawan.platform.http_async` breaker
+  settings' `breaker_failure_threshold`/`breaker_recovery_seconds`
+  instead of porting a parallel circuit-breaker implementation. `_seconds` (float) rather
   than legacy's `_timeout` (int) matches `HttpSettings.breaker_recovery_seconds`'s
   type.
 - `search_timeout_failure_threshold` (default 12): the consecutive-timeout
@@ -65,6 +62,17 @@ package's import reach:
 - `search_backend` (`RESEARCH_SEARCH_BACKEND`, default `exa`) and
   `searxng_base_url` (`SEARXNG_BASE_URL`): the 2026-09 SearXNG backend
   selection (#186). See `providers/searxng.py`.
+
+P4e amendment (2026-12-15, design v2): Exa is cancelled. `exa_api_key`,
+`_resolve_exa_api_key` and the `EXA_API_KEY` env var survive only as a legacy
+config mirror -- no bawan code consumes them (tests/research/conftest.py
+still scrubs the env var for hermeticity). `search_backend` is inert since
+P4e R7: the service injects providers directly (Anue always; FinMind when
+`finmind_api_token` is set; SearXNG when `searxng_base_url` is set) instead
+of selecting a backend. The `search_circuit_breaker_*` knobs are consumed by
+the Anue/FinMind/SearXNG providers via `bawan.platform.http_async` breakers.
+FinMind/Anue are additive TW-news sources (rulings R4/R5); see
+bawan/p4e-porting-contract.md.
 """
 # P4a port: verbatim from maverick-mcp/maverick/research/config.py (spec node bawan.research.config).
 # Import adaptations per bawan/p4-porting-contract.md §1; all other lines identical.
