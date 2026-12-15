@@ -45,6 +45,7 @@ from bawan.research.config import reset_research_settings
 
 _ENV_VARS_TO_SCRUB = (
     "EXA_API_KEY",
+    "FINMIND_API_TOKEN",
     "RESEARCH_SEARCH_BACKEND",
     "SEARXNG_BASE_URL",
     "LLM_PROVIDER",
