@@ -27,6 +27,17 @@ no "port now, rewrite later". Research tools `configure()` wiring lands at P4e.
 Store notes recorded on: bawan.research.provider-exa / provider-searxng / providers-base /
 service (all 2026-12-15, by=orchestrator).
 
+**AMENDMENT (2026-12-15, user): SearXNG 保留 — 「SearXNG 保留不要移除，因為 SearXNG 也能搜尋
+新聞；FinMind、Anue 兩個來源作為新增來源。」 Consequences:** `bawan.research.provider-searxng`
+is **REVIVED** (ported verbatim in P4e, same verbatim rule as other confirmed nodes);
+FinMind／Anue clients are **ADDITIONAL** sources (new code, contract-authored, not
+replacements); `providers/exa.py` stays **CANCELLED** (user named only SearXNG; Exa not
+rescued — flag at next spec review if this reading is wrong). `providers/base.py` and
+`service.py` remain deferred to P4e, now wired to the SearXNG＋FinMind＋Anue provider set.
+`SEARXNG_BASE_URL` env config already exists in `bawan/research/config.py:105-112`.
+Amendment note recorded in store on bawan.research.provider-searxng / provider-exa /
+providers-base / service (by=orchestrator).
+
 ## §1 Import adaptations
 
 ### Research (`maverick-mcp/maverick/research/**` → `bawan-mcp/bawan/research/**`)
@@ -101,13 +112,13 @@ complete range list in the store node — cite the store, not this doc, for fide
 | bawan.research.synthesis | `agents/synthesis.py` 12 ranges | `bawan/research/agents/synthesis.py` | P4b |
 | bawan.research.scoring | `providers/scoring.py:98-100, 103-154` | `bawan/research/providers/scoring.py` | P4b |
 
-### research — deferred to P4e (ruling 2026-12-15; exa/searxng cancelled, base/service adapted)
+### research — deferred to P4e (ruling 2026-12-15 as amended: searxng REVIVED verbatim, exa cancelled, base/service adapted)
 
 | spec node | reference ranges | would-be landing |
 |---|---|---|
 | bawan.research.providers-base | `providers/base.py:71-96, 98-123, 125-133, 139-143, 145-147, 149-174, 176-192` | `bawan/research/providers/base.py` |
 | bawan.research.provider-exa | `providers/exa.py:129-135, 137-154, 156-222, 224-253, 255-301, 303-321` | `bawan/research/providers/exa.py` |
-| bawan.research.provider-searxng | `providers/searxng.py:103-154, 156-207` | `bawan/research/providers/searxng.py` |
+| bawan.research.provider-searxng | `providers/searxng.py:103-154, 156-207` | `bawan/research/providers/searxng.py` — **REVIVED 2026-12-15, verbatim port in P4e** |
 | bawan.research.service | `service.py:196-217, 224-300, 302-376, 378-444` | `bawan/research/service.py` |
 
 ### research — contract-authored (P4c)
@@ -214,6 +225,13 @@ Note: store notes exist only on the two concrete provider nodes; `providers-base
 this contract's directive (its ABC defines the provider interface the ruling would redefine),
 and `service.py` is held by import dependency.
 
+**RULING OUTCOME (2026-12-15, as amended same day):** §7 HOLD is lifted for
+`providers/searxng.py` (verbatim port, P4e) and remains in force for `providers/exa.py`
+(stays cancelled). `providers/base.py` and `service.py` are ported in P4e with wiring to the
+amended provider set (SearXNG keyless＋FinMind token via `FINMIND_API_TOKEN` env, never
+hard-coded＋Anue public JSON). See the AMENDMENT block at the top of this contract and
+`bawan/2026-12-15-bawan-p4e-design.md`.
+
 Until the ruling: P4b's non-provider files (agents/*, scoring) MAY proceed — they are
 independent (agents receive `search_clients` via DI, `agents/graph.py:133-149`; no agent module
 imports `providers`). Everything in the hold list above is STOP.
@@ -245,7 +263,7 @@ Additional PENDING items (write back to store / ask — do not guess):
 | bawan.research.scoring | …/research/providers/scoring.py:98-100, 103-154 | bawan/research/providers/scoring.py | P4b |
 | bawan.research.providers-base | …/research/providers/base.py (7 ranges) | BLOCKED §7 | — |
 | bawan.research.provider-exa | …/research/providers/exa.py (6 ranges) | BLOCKED §7 | — |
-| bawan.research.provider-searxng | …/research/providers/searxng.py:103-154, 156-207 | BLOCKED §7 | — |
+| bawan.research.provider-searxng | …/research/providers/searxng.py:103-154, 156-207 | P4e verbatim (REVIVED 2026-12-15) | — |
 | bawan.research.service | …/research/service.py:196-217, 224-300, 302-376, 378-444 | BLOCKED §7 | — |
 | bawan.research.sentiment-index | bawan/docs/contracts/sentiment-index.md | bawan/research/sentiment_index.py | P4c |
 | bawan.research.synthesis-report | bawan/docs/contracts/synthesis-report.md | bawan/research/synthesis_report.py | P4c |
