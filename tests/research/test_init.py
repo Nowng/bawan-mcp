@@ -164,7 +164,6 @@ def test_all_matches_expected_export_set():
         # extra-only (lazy)
         "ContentAnalyzer",
         "DeepResearchAgent",
-        "ExaSearchProvider",
         "ResearchAgentError",
         "ResearchService",
         "WebSearchError",
@@ -227,6 +226,3 @@ def test_extra_only_attribute_raises_clear_import_error_when_simulated_absent(
 
     with pytest.raises(ImportError, match=r"\[research\]"):
         _ = research.DeepResearchAgent
-
-    with pytest.raises(ImportError, match=r"\[research\]"):
-        _ = research.ExaSearchProvider

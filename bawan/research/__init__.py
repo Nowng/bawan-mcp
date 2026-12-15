@@ -1,6 +1,6 @@
 """Public API of the research domain, gated behind the optional
 `[research]` extra (langchain-anthropic, langchain-core, langchain-openai,
-langgraph, exa-py).
+langgraph).
 
 **The base-install contract.** `import bawan.research` must always
 succeed, with no extra installed, and never print a traceback -- mirroring
@@ -11,15 +11,14 @@ on this package:
 - **Always available** (imported eagerly below): `types.py`'s payload
   models and the `ResearchDepth`/`Persona` literals, `config.py`'s
   settings accessor, and `tools.configure`/`tools.register` -- none of
-  these modules import langchain/langgraph/exa-py, directly or
-  transitively.
+  these modules import langchain/langgraph, directly or transitively.
 - **Extra-only** (resolved lazily via module `__getattr__`, PEP 562):
   `ResearchService` (`service.py`), the deep research agent core
   (`DeepResearchAgent`, `ResearchAgentError` from `agents/graph.py`, and
   `ContentAnalyzer` from `agents/analyzer.py` -- both of those modules
   import `langchain_core`/`langgraph` at module scope), and the search
-  providers (`WebSearchProvider`/`WebSearchError` from `providers/base.py`,
-  `ExaSearchProvider` from `providers/exa.py`). Accessing one of these
+  providers (`WebSearchProvider`/`WebSearchError` from `providers/base.py`).
+  Accessing one of these
   attributes without the extra installed raises a clear `ImportError`
   naming the extra, rather than either succeeding silently or surfacing
   langgraph's/langchain's own confusing import trace.
@@ -72,11 +71,10 @@ from bawan.research.types import (
 
 if TYPE_CHECKING:
     # Extra-only members -- resolved lazily by __getattr__ below at runtime so
-    # importing this package never touches langchain/langgraph/exa-py.
+    # importing this package never touches langchain/langgraph.
     from bawan.research.agents.analyzer import ContentAnalyzer
     from bawan.research.agents.graph import DeepResearchAgent, ResearchAgentError
     from bawan.research.providers.base import WebSearchError, WebSearchProvider
-    from bawan.research.providers.exa import ExaSearchProvider
     from bawan.research.service import ResearchService
 
 _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
@@ -86,7 +84,6 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "ContentAnalyzer": ("bawan.research.agents.analyzer", "ContentAnalyzer"),
     "WebSearchProvider": ("bawan.research.providers.base", "WebSearchProvider"),
     "WebSearchError": ("bawan.research.providers.base", "WebSearchError"),
-    "ExaSearchProvider": ("bawan.research.providers.exa", "ExaSearchProvider"),
 }
 
 
@@ -94,7 +91,7 @@ def __getattr__(name: str) -> Any:
     """PEP 562 lazy resolution for the extra-only names in `_LAZY_EXPORTS`.
 
     Checks the same availability guard `tools.register` uses before ever
-    importing langchain/langgraph/exa-py, so a missing extra raises one
+    importing langchain/langgraph, so a missing extra raises one
     clear `ImportError` here instead of either an opaque upstream import
     trace or (worse) a bare `AttributeError` that looks like a typo.
     """
@@ -104,7 +101,7 @@ def __getattr__(name: str) -> Any:
     if not research_extra_available():
         raise ImportError(
             f"bawan.research.{name} requires the '[research]' extra "
-            "(langchain-core, langgraph, exa-py, ...). Install with "
+            "(langchain-core, langgraph, ...). Install with "
             "`uv sync --extra research`."
         )
     module_name, attr_name = target
@@ -148,7 +145,6 @@ __all__ = [
     # extra-only (lazy)
     "ContentAnalyzer",
     "DeepResearchAgent",
-    "ExaSearchProvider",
     "ResearchAgentError",
     "ResearchService",
     "WebSearchError",
@@ -163,3 +159,10 @@ def register_tools(mcp, client=None):
     ``research_*`` tools when the ``[research]`` extra is present, and zero tools (with one
     clear warning) when absent."""
     tools.register(mcp)
+    # P4e R8: wire the real service when the extra is present (mirrors maverick
+    # assembly.py:88-92); base installs keep the no-service fallback where the
+    # tools raise one clear RuntimeError per call.
+    if research_extra_available():
+        from bawan.research.service import ResearchService
+
+        tools.configure(ResearchService())
