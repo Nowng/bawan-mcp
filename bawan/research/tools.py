@@ -1,20 +1,20 @@
 """MCP tool registrations for research. Top layer: imports service and below.
 
 **The phase's availability contract.** `service.py` imports `bawan.research.agents.graph`
-(`langgraph`/`langchain_core`) and `bawan.research.providers.exa` at module top level, so
-importing `bawan.research.service` requires the `[research]` extra. This module never does so
+(`langgraph`/`langchain_core`) at module top level, so importing `bawan.research.service`
+requires the `[research]` extra. This module never does so
 at module level -- `ResearchService` is referenced only under `TYPE_CHECKING` (`from __future__
 import annotations` keeps the `configure(service: ResearchService)` hint a lazy string), mirroring
 `maverick/backtesting/tools.py`'s guard for vectorbt/sklearn. `register()` probes for the extra via
-`_research_extra_available()` (checks both `langgraph` and `exa_py`, the two extra-only packages
-this domain's runtime path actually imports) and registers zero tools with one clear warning log
-when either is missing -- the base install must boot with no traceback. Tests monkeypatch
+`_research_extra_available()` (checks `langgraph`, the only extra-only package this domain's
+runtime path actually imports -- P4e R8) and registers zero tools with one clear warning log when
+it is missing -- the base install must boot with no traceback. Tests monkeypatch
 `tools._research_extra_available` to simulate the extra's absence without needing to uninstall
-anything, and run with no `importorskip` since this file itself never touches either package.
+anything, and run with no `importorskip` since this file itself never touches langgraph.
 
 **Annotations.** `readOnlyHint=True`: none of the three tools persist anything server-side (they
-call `ResearchService`, which only reads Exa search results and an LLM response). `openWorldHint=
-True`: every tool call reaches an external API (Exa search, and the configured BYOK LLM provider)
+call `ResearchService`, which only reads search results and an LLM response). `openWorldHint=
+True`: every tool call reaches an external API (web search, and the configured BYOK LLM provider)
 outside this server's own data -- disclosed explicitly because it is a genuine deviation from the
 rest of this repo. `maverick/market_data/tools.py` (also externally-fetching, via yfinance) sets
 NO `openWorldHint` at all on any of its tools, so there is no established convention to match; this
@@ -56,11 +56,8 @@ _service: ResearchService | None = None
 
 
 def _research_extra_available() -> bool:
-    """Probe for the `[research]` extra (langgraph + exa-py) without importing either."""
-    return (
-        importlib.util.find_spec("langgraph") is not None
-        and importlib.util.find_spec("exa_py") is not None
-    )
+    """Probe for the `[research]` extra (langgraph) without importing it."""
+    return importlib.util.find_spec("langgraph") is not None
 
 
 def configure(service: ResearchService) -> None:
@@ -168,7 +165,7 @@ def register(mcp: FastMCP) -> None:
     `[research]` extra isn't installed. Never raises either way."""
     if not _research_extra_available():
         logger.warning(
-            "research.tools: the '[research]' extra is not installed (langgraph/exa-py "
+            "research.tools: the '[research]' extra is not installed (langgraph "
             "missing); registering zero research tools. Install with "
             "`uv sync --extra research` to enable them."
         )
