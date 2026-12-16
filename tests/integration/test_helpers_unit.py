@@ -1,8 +1,8 @@
-# follow-up B (integration gate) — offline unit tests for the fetch_or_skip skip/fail split
-# and the TAIFEX CSV-fallback classifier (contract §7.5). Adapted from
-# TWSEMCPServer/tests/helpers.py under
+# follow-up B (integration gate) — offline unit tests for the fetch_or_skip /
+# fetch_bytes_or_skip / records_or_skip skip/fail split and the TAIFEX CSV-fallback
+# classifier (contract §7.5). Adapted from TWSEMCPServer/tests/helpers.py under
 # bawan/2026-12-15-bawan-integration-ksection-design.md §1.
-"""fetch_or_skip's transient-skip taxonomy, exercised offline with a stubbed client.
+"""The live helpers' transient-skip taxonomy, exercised offline with a stubbed client.
 
 These tests are deliberately NOT marked `integration`: they never touch the network —
 they verify the skip/fail split itself so the live tier's taxonomy is trustworthy.
@@ -110,3 +110,78 @@ def test_taifex_csv_fallback_false_for_json():
 
 def test_taifex_csv_fallback_false_for_other_host():
     assert not _is_taifex_csv_fallback(TWSE_URL, "Date,Val\n")
+
+
+class _StubBytesClient:
+    """Minimal stand-in for TWSEAPIClient: fetch_bytes raises a canned exception or returns bytes."""
+
+    def __init__(self, exc: BaseException | None = None, body: bytes = b"") -> None:
+        self._exc = exc
+        self._body = body
+        self.calls: list[tuple[str, dict]] = []
+
+    def fetch_bytes(self, url: str, **kwargs):
+        self.calls.append((url, kwargs))
+        if self._exc is not None:
+            raise self._exc
+        return self._body
+
+
+def _patch_bytes(monkeypatch, exc: BaseException | None = None, body: bytes = b"") -> _StubBytesClient:
+    stub = _StubBytesClient(exc, body)
+    monkeypatch.setattr(helpers, "TWSEAPIClient", SimpleNamespace(get_instance=lambda: stub))
+    return stub
+
+
+def test_fetch_bytes_5xx_skips(monkeypatch):
+    _patch_bytes(monkeypatch, _http_error(503))
+    with pytest.raises(pytest.skip.Exception) as ei:
+        helpers.fetch_bytes_or_skip(TWSE_URL)
+    assert "503" in str(ei.value)
+
+
+def test_fetch_bytes_404_raises(monkeypatch):
+    _patch_bytes(monkeypatch, _http_error(404))
+    with pytest.raises(requests.HTTPError):
+        helpers.fetch_bytes_or_skip(TWSE_URL)
+
+
+def test_fetch_bytes_connection_error_skips(monkeypatch):
+    _patch_bytes(monkeypatch, requests.ConnectionError("refused"))
+    with pytest.raises(pytest.skip.Exception) as ei:
+        helpers.fetch_bytes_or_skip(TWSE_URL)
+    assert "Cannot reach upstream" in str(ei.value)
+
+
+def test_fetch_bytes_chunked_encoding_error_skips(monkeypatch):
+    _patch_bytes(monkeypatch, requests.exceptions.ChunkedEncodingError("cut off"))
+    with pytest.raises(pytest.skip.Exception) as ei:
+        helpers.fetch_bytes_or_skip(TWSE_URL)
+    assert "dropped mid-response" in str(ei.value)
+
+
+def test_fetch_bytes_empty_body_skips(monkeypatch):
+    _patch_bytes(monkeypatch, body=b"   ")
+    with pytest.raises(pytest.skip.Exception) as ei:
+        helpers.fetch_bytes_or_skip(TWSE_URL)
+    assert "empty body" in str(ei.value)
+
+
+def test_fetch_bytes_nonempty_body_returns(monkeypatch):
+    _patch_bytes(monkeypatch, body=b"Date,Open\n2026-08-28,1\n")
+    assert helpers.fetch_bytes_or_skip(TWSE_URL) == b"Date,Open\n2026-08-28,1\n"
+
+
+def test_records_or_skip_passes_list_through():
+    rows = [{"Code": "2330"}]
+    assert helpers.records_or_skip(rows, "src") is rows
+
+
+def test_records_or_skip_empty_list_skips():
+    with pytest.raises(pytest.skip.Exception):
+        helpers.records_or_skip([], "src")
+
+
+def test_records_or_skip_non_list_fails():
+    with pytest.raises(AssertionError):
+        helpers.records_or_skip({"a": 1}, "src")

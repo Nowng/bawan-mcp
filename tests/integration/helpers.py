@@ -85,3 +85,40 @@ def gateway_or_skip(gateway, *args, **kwargs):
         pytest.skip(f"Cannot reach upstream in {gateway.__name__} — {e}")
     except requests.exceptions.ChunkedEncodingError as e:
         pytest.skip(f"Upstream connection dropped mid-response in {gateway.__name__} — {e}")
+
+
+def fetch_bytes_or_skip(url: str, **kwargs) -> bytes:
+    """``fetch_bytes`` counterpart of ``fetch_or_skip`` for CSV / zip / HTML sources.
+
+    Skips on the same transient conditions (5xx, connection failure, truncated stream,
+    empty body); a 4xx or a body in the wrong format still reaches the caller's
+    assertions and fails.
+    """
+    try:
+        body = TWSEAPIClient.get_instance().fetch_bytes(url, **kwargs)
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code >= 500:
+            pytest.skip(f"Upstream server error ({e.response.status_code}): {url}")
+        raise
+    except requests.ConnectionError as e:
+        pytest.skip(f"Cannot reach upstream: {url} — {e}")
+    except requests.exceptions.ChunkedEncodingError as e:
+        pytest.skip(f"Upstream connection dropped mid-response: {url} — {e}")
+    if not body.strip():
+        pytest.skip(f"Upstream returned an empty body: {url}")
+    return body
+
+
+def records_or_skip(data, source: str) -> list:
+    """Return ``data`` for field checks; skip when upstream has no records today.
+
+    A list is part of the contract, so anything else fails. An empty list is not: these
+    "latest day only" endpoints legitimately return ``[]`` around holidays (TWSE
+    t187ap42_L served ``[]`` for days after the 2026 Mid-Autumn long weekend). That says
+    nothing about the interface, it just leaves no record to check fields on.
+    """
+    assert isinstance(data, list), f"{source} 應回傳 list，實際為 {type(data).__name__}"
+    if not data:
+        pytest.skip(f"{source} 目前沒有資料，無法驗證欄位（上游無資料，非 interface 變更）")
+    return data
+
