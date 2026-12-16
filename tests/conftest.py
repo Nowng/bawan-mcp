@@ -13,7 +13,10 @@ def pytest_configure(config):
 
 
 @pytest.fixture(autouse=True)
-def block_network(monkeypatch):
+def block_network(monkeypatch, request):
+    if request.node.get_closest_marker("integration"):
+        yield                      # live test: do NOT patch — upstream access allowed
+        return
     original = requests.Session.request
 
     def guarded(self, method, url, *args, **kwargs):

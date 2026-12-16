@@ -53,6 +53,7 @@ testpaths = ["tests"]
 markers = [
     "offline: unit/contract test that must not hit a live API",
     "redis: marks tests that require Redis access",
+    "integration: live upstream API test (opt-in; excluded by default)",
 ]
 addopts = "-m 'not integration'"
 asyncio_mode = "auto"
