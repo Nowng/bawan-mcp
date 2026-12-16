@@ -1,0 +1,260 @@
+# bawan MCP Server
+
+[![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![MCP](https://img.shields.io/badge/MCP-Compatible-green.svg)](https://modelcontextprotocol.io/)
+[![License](https://img.shields.io/badge/license-TBD-lightgrey.svg)](#6-版權與授權)
+
+**bawan** 是一個面向台灣證券市場（上市、上櫃、期貨、總體）的 [Model Context Protocol](https://modelcontextprotocol.io/)（MCP）伺服器，讓 AI agent 能直接查詢公開市場資料：即時與歷史行情、公司基本面、ESG、三大法人籌碼、期權部位、技術指標、ETF、個股揭露、總體經濟與研究分析。
+
+全部工具皆為**唯讀**（標註 `readOnlyHint`／`idempotentHint`），不修改任何上游資料；伺服器另掛載 `/health` 端點（不回呼上游，供容器健康檢查）。
+
+本專案以**規格驅動（spec-driven）**方式開發：自兩個 MIT 授權上游專案（[TWSEMCPServer](https://github.com/twjackysu/TWStockMCPServer)、[maverick-mcp](https://github.com/wshobson/maverick-mcp)）以 wagui 規格 store 提取、確認規格後逐階段移植，並通過契約測試與雜湊驗證保持與參照行為等價（詳見 [§5 開發過程](#5-開發過程簡述wagui-規格驅動)）。
+
+- 版本：0.1.0｜執行環境：Python ≥ 3.12｜框架：FastMCP 4.1.3
+- 規模：**222 個 MCP 工具**、**12 個 prompt 範本**（9 個工具使用範本＋3 個工作流程 prompt）
+- 傳輸：stdio（預設）或 streamable HTTP（預設 `127.0.0.1:8003`，路徑 `/mcp`）
+
+## 目錄
+
+1. [專案目標與功能簡述](#1-專案目標與功能簡述)
+2. [支援的 Agent 平台](#2-支援的-agent-平台)
+3. [安裝說明](#3-安裝說明)
+4. [MCP 工具簡介](#4-mcp-工具簡介)
+5. [開發過程簡述（wagui 規格驅動）](#5-開發過程簡述wagui-規格驅動)
+6. [版權與授權](#6-版權與授權)
+
+---
+
+## 1. 專案目標與功能簡述
+
+### 目標
+
+讓任何 MCP 相容的 AI agent（Claude Code、Cursor、VS Code Copilot、Gemini CLI 等）以自然語言查詢與分析台灣金融市場，資料全部來自政府與公開資訊來源（見 §4 資料來源表），不需要付費行情授權。
+
+### 功能域（domain package 架構）
+
+| 領域套件 | 內容 |
+|---|---|
+| `market_data` | 上市/上櫃行情、歷史價格、公司資料、ESG、財務、MOPS 揭露、ETF、總經、權證、即時報價 |
+| `chips` | 三大法人買賣超、融資融券、當沖、集保股權分散、內部人持股 |
+| `derivatives` | 期交所期貨/選擇權：行情、部位、Put/Call Ratio、保證金 |
+| `technical` | 技術指標（MA、KD、RSI、MACD、布林通道等，由還原權息價格序列計算） |
+| `screening` | 價值/成長選股、同業比較 |
+| `research` | 深度研究（deep research）agent：新聞／sentiment 聚合分析，需選裝 extra |
+| `backtest` | 回測引擎與策略（需選裝 extra） |
+| `portfolio` | 自選股、交易日誌、風險分析 |
+| `platform` | 伺服器組裝、HTTP 用戶端、快取、分頁、錯誤處理、registry |
+
+### 設計原則
+
+- **唯讀、冪等**：所有工具標註 MCP `ToolAnnotations`（read-only / non-destructive / idempotent / open-world），client 可安全平行呼叫。
+- **分層契約**：以 import-linter 強制領域分層（forward-only layers、領域間 forbidden imports），8 條契約全綠。
+- **可選依賴降級**：`research`／`backtesting` 為選裝 extra；未安裝時對應工具以「零註冊＋一行 warning」降級，不影響其餘 200+ 工具。
+- **錯誤中文化**：參數錯誤回覆中文提示（沿自上游行為契約）。
+
+---
+
+## 2. 支援的 Agent 平台
+
+bawan 是標準 MCP 伺服器，**任何實作 MCP 的 client 皆可連接**。提供兩種 transport：
+
+### 方式 A：stdio（預設，本機程序）
+
+於 client 的 MCP 設定加入（`mcpServers` 格式，適用 Claude Desktop、Cursor、Windsurf、Gemini CLI、Cline 等）：
+
+```json
+{
+  "mcpServers": {
+    "bawan": {
+      "command": "uv",
+      "args": ["run", "--directory", "/absolute/path/to/bawan-mcp", "python", "-m", "bawan.platform.app"]
+    }
+  }
+}
+```
+
+Claude Code 亦可一行加入：
+
+```bash
+claude mcp add bawan -- uv run --directory /absolute/path/to/bawan-mcp python -m bawan.platform.app
+```
+
+### 方式 B：streamable HTTP（常駐服務）
+
+```bash
+uv run python -m bawan.platform.app --transport http --host 127.0.0.1 --port 8003
+```
+
+client 設定指向 `http://127.0.0.1:8003/mcp`；健康檢查：`curl http://127.0.0.1:8003/health` 應回 `ok`。
+
+> 上游專案的公開示範（VS Code Copilot、Gemini CLI）同樣適用：只要 client 支援 MCP 的 tools/prompts 即可。
+
+---
+
+## 3. 安裝說明
+
+### 需求
+
+- Python ≥ 3.12
+- [uv](https://docs.astral.sh/uv/)（建議；倉庫附 `uv.lock` 鎖定依賴）或一般 pip
+
+### 自動安裝（uv，建議）
+
+```bash
+git clone <repo-url> bawan-mcp
+cd bawan-mcp
+uv sync                      # 自動建立 .venv 並安裝全部依賴
+# 選裝領域（依需要）：
+uv sync --extra research     # 研究 agent（langchain/langgraph）
+uv sync --extra backtesting  # 回測（vectorbt/scikit-learn）
+uv sync --extra dev          # 開發工具（pytest/ruff/import-linter）
+```
+
+### 手動安裝（pip）
+
+```bash
+git clone <repo-url> bawan-mcp
+cd bawan-mcp
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"                     # 核心＋開發工具
+# 或加選領域： pip install -e ".[dev,research,backtesting]"
+```
+
+### 啟動與驗證
+
+```bash
+# stdio（供 MCP client 連接；本機直接執行時常駐等待 stdin）
+uv run python -m bawan.platform.app
+
+# HTTP 模式＋健康檢查
+uv run python -m bawan.platform.app --transport http --port 8003 &
+curl http://127.0.0.1:8003/health        # → ok
+
+# 工具註冊探針（應列出 222 tools，無 warning）
+uv run python -c "from bawan.platform.server import build_server; \
+m = build_server(); print('ok', m.name)"
+```
+
+### 環境變數（全部選填）
+
+| 變數 | 用途 | 未設定時 |
+|---|---|---|
+| `FINMIND_API_TOKEN` | FinMind 財報/新聞資料通道（research 工具） | FinMind 通道自動不掛載（正常降級；Anue 新聞通道仍可用） |
+| `SEARXNG_BASE_URL` | 自架 SearXNG 實例（JSON 格式）位址 | SearXNG 通道自動不掛載 |
+
+專案目錄下的 `.env` 檔會自動載入（不覆寫既有環境變數）。
+
+### 故障排除
+
+| 症狀 | 原因 | 解法 |
+|---|---|---|
+| 啟動即 SyntaxError/依賴安裝失敗 | Python < 3.12 | 改用 Python 3.12+（`uv python install 3.12`） |
+| `research_*`／backtest 工具不出現 | 對應 extra 未安裝（零註冊＋warning log 為設計行為） | `uv sync --extra research` / `--extra backtesting` |
+| 部分工具回上游錯誤 | 資料來源無法連線或被 WAF 限流（如期交所偶發 403，約數十分鐘冷卻） | 稍後重試；`/health` 不受影響（不回呼上游） |
+| research 報告缺少財源引用 | 未設 `FINMIND_API_TOKEN` | 設定 token（見上表）；Anue 通道仍提供新聞面 |
+| HTTP 模式啟動失敗 `Address already in use` | 埠號被佔用 | 換 `--port`，或先終止舊程序 |
+| 開發時 `lint-imports: command not found` | 未安裝 dev extra 或未經 `uv run` | `uv sync --extra dev` 並用 `uv run lint-imports` |
+| 測試失敗疑似環境問題 | 預設 suite 已排除 live API 測試 | 本機驗證：`uv run pytest`（約 2900 項）；live 驗證：`uv run pytest -m integration tests/integration`（需網路，可加 `FINMIND_API_TOKEN`） |
+
+---
+
+## 4. MCP 工具簡介
+
+### 分類總覽（222 個工具）
+
+| 分類 | 數量 | 內容與示例提問 |
+|---|---|---|
+| **市場資料** `market_data` | 143 | 上市/上櫃日收盤與歷史行情、個股日K/月K/年K、估值、融資融券、當沖統計、除權息、公司基本資料與董監、ESG、財務報表（MOPS 綜合損益/資產負債/現金流量）、月營收、股利分派、重大訊息、法說會、ETF（基本資料/月統計/成分股/淨值折溢價）、類股指數、權證、總體（景氣燈號、PMI、匯率）、盤中即時報價。*"分析台積電最近走勢" / "鴻海近五年配息穩定嗎？" / "0050 現在溢價多少？"* |
+| **投資組合** `portfolio` | 21 | 自選股管理、交易日誌、風險分析。*"把我的持倉加進自選股"* |
+| **期貨與選擇權** `derivatives` | 17 | 期交所期貨/選擇權每日行情、三大法人期權部位、大額交易人未沖銷部位、Put/Call Ratio、保證金統計；可回溯查詢。*"台指期籌碼現在偏多還是偏空？"* |
+| **籌碼面** `chips` | 12 | 上市/上櫃三大法人買賣超、融資融券、當沖、集保股權分散（大戶/散戶持股比例）、內部人持股異動。*"外資今天買超哪些股票？"* |
+| **選股** `screening` | 8 | 價值型/成長型篩選、同業比較。*"幫我找被低估的價值股"* |
+| **技術分析** `technical` | 6 | 還原權息日K、MA、KD、RSI、MACD、布林通道等指標計算。*"鴻海的月K線走勢"* |
+| **回測** `backtest`（選裝 extra） | 12 | vectorbt 回測引擎、ML 策略、walk-forward 分析。*"用動能策略回測台積電過去三年"* |
+| **研究** `research`（選裝 extra） | 3 | `research_run_comprehensive`、`research_analyze_company`、`research_analyze_sentiment`：多來源新聞／sentiment 聚合的 deep research 報告。*"幫我製作一份台積電的全面研究報告"* |
+
+### 資料來源
+
+| 來源代號 | 機構 | 內容 |
+|---|---|---|
+| `twse` | 臺灣證券交易所 | OpenAPI＋網頁 API＋MIS 即時報價：公司治理、ESG、財務、行情、估值、法人、權證等 |
+| `tpex` | 櫃買中心 | 上櫃行情、三大法人、融資融券、注意/處置股、指數、零股 |
+| `taifex` | 臺灣期貨交易所 | 期權行情、部位、P/C Ratio、保證金 |
+| `mops` | 公開資訊觀測站 | 財報、月營收、股利、重大訊息、董監持股、庫藏股、法說會 |
+| `tdcc` | 集保結算所 | 集保戶股權分散表 |
+| `sitca` | 投信投顧公會 | ETF 基本資料與月統計 |
+| `ndc` | 國家發展委員會 | 景氣對策信號、景氣指標、PMI/NMI |
+| `cbc` | 中央銀行 | 每日匯率 |
+| （研究通道） | Anue/中時、FinMind、SearXNG | 新聞搜尋與情緒分析來源；FinMind 需 token、SearXNG 需自架 |
+
+各資料之使用受其機構之開放資料/服務條款規範。
+
+---
+
+## 5. 開發過程簡述（wagui 規格驅動）
+
+bawan 不是手寫的重複實作，而是以 wagui spec store 為核心的**逆向移植管線**：先從兩個上游倉庫提取「事實」，生成規格節點，經人工確認後才允許實作，實作再以測試與雜湊驗證對齊參照。流程如下：
+
+### 管線六步驟
+
+1. **掃描（scan）**：以 tree-sitter 解析上游與目標倉庫，抽取函式/工具註冊等「事實」（facts.json）。
+2. **規格提取（mine）**：由事實生成 EARS 格式的需求節點（event-when-system-then 語法）；每個節點**必須引用來源**：檔案路徑＋行號範圍＋內容 sha256 digest，無效引用將被驗證程序 reject。
+3. **人工確認門（confirm gate）**：規格節點經引用驗證（citations pass）後進入 review queue，由維護者逐項 confirm/reject；reject 的回到 rework pool。目前 store 共 257 個節點（249 requirement＋6 design-decision＋2 impl-note），全部 confirmed。
+4. **實作（implement）**：每個實作階段先寫 plan（任務分解）→ TDD（先紅後綠的契約測試）→ 移植；對「簡單工具」以工廠 spec 宣告式註冊，保持與上游逐字等價。
+5. **gates 驗證**：預設測試 suite（約 2900 項，排除 live API）、integration live sweep（實際介接上游 API，最近一次 213/213 全綠）、import-linter 分層契約（8 kept / 0 broken）、ruff lint（僅 changed 路徑）。
+6. **ledger 與報告**：每個階段的決策、偏離（deviation）與裁示（ruling）記錄於 ledger；完成後產出 verification report 與 FEATURE-MAP 更新，並以 conventional commit 入庫。
+
+### 階段史
+
+P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；目前上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）。
+
+### 變更管理（範例）
+
+上游 FinMind API 自 v3 退役、v4 .schema 漂移（新聞本文欄位消失）時，流程為：live 探查取證 → 漂移偵測器對齊現實（零行為變更）→ 人工裁示（Option A）→ 契約 erratum＋ledger 記錄。所有此類「上游漂移」都有完整證據鏈留檔。
+
+### 文件地圖
+
+- `../bawan/FEATURE-MAP.md` — 功能地圖、覆蓋率與已知缺口
+- `../bawan/*-porting-contract.md` — 各階段移植契約（等價性定義）
+- `../bawan/*-ledger.md` — 決策 ledger（裁示、偏離、closeout）
+- `../bawan/*-verification-report.md` — 驗證報告
+- spec store：工作區 `stock/.wagui/stores/bawan`（規格節點＋引用 digest＋audit log）
+
+### 本機重現驗證
+
+```bash
+uv sync --extra dev
+uv run pytest                  # 預設 suite（offline＋contract）
+uv run lint-imports            # 分層契約
+uv run ruff check .            # lint
+uv run pytest -m integration tests/integration   # live 上游驗證（選跑）
+```
+
+---
+
+## 6. 版權與授權
+
+### 上游著作權（MIT）
+
+bawan 為獨立專案，但含自兩個 **MIT 授權**上游專案移植/改作的程式碼；依 MIT 授權條款，於此保留其著作權聲明：
+
+- **TWSEMCPServer（TWStockMCPServer）** — Copyright (c) 2024–2025 TWStockMCPServer Contributors — [MIT License](https://github.com/twjackysu/TWStockMCPServer)
+- **MaverickMCP（maverick-mcp）** — Copyright (c) 2024 — [MIT License](https://github.com/wshobson/maverick-mcp)
+
+### 本專案授權
+
+**尚未公告（TBD）**。本倉庫目前未附 LICENSE 檔；如需使用、散佈或商用，請先與維護者確認。
+
+### 資料來源條款
+
+本伺服器僅讀取各機構公開之市場資訊，不對上游資料主張任何權利；使用受各來源條款規範：
+
+- 證交所（TWSE）、櫃買中心（TPEx）、期交所（TAIFEX）、公開資訊觀測站（MOPS）、集保結算所（TDCC）、投信投顧公會（SITCA）、國發會、中央銀行：各該機構之開放資料/網站使用條款。
+- FinMind：需自行取得 API token，受 FinMind 服務條款規範。
+- Anue/中時新聞搜尋：使用公開 JSON 端點，內容著作權屬原媒體。
+- SearXNG：自架實例，遵其部署條款。
+
+### 免責聲明
+
+本伺服器提供之資料與分析僅供參考，**不構成任何投資建議**；投資決策請自行評估風險並參閱官方公告。
