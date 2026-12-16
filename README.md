@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![MCP](https://img.shields.io/badge/MCP-Compatible-green.svg)](https://modelcontextprotocol.io/)
-[![License](https://img.shields.io/badge/license-TBD-lightgrey.svg)](#6-版權與授權)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **bawan** 是一個面向台灣證券市場（上市、上櫃、期貨、總體）的 [Model Context Protocol](https://modelcontextprotocol.io/)（MCP）伺服器，讓 AI agent 能直接查詢公開市場資料：即時與歷史行情、公司基本面、ESG、三大法人籌碼、期權部位、技術指標、ETF、個股揭露、總體經濟與研究分析。
 
@@ -244,7 +244,7 @@ bawan 為獨立專案，但含自兩個 **MIT 授權**上游專案移植/改作�
 
 ### 本專案授權
 
-**尚未公告（TBD）**。本倉庫目前未附 LICENSE 檔；如需使用、散佈或商用，請先與維護者確認。
+**MIT 授權**。詳見 [LICENSE](LICENSE) 檔（Copyright (c) 2026 Nowng）。
 
 ### 資料來源條款
 
