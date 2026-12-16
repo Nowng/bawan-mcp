@@ -5,8 +5,10 @@ Offline: no MCP server process, no live API. Registration is inspected through a
 runs against a scripted local server (``tests.helpers.scripted_server``). Verifies the faithful
 port of the nine custom tools of ``TWSEMCPServer/tools/company/basic_info.py``, plus the three
 P3e gap-list entries (get_market_disposal_stocks, get_company_profile,
-get_company_eps_statistics) from the SIMPLE_LIST / SIMPLE_BASIC_INFO_TOOLS bundles; the rest of
-those bundles remain deferred per the P2a conflict-#1 scope decision.
+get_company_eps_statistics) and, in closeout C (KF-C3), the six K-section Group B entries — all
+ported from the file's SIMPLE_LIST_TOOLS factory bundle into the new ``EXTRA_LIST_TOOLS``
+container. The remaining SIMPLE_LIST_TOOLS / SIMPLE_BASIC_INFO_TOOLS entries stay unported per
+the P2a conflict-#1 scope decision.
 """
 
 import json
@@ -34,6 +36,13 @@ EXPECTED_TOOLS = {
     "get_market_disposal_stocks",
     "get_company_profile",
     "get_company_eps_statistics",
+    # K-section Group B entries (closeout C, KF-C3)
+    "get_companies_with_ownership_changes",
+    "get_companies_ownership_changes_business_scope",
+    "get_companies_ownership_changes_business_scope_trading",
+    "get_company_ceo_dual_role",
+    "get_companies_cumulative_voting",
+    "get_company_shareholder_proposal_exercise",
 }
 
 
@@ -67,7 +76,7 @@ def _register(client):
 # --- register_tools wiring ---
 
 
-def test_register_tools_registers_exactly_twelve():
+def test_register_tools_registers_exactly_eighteen():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)

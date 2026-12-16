@@ -28,6 +28,84 @@ P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
                     "根據股票代號查詢上市公司各產業EPS統計資訊。"),
 ]
 
+
+def _fmt_ownership_change(i):
+    result = f"- {i.get('公司名稱', 'N/A')} ({i.get('公司代號', 'N/A')}): {i.get('經營權異動日期', 'N/A')}\n"
+    desc = i.get("經營權異動說明", "")
+    if desc:
+        result += f"  說明: {truncate(desc)}\n"
+    return result
+
+
+def _fmt_cumulative_voting(i):
+    result = f"- {i.get('公司名稱', 'N/A')} ({i.get('公司代號', 'N/A')}): {i.get('董監事選任方式', 'N/A')}"
+    meeting_date = i.get("股東常(臨時)會日期-日期", "")
+    if meeting_date:
+        result += f" (股東會日期: {meeting_date})"
+    return result + "\n"
+
+
+def _fmt_proposal_exercise(i):
+    result = f"- {i.get('公司名稱', 'N/A')} ({i.get('公司代號', 'N/A')}): 股東會 {i.get('召開股東會日期', 'N/A')}\n"
+    period = i.get("股東依公司法第172條之1行使提案權-提案受理期間", "")
+    if period:
+        result += f"  提案受理期間: {period}\n"
+    content = i.get("提案內容", "")
+    if content:
+        result += f"  提案內容: {truncate(content)}\n"
+    return result
+
+
+_COMPANY_NAME_HINT = "公司名稱關鍵字（選填）"
+
+# K-section follow-up (closeout C): TWSE OpenAPI list tools ported verbatim from
+# TWSEMCPServer/tools/company/basic_info.py.
+# Design: bawan/2026-12-15-bawan-integration-ksection-design.md §2. Do not reformat.
+EXTRA_LIST_TOOLS: List[ListToolSpec] = [
+    ListToolSpec(
+        endpoint="/opendata/t187ap24_L", name="get_companies_with_ownership_changes",
+        summary="查詢上市公司經營權及營業範圍異(變)動專區-經營權異動公司。",
+        label="上市公司經營權異動資料", empty_data_type="上市公司經營權異動",
+        filter_field="公司名稱", name_hint=_COMPANY_NAME_HINT,
+        formatter=_fmt_ownership_change,
+    ),
+    ListToolSpec(
+        endpoint="/opendata/t187ap26_L", name="get_companies_ownership_changes_business_scope",
+        summary="查詢上市公司經營權及營業範圍異(變)動專區-經營權異動且營業範圍重大變更停止買賣公司。",
+        label="經營權異動且營業範圍重大變更停止買賣公司資料",
+        empty_data_type="經營權異動且營業範圍重大變更停止買賣公司",
+        formatter=lambda i: f"- {i.get('公司名稱', 'N/A')} ({i.get('公司代號', 'N/A')}): {i.get('停止買賣開始日', 'N/A')}\n",
+    ),
+    ListToolSpec(
+        endpoint="/opendata/t187ap27_L", name="get_companies_ownership_changes_business_scope_trading",
+        summary="查詢上市公司經營權及營業範圍異(變)動專區-經營權異動且營業範圍重大變更列為變更交易公司。",
+        label="經營權異動且營業範圍重大變更列為變更交易公司資料",
+        empty_data_type="經營權異動且營業範圍重大變更列為變更交易公司",
+        formatter=lambda i: f"- {i.get('公司名稱', 'N/A')} ({i.get('公司代號', 'N/A')}): {i.get('變更交易開始日', 'N/A')}\n",
+    ),
+    ListToolSpec(
+        endpoint="/opendata/t187ap33_L", name="get_company_ceo_dual_role",
+        summary="查詢上市公司董事長是否兼任總經理。",
+        label="上市公司董事長兼任總經理資料", empty_data_type="上市公司董事長兼任總經理",
+        filter_field="公司名稱", name_hint=_COMPANY_NAME_HINT,
+        formatter=lambda i: f"- {i.get('公司名稱', 'N/A')} ({i.get('公司代號', 'N/A')}): {i.get('董事長是否兼任總經理', 'N/A')}\n",
+    ),
+    ListToolSpec(
+        endpoint="/opendata/t187ap34_L", name="get_companies_cumulative_voting",
+        summary="查詢上市公司採累積投票制、全額連記法、候選人提名制選任董監事及當選資料彙總表。",
+        label="上市公司採累積投票制選任董監事資料", empty_data_type="上市公司採累積投票制選任董監事",
+        filter_field="公司名稱", name_hint=_COMPANY_NAME_HINT,
+        formatter=_fmt_cumulative_voting,
+    ),
+    ListToolSpec(
+        endpoint="/opendata/t187ap35_L", name="get_company_shareholder_proposal_exercise",
+        summary="查詢上市公司股東行使提案權情形彙總表。",
+        label="上市公司股東行使提案權資料", empty_data_type="上市公司股東行使提案權",
+        filter_field="公司名稱", name_hint=_COMPANY_NAME_HINT,
+        formatter=_fmt_proposal_exercise,
+    ),
+]
+
 def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
     """Register company basic info tools with the MCP instance."""
 
@@ -310,4 +388,7 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
         create_list_tool(mcp, spec, _client)
     for spec in P3E_COMPANY_TOOLS:
         create_company_tool(mcp, spec, _client)
+
+    for spec in EXTRA_LIST_TOOLS:
+        create_list_tool(mcp, spec, _client)
 
