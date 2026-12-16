@@ -338,3 +338,199 @@ def test_lending_offset_past_both_ends_returns_out_of_range():
     out = _run(_LENDING_ROWS, "get_daily_securities_lending_volume", limit=1, offset=5)
     assert out == MSG_OFFSET_OUT_OF_RANGE.format(
         offset=5, data_type="上市上櫃股票當日可借券賣出股數資料", count=3)
+
+
+# --- K-section Group A (closeout C, KF-C2): the nine SIMPLE_LIST_TOOLS entries ---
+# Representative rows use each endpoint's documented field set (TWSEMCPServer
+# tests/contract/tool_field_dependencies.py); expected strings are the verbatim
+# port output of bawan.market_data.trading.market.EXTRA_LIST_TOOLS.
+
+_K_FIRST5 = {"Code": "2330", "Name": "台積電", "PriceUnderwritten": "50.00"}
+_K_SUSP_HIST = {"Code": "2317", "Name": "鴻海", "StartDate": "1141201"}
+_K_CROSS = {"Date": "1141201", "FormosaIndex": "18500.25", "Change": "+125.50", "TradeValue": "3200000000"}
+_K_ODD_LOT = {"Code": "2330", "Name": "台積電", "TradePrice": "950.00", "TradeVolume": "10"}
+_K_HALTED = {"Code": "2317", "Name": "鴻海", "TradingHaltDate": "1141201", "TradingResumptionDate": "1141202"}
+_K_BLOCK_M = {"Month": "11411", "TradeVolume": "1234", "TradeValue": "567890"}
+_K_BLOCK_Y = {"Month": "114", "TradeVolume": "99999", "TradeValue": "123456789"}
+_K_FOREIGN = {"Code": "2330", "Name": "台積電", "TradeVolume": "500", "TradeValue": "12000"}
+_K_PRICE_CHG = {"Code": "2330", "Name": "台積電", "TodayLimitUp": "997.50", "TodayLimitDown": "902.50"}
+
+
+def test_first_five_no_change_renders_row():
+    out = _run([_K_FIRST5], "get_stocks_no_price_change_first_five_days")
+    assert out == "共有 1 筆上市個股首五日無漲跌幅資料：\n\n- 台積電 (2330): 承銷價 50.00\n"
+
+
+def test_first_five_no_change_empty_returns_no_data():
+    out = _run([], "get_stocks_no_price_change_first_five_days")
+    assert out == MSG_NO_DATA.format(data_type="上市個股首五日無漲跌幅")
+
+
+def test_first_five_no_change_name_filter_narrows():
+    rows = [_K_FIRST5, {"Code": "2317", "Name": "鴻海", "PriceUnderwritten": "30.00"}]
+    out = _run(rows, "get_stocks_no_price_change_first_five_days", name="台積")
+    assert out == "共有 1 筆上市個股首五日無漲跌幅資料：\n\n- 台積電 (2330): 承銷價 50.00\n"
+
+
+def test_first_five_no_change_name_filter_no_match():
+    out = _run([_K_FIRST5], "get_stocks_no_price_change_first_five_days", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="上市個股首五日無漲跌幅資料")
+
+
+def test_suspension_history_renders_row():
+    out = _run([_K_SUSP_HIST], "get_suspended_day_trading_history")
+    assert out == "共有 1 筆集中市場暫停先賣後買當日沖銷交易歷史資料：\n\n- 鴻海 (2317): 暫停日期 1141201\n"
+
+
+def test_suspension_history_empty_returns_no_data():
+    out = _run([], "get_suspended_day_trading_history")
+    assert out == MSG_NO_DATA.format(data_type="集中市場暫停先賣後買當日沖銷交易歷史")
+
+
+def test_suspension_history_name_filter_narrows():
+    rows = [_K_SUSP_HIST, {"Code": "2330", "Name": "台積電", "StartDate": "1141130"}]
+    out = _run(rows, "get_suspended_day_trading_history", name="鴻海")
+    assert out == "共有 1 筆集中市場暫停先賣後買當日沖銷交易歷史資料：\n\n- 鴻海 (2317): 暫停日期 1141201\n"
+
+
+def test_suspension_history_name_filter_no_match():
+    out = _run([_K_SUSP_HIST], "get_suspended_day_trading_history", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="集中市場暫停先賣後買當日沖銷交易歷史資料")
+
+
+def test_cross_market_trading_info_renders_row():
+    out = _run([_K_CROSS], "get_cross_market_trading_info")
+    assert out == "共有 1 筆每日上市上櫃跨市場成交資訊：\n\n- 1141201: 台灣指數 18500.25 (+125.50) 成交金額 3200000000\n"
+
+
+def test_cross_market_trading_info_empty_returns_no_data():
+    out = _run([], "get_cross_market_trading_info")
+    assert out == MSG_NO_DATA.format(data_type="每日上市上櫃跨市場成交資訊")
+
+
+def test_odd_lot_trading_quotes_renders_row():
+    out = _run([_K_ODD_LOT], "get_odd_lot_trading_quotes")
+    assert out == "共有 1 筆集中市場零股交易行情單資料：\n\n- 台積電 (2330): 成交價 950.00, 成交量 10\n"
+
+
+def test_odd_lot_trading_quotes_empty_returns_no_data():
+    out = _run([], "get_odd_lot_trading_quotes")
+    assert out == MSG_NO_DATA.format(data_type="集中市場零股交易行情單")
+
+
+def test_odd_lot_trading_quotes_name_filter_narrows():
+    rows = [_K_ODD_LOT, {"Code": "2317", "Name": "鴻海", "TradePrice": "180.00", "TradeVolume": "5"}]
+    out = _run(rows, "get_odd_lot_trading_quotes", name="台積")
+    assert out == "共有 1 筆集中市場零股交易行情單資料：\n\n- 台積電 (2330): 成交價 950.00, 成交量 10\n"
+
+
+def test_odd_lot_trading_quotes_name_filter_no_match():
+    out = _run([_K_ODD_LOT], "get_odd_lot_trading_quotes", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="集中市場零股交易行情單資料")
+
+
+def test_suspended_trading_stocks_renders_row():
+    out = _run([_K_HALTED], "get_suspended_trading_stocks")
+    assert out == "共有 1 筆集中市場暫停交易證券資料：\n\n- 鴻海 (2317): 停止 1141201, 恢復 1141202\n"
+
+
+def test_suspended_trading_stocks_empty_returns_no_data():
+    out = _run([], "get_suspended_trading_stocks")
+    assert out == MSG_NO_DATA.format(data_type="集中市場暫停交易證券")
+
+
+def test_suspended_trading_stocks_name_filter_narrows():
+    rows = [_K_HALTED, {"Code": "2330", "Name": "台積電", "TradingHaltDate": "1141130", "TradingResumptionDate": "1141201"}]
+    out = _run(rows, "get_suspended_trading_stocks", name="鴻海")
+    assert out == "共有 1 筆集中市場暫停交易證券資料：\n\n- 鴻海 (2317): 停止 1141201, 恢復 1141202\n"
+
+
+def test_suspended_trading_stocks_name_filter_no_match():
+    out = _run([_K_HALTED], "get_suspended_trading_stocks", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="集中市場暫停交易證券資料")
+
+
+def test_block_trades_monthly_renders_row():
+    out = _run([_K_BLOCK_M], "get_block_trades_monthly")
+    assert out == "共有 1 筆集中市場鉅額交易月成交量值統計資料：\n\n- 11411: 成交量 1234, 總成交金額 567890\n"
+
+
+def test_block_trades_monthly_empty_returns_no_data():
+    out = _run([], "get_block_trades_monthly")
+    assert out == MSG_NO_DATA.format(data_type="集中市場鉅額交易月成交量值統計")
+
+
+def test_block_trades_yearly_renders_row():
+    out = _run([_K_BLOCK_Y], "get_block_trades_yearly")
+    assert out == "共有 1 筆集中市場鉅額交易年成交量值統計資料：\n\n- 114: 成交量 99999, 總成交金額 123456789\n"
+
+
+def test_block_trades_yearly_empty_returns_no_data():
+    out = _run([], "get_block_trades_yearly")
+    assert out == MSG_NO_DATA.format(data_type="集中市場鉅額交易年成交量值統計")
+
+
+def test_first_listed_foreign_stocks_daily_renders_row():
+    out = _run([_K_FOREIGN], "get_first_listed_foreign_stocks_daily")
+    assert out == "共有 1 筆每日第一上市外國股票成交量值資料：\n\n- 台積電 (2330): 成交量 500, 成交金額 12000\n"
+
+
+def test_first_listed_foreign_stocks_daily_empty_returns_no_data():
+    out = _run([], "get_first_listed_foreign_stocks_daily")
+    assert out == MSG_NO_DATA.format(data_type="每日第一上市外國股票成交量值")
+
+
+def test_first_listed_foreign_stocks_daily_name_filter_narrows():
+    rows = [_K_FOREIGN, {"Code": "2317", "Name": "鴻海", "TradeVolume": "300", "TradeValue": "8000"}]
+    out = _run(rows, "get_first_listed_foreign_stocks_daily", name="台積")
+    assert out == "共有 1 筆每日第一上市外國股票成交量值資料：\n\n- 台積電 (2330): 成交量 500, 成交金額 12000\n"
+
+
+def test_first_listed_foreign_stocks_daily_name_filter_no_match():
+    out = _run([_K_FOREIGN], "get_first_listed_foreign_stocks_daily", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="每日第一上市外國股票成交量值資料")
+
+
+def test_stock_price_changes_renders_row():
+    out = _run([_K_PRICE_CHG], "get_stock_price_changes")
+    assert out == "共有 1 筆上市個股股價升降幅度資料：\n\n- 台積電 (2330): 漲停 997.50, 跌停 902.50\n"
+
+
+def test_stock_price_changes_empty_returns_no_data():
+    out = _run([], "get_stock_price_changes")
+    assert out == MSG_NO_DATA.format(data_type="上市個股股價升降幅度")
+
+
+def test_stock_price_changes_name_filter_narrows():
+    rows = [_K_PRICE_CHG, {"Code": "2317", "Name": "鴻海", "TodayLimitUp": "185.00", "TodayLimitDown": "175.00"}]
+    out = _run(rows, "get_stock_price_changes", name="台積")
+    assert out == "共有 1 筆上市個股股價升降幅度資料：\n\n- 台積電 (2330): 漲停 997.50, 跌停 902.50\n"
+
+
+def test_stock_price_changes_name_filter_no_match():
+    out = _run([_K_PRICE_CHG], "get_stock_price_changes", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="上市個股股價升降幅度資料")
+
+
+# --- K-section pagination (Limit/Offset → Page), Group A ---
+
+def test_cross_market_trading_info_paginates_with_span_and_more():
+    rows = [
+        _K_CROSS,
+        {"Date": "1141129", "FormosaIndex": "18374.75", "Change": "-50.25", "TradeValue": "2900000000"},
+        {"Date": "1141128", "FormosaIndex": "18425.00", "Change": "+25.00", "TradeValue": "3100000000"},
+    ]
+    out = _run(rows, "get_cross_market_trading_info", limit=2)
+    assert out == (
+        "共有 3 筆每日上市上櫃跨市場成交資訊：（顯示第 1–2 筆）\n\n"
+        "- 1141201: 台灣指數 18500.25 (+125.50) 成交金額 3200000000\n"
+        "- 1141129: 台灣指數 18374.75 (-50.25) 成交金額 2900000000\n"
+        "\n... 還有 1 筆，使用 offset=2 查看更多"
+    )
+
+
+def test_block_trades_monthly_offset_past_end_returns_out_of_range():
+    rows = [_K_BLOCK_M, {"Month": "11410", "TradeVolume": "111", "TradeValue": "222"}]
+    out = _run(rows, "get_block_trades_monthly", offset=5)
+    assert out == MSG_OFFSET_OUT_OF_RANGE.format(
+        offset=5, data_type="集中市場鉅額交易月成交量值統計資料", count=2)

@@ -18,7 +18,7 @@ from fastmcp import FastMCP
 from bawan.market_data.company import basic_info
 from bawan.platform.api_client import TWSEAPIClient
 from bawan.platform.factory import MSG_NO_DATA, MSG_NO_DATA_FOR_CODE, create_company_tool, create_list_tool
-from bawan.platform.pagination import MSG_NO_MATCHING_DATA
+from bawan.platform.pagination import MSG_NO_MATCHING_DATA, MSG_OFFSET_OUT_OF_RANGE
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
 
@@ -398,3 +398,154 @@ def test_company_eps_statistics_renders_properties():
         out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
     assert "公司名稱: 台積電" in out
     assert "本期EPS(元): 10.5" in out
+
+
+# --- K-section Group B (closeout C, KF-C3): the six EXTRA_LIST_TOOLS entries ---
+# Representative rows use each endpoint's documented field set (TWSEMCPServer
+# tests/contract/tool_field_dependencies.py); expected strings are the verbatim
+# port output of bawan.market_data.company.basic_info.EXTRA_LIST_TOOLS.
+
+_K_OWNERSHIP = {"公司代號": "2330", "公司名稱": "台積電", "經營權異動日期": "1141201", "經營權異動說明": "董事會改組"}
+_K_BIZ_SUSP = {"公司代號": "2330", "公司名稱": "台積電", "停止買賣開始日": "1141201"}
+_K_BIZ_TRADING = {"公司代號": "2330", "公司名稱": "台積電", "變更交易開始日": "1141201"}
+_K_CEO = {"公司代號": "2330", "公司名稱": "台積電", "董事長是否兼任總經理": "是"}
+_K_CUMULATIVE = {"公司代號": "2330", "公司名稱": "台積電", "董監事選任方式": "全額連記法", "股東常(臨時)會日期-日期": "1140620"}
+_K_PROPOSAL = {"公司代號": "2330", "公司名稱": "台積電", "召開股東會日期": "1140620",
+               "股東依公司法第172條之1行使提案權-提案受理期間": "1140420至1140520", "提案內容": "修訂章程"}
+
+
+def _run_extra(body, tool_name, **kwargs):
+    payload = json.dumps(body, ensure_ascii=False).encode()
+    with scripted_server((200, payload, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.EXTRA_LIST_TOOLS if s.name == tool_name)
+        return create_list_tool(FastMCP("t"), spec, client=client)(**kwargs)
+
+
+def test_ownership_changes_renders_row():
+    out = _run_extra([_K_OWNERSHIP], "get_companies_with_ownership_changes")
+    assert out == "共有 1 筆上市公司經營權異動資料：\n\n- 台積電 (2330): 1141201\n  說明: 董事會改組\n"
+
+
+def test_ownership_changes_empty_returns_no_data():
+    out = _run_extra([], "get_companies_with_ownership_changes")
+    assert out == MSG_NO_DATA.format(data_type="上市公司經營權異動")
+
+
+def test_ownership_changes_name_filter_narrows():
+    rows = [_K_OWNERSHIP, {"公司代號": "2317", "公司名稱": "鴻海", "經營權異動日期": "1141130", "經營權異動說明": "股權轉讓"}]
+    out = _run_extra(rows, "get_companies_with_ownership_changes", name="台積")
+    assert out == "共有 1 筆上市公司經營權異動資料：\n\n- 台積電 (2330): 1141201\n  說明: 董事會改組\n"
+
+
+def test_ownership_changes_name_filter_no_match():
+    out = _run_extra([_K_OWNERSHIP], "get_companies_with_ownership_changes", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="上市公司經營權異動資料")
+
+
+def test_ownership_business_scope_suspension_renders_row():
+    out = _run_extra([_K_BIZ_SUSP], "get_companies_ownership_changes_business_scope")
+    assert out == "共有 1 筆經營權異動且營業範圍重大變更停止買賣公司資料：\n\n- 台積電 (2330): 1141201\n"
+
+
+def test_ownership_business_scope_suspension_empty_returns_no_data():
+    out = _run_extra([], "get_companies_ownership_changes_business_scope")
+    assert out == MSG_NO_DATA.format(data_type="經營權異動且營業範圍重大變更停止買賣公司")
+
+
+def test_ownership_business_scope_trading_renders_row():
+    out = _run_extra([_K_BIZ_TRADING], "get_companies_ownership_changes_business_scope_trading")
+    assert out == "共有 1 筆經營權異動且營業範圍重大變更列為變更交易公司資料：\n\n- 台積電 (2330): 1141201\n"
+
+
+def test_ownership_business_scope_trading_empty_returns_no_data():
+    out = _run_extra([], "get_companies_ownership_changes_business_scope_trading")
+    assert out == MSG_NO_DATA.format(data_type="經營權異動且營業範圍重大變更列為變更交易公司")
+
+
+def test_ceo_dual_role_renders_row():
+    out = _run_extra([_K_CEO], "get_company_ceo_dual_role")
+    assert out == "共有 1 筆上市公司董事長兼任總經理資料：\n\n- 台積電 (2330): 是\n"
+
+
+def test_ceo_dual_role_empty_returns_no_data():
+    out = _run_extra([], "get_company_ceo_dual_role")
+    assert out == MSG_NO_DATA.format(data_type="上市公司董事長兼任總經理")
+
+
+def test_ceo_dual_role_name_filter_narrows():
+    rows = [_K_CEO, {"公司代號": "2317", "公司名稱": "鴻海", "董事長是否兼任總經理": "否"}]
+    out = _run_extra(rows, "get_company_ceo_dual_role", name="台積")
+    assert out == "共有 1 筆上市公司董事長兼任總經理資料：\n\n- 台積電 (2330): 是\n"
+
+
+def test_ceo_dual_role_name_filter_no_match():
+    out = _run_extra([_K_CEO], "get_company_ceo_dual_role", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="上市公司董事長兼任總經理資料")
+
+
+def test_cumulative_voting_renders_row():
+    out = _run_extra([_K_CUMULATIVE], "get_companies_cumulative_voting")
+    assert out == "共有 1 筆上市公司採累積投票制選任董監事資料：\n\n- 台積電 (2330): 全額連記法 (股東會日期: 1140620)\n"
+
+
+def test_cumulative_voting_empty_returns_no_data():
+    out = _run_extra([], "get_companies_cumulative_voting")
+    assert out == MSG_NO_DATA.format(data_type="上市公司採累積投票制選任董監事")
+
+
+def test_cumulative_voting_name_filter_narrows():
+    rows = [_K_CUMULATIVE, {"公司代號": "2317", "公司名稱": "鴻海", "董監事選任方式": "全額連記法", "股東常(臨時)會日期-日期": "1140515"}]
+    out = _run_extra(rows, "get_companies_cumulative_voting", name="台積")
+    assert out == "共有 1 筆上市公司採累積投票制選任董監事資料：\n\n- 台積電 (2330): 全額連記法 (股東會日期: 1140620)\n"
+
+
+def test_cumulative_voting_name_filter_no_match():
+    out = _run_extra([_K_CUMULATIVE], "get_companies_cumulative_voting", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="上市公司採累積投票制選任董監事資料")
+
+
+def test_shareholder_proposal_exercise_renders_row():
+    out = _run_extra([_K_PROPOSAL], "get_company_shareholder_proposal_exercise")
+    assert out == "共有 1 筆上市公司股東行使提案權資料：\n\n- 台積電 (2330): 股東會 1140620\n  提案受理期間: 1140420至1140520\n  提案內容: 修訂章程\n"
+
+
+def test_shareholder_proposal_exercise_empty_returns_no_data():
+    out = _run_extra([], "get_company_shareholder_proposal_exercise")
+    assert out == MSG_NO_DATA.format(data_type="上市公司股東行使提案權")
+
+
+def test_shareholder_proposal_exercise_name_filter_narrows():
+    rows = [_K_PROPOSAL, {"公司代號": "2317", "公司名稱": "鴻海", "召開股東會日期": "1140515",
+                          "股東依公司法第172條之1行使提案權-提案受理期間": "1140315至1140415", "提案內容": "承認個體報告"}]
+    out = _run_extra(rows, "get_company_shareholder_proposal_exercise", name="台積")
+    assert out == "共有 1 筆上市公司股東行使提案權資料：\n\n- 台積電 (2330): 股東會 1140620\n  提案受理期間: 1140420至1140520\n  提案內容: 修訂章程\n"
+
+
+def test_shareholder_proposal_exercise_name_filter_no_match():
+    out = _run_extra([_K_PROPOSAL], "get_company_shareholder_proposal_exercise", name="不存在")
+    assert out == MSG_NO_MATCHING_DATA.format(data_type="上市公司股東行使提案權資料")
+
+
+# --- K-section pagination (Limit/Offset → Page), Group B ---
+
+def test_ceo_dual_role_paginates_with_span_and_more():
+    rows = [
+        _K_CEO,
+        {"公司代號": "2317", "公司名稱": "鴻海", "董事長是否兼任總經理": "是"},
+        {"公司代號": "2454", "公司名稱": "聯發科", "董事長是否兼任總經理": "否"},
+    ]
+    out = _run_extra(rows, "get_company_ceo_dual_role", limit=2)
+    assert out == (
+        "共有 3 筆上市公司董事長兼任總經理資料：（顯示第 1–2 筆）\n\n"
+        "- 台積電 (2330): 是\n"
+        "- 鴻海 (2317): 是\n"
+        "\n... 還有 1 筆，使用 offset=2 查看更多"
+    )
+
+
+def test_cumulative_voting_offset_past_end_returns_out_of_range():
+    rows = [_K_CUMULATIVE, {"公司代號": "2317", "公司名稱": "鴻海", "董監事選任方式": "全額連記法", "股東常(臨時)會日期-日期": "1140515"}]
+    out = _run_extra(rows, "get_companies_cumulative_voting", offset=5)
+    assert out == MSG_OFFSET_OUT_OF_RANGE.format(
+        offset=5, data_type="上市公司採累積投票制選任董監事資料", count=2)
