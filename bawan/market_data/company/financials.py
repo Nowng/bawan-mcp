@@ -51,6 +51,15 @@ P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
                     "根據股票代號查詢上市公司營益分析。"),
 ]
 
+# KF-D batch: the remaining SIMPLE_FINANCIAL_TOOLS entry deferred by the P2a conflict-#1 scope
+# decision (t187ap15/16/17 already ported as P3E_COMPANY_TOOLS above). Verbatim from
+# TWSEMCPServer/tools/company/financials.py:48-49. Do not reformat.
+# Spec node bawan.marketdata.company-financials-remainder-batch.
+EXTRA_COMPANY_TOOLS: List[CompanyToolSpec] = [
+    CompanyToolSpec("/opendata/t187ap31_L", "get_company_financial_reports_supervisor_acknowledgment",
+                    "根據股票代號查詢上市公司財務報告經監察人承認情形。"),
+]
+
 
 def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
     """Register company financials tools with the MCP instance."""
@@ -115,4 +124,6 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
         return result
 
     for spec in P3E_COMPANY_TOOLS:
+        create_company_tool(mcp, spec, _client)
+    for spec in EXTRA_COMPANY_TOOLS:
         create_company_tool(mcp, spec, _client)

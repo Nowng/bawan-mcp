@@ -6,8 +6,10 @@ runs against a scripted local server (``tests.helpers.scripted_server``). Verifi
 port of the custom tool of ``TWSEMCPServer/tools/company/financials.py``, plus the three P3e
 gap-list entries (get_company_quarterly_earnings_forecast_achievement,
 get_company_quarterly_audit_variance, get_company_profitability_analysis) from the
-SIMPLE_FINANCIAL_TOOLS bundle; the rest of that bundle remains deferred per the P2a
-conflict-#1 scope decision.
+SIMPLE_FINANCIAL_TOOLS bundle, plus the KF-D batch (node
+``bawan.marketdata.company-financials-remainder-batch``): the remaining
+SIMPLE_FINANCIAL_TOOLS entry (get_company_financial_reports_supervisor_acknowledgment)
+deferred by the P2a conflict-#1 scope decision.
 """
 
 import json
@@ -67,7 +69,7 @@ def _profit_row(code, name, net_margin):
 # --- register_tools wiring ---
 
 
-def test_register_tools_registers_exactly_four():
+def test_register_tools_registers_exactly_five():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
@@ -78,6 +80,8 @@ def test_register_tools_registers_exactly_four():
         "get_company_quarterly_earnings_forecast_achievement",
         "get_company_quarterly_audit_variance",
         "get_company_profitability_analysis",
+        # KF-D batch: remaining SIMPLE_FINANCIAL_TOOLS entry
+        "get_company_financial_reports_supervisor_acknowledgment",
     }
 
 
@@ -201,3 +205,36 @@ def test_p3e_company_tools_missing_code():
         spec = _company_spec("get_company_profitability_analysis")
         out = create_company_tool(FastMCP("t"), spec, client=client)("9999")
     assert "查無" in out and "9999" in out
+
+
+# --- KF-D: the remaining SIMPLE_FINANCIAL_TOOLS entry (t187ap31_L) ---
+#
+# Canned rows use the endpoint's LIVE field names, probed from
+# https://openapi.twse.com.tw/v1/opendata/t187ap31_L on 2026-12-16.
+
+def test_supervisor_acknowledgment_renders_live_schema_fields():
+    rows = [
+        {"出表日期": "1151215", "公司代號": "1101", "公司名稱": "台泥",
+         "是否設置審計委員會": "是", "出具本次財務報告審查報告書之監察人姓名": "陳註",
+         "監察人實際在任席次": "3"},
+        {"公司代號": "2317", "公司名稱": "鴻海"},
+    ]
+    body = json.dumps(rows, ensure_ascii=False).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in financials.EXTRA_COMPANY_TOOLS
+                    if s.name == "get_company_financial_reports_supervisor_acknowledgment")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("1101")
+    assert "公司名稱: 台泥" in out
+    assert "出具本次財務報告審查報告書之監察人姓名: 陳註" in out
+    assert "監察人實際在任席次: 3" in out
+    assert "鴻海" not in out  # fetch_company_data filters to the queried code
+
+
+def test_supervisor_acknowledgment_empty_message():
+    with scripted_server((200, json.dumps([]).encode(), "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in financials.EXTRA_COMPANY_TOOLS
+                    if s.name == "get_company_financial_reports_supervisor_acknowledgment")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("1101")
+    assert out == "查無公司代號 1101的資料"
