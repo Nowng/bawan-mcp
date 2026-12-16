@@ -7,12 +7,14 @@ port of the nine custom tools of ``TWSEMCPServer/tools/company/basic_info.py``, 
 P3e gap-list entries (get_market_disposal_stocks, get_company_profile,
 get_company_eps_statistics) and, in closeout C (KF-C3), the six K-section Group B entries — all
 ported from the file's SIMPLE_LIST_TOOLS factory bundle into the new ``EXTRA_LIST_TOOLS``
-container. The remaining SIMPLE_LIST_TOOLS / SIMPLE_BASIC_INFO_TOOLS entries stay unported per
-the P2a conflict-#1 scope decision.
+container. In closeout D (KF-E), the eleven remaining SIMPLE_BASIC_INFO_TOOLS entries (the
+bundle minus the two P3e entries) are ported verbatim into the new ``EXTRA_COMPANY_TOOLS``
+container.
 """
 
 import json
 
+import pytest
 from fastmcp import FastMCP
 
 from bawan.market_data.company import basic_info
@@ -43,6 +45,18 @@ EXPECTED_TOOLS = {
     "get_company_ceo_dual_role",
     "get_companies_cumulative_voting",
     "get_company_shareholder_proposal_exercise",
+    # K-section remainder (KF-E): the eleven EXTRA_COMPANY_TOOLS entries
+    "get_company_major_shareholders",
+    "get_company_daily_insider_trades_preannounced",
+    "get_company_daily_insider_trades_untransferred",
+    "get_company_sec_regulatory_penalties",
+    "get_company_director_compensation",
+    "get_company_supervisor_compensation",
+    "get_company_consolidated_director_compensation",
+    "get_company_consolidated_supervisor_compensation",
+    "get_company_information_disclosure_violations",
+    "get_public_company_profile",
+    "get_company_governance_regulations",
 }
 
 
@@ -76,7 +90,7 @@ def _register(client):
 # --- register_tools wiring ---
 
 
-def test_register_tools_registers_exactly_eighteen():
+def test_register_tools_registers_exactly_twenty_nine():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
@@ -549,3 +563,82 @@ def test_cumulative_voting_offset_past_end_returns_out_of_range():
     out = _run_extra(rows, "get_companies_cumulative_voting", offset=5)
     assert out == MSG_OFFSET_OUT_OF_RANGE.format(
         offset=5, data_type="上市公司採累積投票制選任董監事資料", count=2)
+
+
+# --- K-section remainder (closeout D, KF-E): the eleven EXTRA_COMPANY_TOOLS entries ---
+# Verbatim port of TWSEMCPServer/tools/company/basic_info.py:102-129
+# SIMPLE_BASIC_INFO_TOOLS minus the two P3e entries (t187ap03_L get_company_profile,
+# t187ap14_L get_company_eps_statistics). Spec node
+# bawan.marketdata.company-basic-info-remainder-batch.
+
+_KE_TRIPLES = [
+    ("/opendata/t187ap02_L", "get_company_major_shareholders",
+     "根據股票代號查詢上市公司持股逾10%大股東名單。"),
+    ("/opendata/t187ap12_L", "get_company_daily_insider_trades_preannounced",
+     "根據股票代號查詢上市公司每日內部人持股轉讓事前申報表-持股轉讓日報表。"),
+    ("/opendata/t187ap13_L", "get_company_daily_insider_trades_untransferred",
+     "根據股票代號查詢上市公司每日內部人持股轉讓事前申報表-持股未轉讓日報表。"),
+    ("/opendata/t187ap22_L", "get_company_sec_regulatory_penalties",
+     "根據股票代號查詢上市公司金管會證券期貨局裁罰案件專區。"),
+    ("/opendata/t187ap29_A_L", "get_company_director_compensation",
+     "根據股票代號查詢上市公司董事酬金相關資訊。"),
+    ("/opendata/t187ap29_B_L", "get_company_supervisor_compensation",
+     "根據股票代號查詢上市公司監察人酬金相關資訊。"),
+    ("/opendata/t187ap29_C_L", "get_company_consolidated_director_compensation",
+     "根據股票代號查詢上市公司合併報表董事酬金相關資訊。"),
+    ("/opendata/t187ap29_D_L", "get_company_consolidated_supervisor_compensation",
+     "根據股票代號查詢上市公司合併報表監察人酬金相關資訊。"),
+    ("/opendata/t187ap23_L", "get_company_information_disclosure_violations",
+     "根據股票代號查詢上市公司違反資訊申報、重大訊息及說明記者會規定專區。"),
+    ("/opendata/t187ap03_P", "get_public_company_profile",
+     "根據股票代號查詢公開發行公司基本資料。"),
+    ("/opendata/t187ap32_L", "get_company_governance_regulations",
+     "根據股票代號查詢上市公司公司治理之相關規程規則。"),
+]
+
+
+def test_extra_company_tools_bundle_shape():
+    """11 verbatim (endpoint, name, description) triples, in reference order."""
+    assert [(s.endpoint, s.name, s.description) for s in basic_info.EXTRA_COMPANY_TOOLS] == _KE_TRIPLES
+
+
+# Representative (not live-probed) domain fields: the company factory renders every key
+# generically (format_properties_with_values_multiline), so these assert the renderer +
+# code-filter wiring, not the live API schema.
+_KE_TABLE = [
+    ("get_company_major_shareholders", "股東姓名", "王小明"),
+    ("get_company_daily_insider_trades_preannounced", "轉讓事由", "轉讓"),
+    ("get_company_daily_insider_trades_untransferred", "轉讓事由", "未轉讓"),
+    ("get_company_sec_regulatory_penalties", "裁罰原因", "違反證券交易法"),
+    ("get_company_director_compensation", "董事酬金", "1000"),
+    ("get_company_supervisor_compensation", "監察人酬金", "500"),
+    ("get_company_consolidated_director_compensation", "董事酬金", "2000"),
+    ("get_company_consolidated_supervisor_compensation", "監察人酬金", "800"),
+    ("get_company_information_disclosure_violations", "違規原因", "未依規定申報"),
+    ("get_public_company_profile", "公司地址", "臺北市"),
+    ("get_company_governance_regulations", "規程名稱", "公司治理守則"),
+]
+
+
+@pytest.mark.parametrize("tool_name,domain_field,domain_value", _KE_TABLE,
+                         ids=[row[0] for row in _KE_TABLE])
+def test_extra_company_tool_renders_properties(tool_name, domain_field, domain_value):
+    rows = [{"公司代號": "2330", "公司名稱": "台積電", domain_field: domain_value},
+            {"公司代號": "2317", "公司名稱": "鴻海"}]
+    body = json.dumps(rows, ensure_ascii=False).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.EXTRA_COMPANY_TOOLS if s.name == tool_name)
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert f"{domain_field}: {domain_value}" in out
+    assert "公司名稱: 台積電" in out
+    assert "鴻海" not in out  # fetch_company_data filters to the queried code
+
+
+@pytest.mark.parametrize("tool_name", [row[0] for row in _KE_TABLE])
+def test_extra_company_tool_empty_message(tool_name):
+    with scripted_server((200, json.dumps([]).encode(), "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in basic_info.EXTRA_COMPANY_TOOLS if s.name == tool_name)
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert out == MSG_NO_DATA_FOR_CODE.format(query_target="公司代號 2330", data_type="資料")

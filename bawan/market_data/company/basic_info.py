@@ -28,6 +28,35 @@ P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
                     "根據股票代號查詢上市公司各產業EPS統計資訊。"),
 ]
 
+# K-section follow-up (closeout D, KF-E): the remaining SIMPLE_BASIC_INFO_TOOLS entries ported
+# verbatim from TWSEMCPServer/tools/company/basic_info.py:102-129 (spec node
+# bawan.marketdata.company-basic-info-remainder-batch). t187ap03_L/t187ap14_L already ported by
+# P3e (P3E_COMPANY_TOOLS above); get_block_trades_daily stays excluded per human ruling.
+EXTRA_COMPANY_TOOLS: List[CompanyToolSpec] = [
+    CompanyToolSpec("/opendata/t187ap02_L", "get_company_major_shareholders",
+                    "根據股票代號查詢上市公司持股逾10%大股東名單。"),
+    CompanyToolSpec("/opendata/t187ap12_L", "get_company_daily_insider_trades_preannounced",
+                    "根據股票代號查詢上市公司每日內部人持股轉讓事前申報表-持股轉讓日報表。"),
+    CompanyToolSpec("/opendata/t187ap13_L", "get_company_daily_insider_trades_untransferred",
+                    "根據股票代號查詢上市公司每日內部人持股轉讓事前申報表-持股未轉讓日報表。"),
+    CompanyToolSpec("/opendata/t187ap22_L", "get_company_sec_regulatory_penalties",
+                    "根據股票代號查詢上市公司金管會證券期貨局裁罰案件專區。"),
+    CompanyToolSpec("/opendata/t187ap29_A_L", "get_company_director_compensation",
+                    "根據股票代號查詢上市公司董事酬金相關資訊。"),
+    CompanyToolSpec("/opendata/t187ap29_B_L", "get_company_supervisor_compensation",
+                    "根據股票代號查詢上市公司監察人酬金相關資訊。"),
+    CompanyToolSpec("/opendata/t187ap29_C_L", "get_company_consolidated_director_compensation",
+                    "根據股票代號查詢上市公司合併報表董事酬金相關資訊。"),
+    CompanyToolSpec("/opendata/t187ap29_D_L", "get_company_consolidated_supervisor_compensation",
+                    "根據股票代號查詢上市公司合併報表監察人酬金相關資訊。"),
+    CompanyToolSpec("/opendata/t187ap23_L", "get_company_information_disclosure_violations",
+                    "根據股票代號查詢上市公司違反資訊申報、重大訊息及說明記者會規定專區。"),
+    CompanyToolSpec("/opendata/t187ap03_P", "get_public_company_profile",
+                    "根據股票代號查詢公開發行公司基本資料。"),
+    CompanyToolSpec("/opendata/t187ap32_L", "get_company_governance_regulations",
+                    "根據股票代號查詢上市公司公司治理之相關規程規則。"),
+]
+
 
 def _fmt_ownership_change(i):
     result = f"- {i.get('公司名稱', 'N/A')} ({i.get('公司代號', 'N/A')}): {i.get('經營權異動日期', 'N/A')}\n"
@@ -391,4 +420,7 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
 
     for spec in EXTRA_LIST_TOOLS:
         create_list_tool(mcp, spec, _client)
+
+    for spec in EXTRA_COMPANY_TOOLS:
+        create_company_tool(mcp, spec, _client)
 
