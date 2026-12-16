@@ -14,11 +14,21 @@ assertion messages (contract §7.1 redaction).
 Two tiers:
 
 1. Raw payload shape — the v4 wrapper the provider's `_fetch_news` parses
-   (object payload, ``status`` 200-or-absent, ``data`` list) and the row fields
-   `_map_items` consumes (``link``, ``title``, ``content``, ``date``,
-   ``source``). Row shape anchored by the P4e unit fixtures
+   (object payload, ``status`` 200-or-absent, ``data`` list) and the row
+   fields `_map_items` consumes (``link``, ``title``, ``date``, ``source`` —
+   plus ``content``, which is consumed but absent upstream, see drift note).
+   Row shape anchored by the P4e unit fixtures
    (tests/research/test_finmind.py:100-113); ``stock_id`` is not parser-
    consumed and deliberately not asserted.
+
+   Drift note (2026-12-16, first live run with token): live v4 rows carry
+   exactly ``date/link/source/stock_id/title`` — no ``content``. Probed 2330
+   across 2026-06-01 / 11-15 / 12-01 / 12-10 / 12-16 (286+ rows, zero with
+   ``content``); the v3 endpoint is retired (404) and FinMind's older docs
+   name the body field ``description``. ``content`` therefore left
+   REQUIRED_ROW_FIELDS (Option A ruling, sensei 2026-12-16); `_map_items`
+   maps missing content to "" by design, so this tier now guards the four
+   fields that actually ship upstream.
 2. Provider level — ``FinMindProvider.fetch_news()`` (the public live path,
    contract §7.1) through the resilient HTTP stack, asserting the shared
    11-key provider shape.
@@ -45,8 +55,10 @@ DATASET = "TaiwanStockNews"
 STOCK_ID = "2330"  # 台積電 — same code the unit fixtures use.
 
 # Row fields the provider consumes (finmind.py `_map_items`); all map with
-# silent fallbacks, so presence assertions are the drift detector.
-REQUIRED_ROW_FIELDS = {"link", "title", "content", "date", "source"}
+# silent fallbacks, so presence assertions are the drift detector. `content`
+# is consumed but NOT asserted — live v4 rows lack it (drift note above;
+# Option A ruling, sensei 2026-12-16).
+REQUIRED_ROW_FIELDS = {"link", "title", "date", "source"}
 
 # The shared 11-key provider shape (contract §7.1 mapping table).
 PROVIDER_KEYS = {

@@ -130,6 +130,14 @@ request); header `Authorization: Bearer {token}`; ~600 req/hr with token; respon
 `{"status": …, "msg": …, "data": [ {date, stock_id, title, content, link, source, …} ]}`
 (FEATURE-MAP:104 fields).
 
+> Erratum 2026-12-16 (first live run with token): v4 rows actually carry only
+> `date/link/source/stock_id/title` — no `content`. Probed 2330 across
+> 2026-06-01 / 11-15 / 12-01 / 12-10 / 12-16 (286+ rows, zero with `content`);
+> the v3 endpoint is retired (404); FinMind's older docs name the body field
+> `description`, which current v4 does not return either. `_map_items` maps
+> missing content to "" by design; the integration drift detector asserts the
+> four shipped fields (Option A ruling, sensei 2026-12-16).
+
 Constants: `_BREAKER_NAME = "finmind_search"`, `_CONTENT_CHARS = 2000`,
 `_DEFAULT_SCORE = 0.7`, `_MAX_CODES_PER_SEARCH = 5`, `_STOCK_CODE_RE = re.compile(r"\b\d{4,6}\b")`,
 `_BASE_URL = "https://api.finmindtrade.com"`, `_DATASET = "TaiwanStockNews"`.

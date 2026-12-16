@@ -2,7 +2,9 @@
 
 FinMind (https://finmindtrade.com) is a TW market-data platform whose v4
 REST API exposes the `TaiwanStockNews` dataset (aggregated TW news:
-`date/stock_id/title/content/link/source` per item) at
+`date/stock_id/title/link/source` per item — live-verified 2026-12-16; the
+`content` field named in older FinMind docs is absent from v4 rows, so it
+maps to "" here by design) at
 `GET /api/v4/data` with `dataset`/`data_id`/`start_date` query params and
 `Authorization: Bearer {token}` auth (token via `FINMIND_API_TOKEN`;
 ~600 req/hr with a token). The research query is scanned for TW stock
