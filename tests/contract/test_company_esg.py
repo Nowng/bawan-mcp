@@ -4,8 +4,9 @@ Offline: no MCP server process, no live API. Registration is inspected through a
 ``ToolRegistrar`` over ``FastMCP`` (``RegisteredTools`` collects the tool names); the render path
 runs against a scripted local server (``tests.helpers.scripted_server``). Verifies the faithful
 port of the three custom tools of ``TWSEMCPServer/tools/company/esg.py``, plus the P3e
-gap-list entry get_company_governance_info from the SIMPLE_ESG_TOOLS bundle; the rest of that
-bundle remains deferred per the P2a conflict-#1 scope decision.
+gap-list entry get_company_governance_info from the SIMPLE_ESG_TOOLS bundle, plus the KF-D
+batch (node ``bawan.marketdata.company-esg-remainder-batch``): the remaining 19
+SIMPLE_ESG_TOOLS entries deferred by the P2a conflict-#1 scope decision.
 """
 
 import json
@@ -26,6 +27,26 @@ EXPECTED_TOOLS = {
     "get_companies_with_refineries_in_populated_areas",
     # P3e gap-list entry
     "get_company_governance_info",
+    # KF-D batch: the 19 remaining SIMPLE_ESG_TOOLS entries (ref bundle order)
+    "get_company_climate_management",
+    "get_company_risk_management",
+    "get_company_supply_chain_management",
+    "get_company_info_security",
+    "get_company_anticompetitive_litigation",
+    "get_company_inclusive_finance",
+    "get_company_community_relations",
+    "get_company_ownership_and_control",
+    "get_company_product_quality_safety",
+    "get_company_food_safety",
+    "get_company_product_lifecycle",
+    "get_company_fuel_management",
+    "get_company_investor_communications",
+    "get_company_board_info",
+    "get_company_human_development",
+    "get_company_waste_management",
+    "get_company_water_management",
+    "get_company_energy_management",
+    "get_company_greenhouse_gas_emissions",
 }
 
 
@@ -53,7 +74,7 @@ class _CaptureRegistrar:
 # --- register_tools wiring ---
 
 
-def test_register_tools_registers_exactly_four():
+def test_register_tools_registers_exactly_twenty_three():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)
@@ -170,3 +191,39 @@ def test_company_governance_info_renders_properties():
         out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
     assert "公司名稱: 台積電" in out
     assert "董事會結構: 設置審計委員會" in out
+
+
+# --- KF-D: the 19-entry EXTRA_COMPANY_TOOLS batch (SIMPLE_ESG_TOOLS port) ---
+
+
+def test_extra_company_tools_bundle_shape():
+    """19 verbatim entries: the SIMPLE_ESG_TOOLS bundle minus the P3e governance entry."""
+    assert len(esg.EXTRA_COMPANY_TOOLS) == 19
+    assert {s.name for s in esg.EXTRA_COMPANY_TOOLS} == (
+        EXPECTED_TOOLS - {"get_company_governance_info",
+                          "get_companies_with_anticompetitive_losses",
+                          "get_companies_with_inclusive_finance_data",
+                          "get_companies_with_refineries_in_populated_areas"}
+    )
+    assert all(s.endpoint.startswith("/opendata/t187ap46_L_") for s in esg.EXTRA_COMPANY_TOOLS)
+
+
+def test_extra_company_tool_renders_properties():
+    body = json.dumps([
+        {"公司代號": "2330", "公司名稱": "台積電", "專案名稱": "溫室氣體盤查"},
+    ]).encode()
+    with scripted_server((200, body, "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in esg.EXTRA_COMPANY_TOOLS
+                    if s.name == "get_company_greenhouse_gas_emissions")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert "公司名稱: 台積電" in out
+    assert "專案名稱: 溫室氣體盤查" in out
+
+
+def test_extra_company_tool_empty_message():
+    with scripted_server((200, json.dumps([]).encode(), "application/json")) as (base, _srv):
+        client = TWSEAPIClient(base_url=base, user_agent="test")
+        spec = next(s for s in esg.EXTRA_COMPANY_TOOLS if s.name == "get_company_climate_management")
+        out = create_company_tool(FastMCP("t"), spec, client=client)("2330")
+    assert out == "查無公司代號 2330的資料"
