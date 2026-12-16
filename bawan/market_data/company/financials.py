@@ -54,7 +54,7 @@ P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
 # KF-D batch: the remaining SIMPLE_FINANCIAL_TOOLS entry deferred by the P2a conflict-#1 scope
 # decision (t187ap15/16/17 already ported as P3E_COMPANY_TOOLS above). Verbatim from
 # TWSEMCPServer/tools/company/financials.py:48-49. Do not reformat.
-# Spec node bawan.marketdata.company-financials-remainder-batch.
+# Spec node bawan.marketdata.company-financials-supervisor-acknowledgment.
 EXTRA_COMPANY_TOOLS: List[CompanyToolSpec] = [
     CompanyToolSpec("/opendata/t187ap31_L", "get_company_financial_reports_supervisor_acknowledgment",
                     "根據股票代號查詢上市公司財務報告經監察人承認情形。"),
