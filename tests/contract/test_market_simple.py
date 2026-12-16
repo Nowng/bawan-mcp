@@ -42,6 +42,17 @@ MARKET_GROUP_TOOLS = SIMPLE_TOOLS | {
     "get_taiwan_50_index_history",
     "get_taiwan_total_return_index",
     "get_real_time_trading_stats",
+} | {
+    # KF-D: broker.py BROKER_TOOLS (TWSEMCPServer/tools/broker.py:9-70), node bawan.marketdata.broker-tools-batch.
+    "get_broker_service_personnel",
+    "get_broker_monthly_statements",
+    "get_broker_income_expenditure",
+    "get_broker_basic_info",
+    "get_broker_electronic_trading_statistics",
+    "get_broker_gender_statistics",
+    "get_broker_branch_info",
+    "get_brokers_offering_regular_investment",
+    "get_broker_headquarters_info",
 }
 
 
@@ -86,7 +97,7 @@ def test_register_tools_registers_exactly_five():
     assert all(tags == frozenset({"twse"}) for tags in registered.tags.values())
 
 
-def test_market_group_registers_all_nine():
+def test_market_group_registers_all_tools():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)

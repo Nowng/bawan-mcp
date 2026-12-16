@@ -6,7 +6,7 @@ bond redemption / holiday schedule), market indices history and real-time tradin
 
 from typing import TYPE_CHECKING, Optional
 
-from . import indices, simple, statistics
+from . import broker, indices, simple, statistics
 
 if TYPE_CHECKING:
     from ...platform.api_client import TWSEAPIClient
@@ -16,7 +16,8 @@ if TYPE_CHECKING:
 def register_tools(
     registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"] = None
 ) -> None:
-    """Register the market group's MCP tools (D4: simple + indices + statistics)."""
+    """Register the market group's MCP tools (D4: simple + indices + statistics; KF-D: broker)."""
     simple.register_tools(registrar, client)
     indices.register_tools(registrar, client)
     statistics.register_tools(registrar, client)
+    broker.register_tools(registrar, client)
