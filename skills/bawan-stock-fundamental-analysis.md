@@ -10,7 +10,7 @@
 2. **公司分析的本質**（AnalystPrep / CFA 課程要領）：公司分析＝對「未來財務結果」形成並論證觀點；所有歷史數據都要導向對將來的判斷，不是數字羅列。
 3. **盈餘品質**（學術審計與財務分析通則）：淨利必須與 Operating Cash Flow 互證；應收與存貨相對營收異常膨脹＝盈餘品質警訊。
 4. **相對估值**（sell-side 實務）：P/E、P/B 與同業中位數、自身歷史區間比較，不用絕對閾值。
-5. **月營收领先性**（公開資訊觀測站申報規定）：月營收於每月 10 日前申報，早於季報（約 25 天後），是短線最早的基本面訊號。
+5. **月營收領先性**（公開資訊觀測站申報規定）：月營收於每月 10 日前申報，早於季報（約 25 天後），是短線最早的基本面訊號。
 
 ## 分析流程
 
@@ -30,7 +30,7 @@ get_company_monthly_revenue(code="代號", start_month="24個月前YYYYMM", end_
 ```
 判讀規則：
 - 計算近 3、6、12 個月的 YoY（年增率）與 MoM（月增率）方向。
-- 營收高成長但股價未反映＝潜在催化劑；營收轉負成長＝第一警訊。
+- 營收高成長但股價未反映＝潛在催化劑；營收轉負成長＝第一警訊。
 
 ### Step 3 成長性與獲利：季報
 
@@ -82,7 +82,7 @@ get_company_sec_regulatory_penalties(code="代號")           # 主管機關監�
 get_company_anticompetitive_litigation(code="代號")         # 公平交易（反托拉斯）訴訟
 get_company_insider_holding_changes(code="代號")            # 內部人持股異動
 get_company_major_shareholders(code="代號")                 # 主要股東
-get_company_daily_insider_trades_preannounced(code="代號")  # 內部人预先交易
+get_company_daily_insider_trades_preannounced(code="代號")  # 內部人預先交易
 get_company_daily_insider_trades_untransferred(code="代號") # 內部人未過戶
 ```
 判讀規則：任一違規、訴訟、內部人大額賣出＝紅旗，列為風險並降低信心。董監買進＝正面訊號。

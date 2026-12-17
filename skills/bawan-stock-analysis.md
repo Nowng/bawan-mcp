@@ -45,7 +45,7 @@ get_stock_monthly_average(stock_no="代號")                # 本月每日收盤
 ### Step 3 技術指標全套掃描
 
 ```text
-technical_get_full_technical_analysis(ticker="代號")   # 趋势＋所有指標一次返回
+technical_get_full_technical_analysis(ticker="代號")   # 趨勢＋所有指標一次返回
 ```
 需要細節時再單獨呼叫：
 ```text
