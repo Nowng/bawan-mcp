@@ -79,9 +79,9 @@ get_put_call_ratio()                # 台指選擇權 PCR，預設近 30 天
 
 ```text
 get_business_cycle_indicators(months=6)  # 景氣對策信號燈號與分數（即時 API 版）
-bawan_twei_business_cycle()              # 景氣循環儀表板（本地快取版，含 phase/signals，見 bawan-macro-analysis.md）
-bawan_twei_market_valuation()            # 整體市場估值（PE/PBR/ERP 百分位）
-bawan_twei_market_sentiment()            # 大盤情緒（融資/劃撥水位/risk-on 旗標）
+macro_business_cycle()              # 景氣循環儀表板（本地快取版，含 phase/signals，見 bawan-macro-analysis.md）
+macro_market_valuation()            # 整體市場估值（PE/PBR/ERP 百分位）
+macro_market_sentiment()            # 大盤情緒（融資/劃撥水位/risk-on 旗標）
 get_exchange_rates()                     # 匯率（外資資金流的主要驅動）
 get_taiwan_pmi()                         # 製造業 PMI
 get_market_holiday_schedule()            # 休市與結算日曆

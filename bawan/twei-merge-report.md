@@ -2,8 +2,8 @@
 
 Date: 2026-12-17. Task: merge twei（同作者 MIT 總經 MCP server）into bawan。
 Executor: orchestrator inline (native, sole writer).
-User rulings: 評估報告後四項裁示（2026-12-17）＝ ①命名方案 B 加 `twei_` 防撞名（泛用名稱加
-`bawan_twei_` 前綴）②落點 `bawan/macro/` ③twei repo 凍存歸檔 ④合併後重新 sync 兼作行為驗證。
+User rulings: 評估報告後四項裁示（2026-12-17）＝ ①命名（初版 m14535：方案 B 加 `twei_` 防撞名；
+**修訂 m15163：全部 15 支統一 `macro_` 前綴**，實測 237 支 0 撞名）②落點 `bawan/macro/` ③twei repo 凍存歸檔 ④合併後重新 sync 兼作行為驗證。
 放行：「1. 確認。開始往下進行」。
 Spec nodes（stock store，9 支 `bawan.macro.twei-merge.*`：naming-constraint、storage-sync、
 parsers、query-tools-batch、analytics-tools-batch、cbc-cert-constraint、signal-governance-constraint、
@@ -15,18 +15,18 @@ twei 15 支 MCP tool → `bawan/macro/tools.py`（fastmcp 4.1.3 + ToolRegistrar 
 `discover_tool_modules()` 自動發現，registry 零修改）。核心堆疊原樣移植（pure sqlite3＋pandas，
 框架無關）：`bawan/macro/{db,queries,analytics,normalize,sync,parsers}.py`。
 
-命名（裁示①）— 泛用名加 `twei_` 防 237 支工具撞名：
+命名（裁示①，修訂 m15163）— 全部 15 支統一 `macro_` 前綴（實測與原 222 支 0 撞名；原 `bawan_twei_`／`bawan_` 案已撤）：
 
 | twei 原名 | bawan 新名 | | twei 原名 | bawan 新名 |
 |---|---|---|---|---|
-| sync | `bawan_twei_sync` | | business_cycle | `bawan_twei_business_cycle` |
-| sync_status | `bawan_twei_sync_status` | | export_momentum | `bawan_export_momentum` |
-| get_series | `bawan_twei_get_series` | | term_structure | `bawan_term_structure` |
-| compare | `bawan_twei_compare` | | credit_conditions | `bawan_credit_conditions` |
-| latest | `bawan_twei_latest` | | market_valuation | `bawan_twei_market_valuation` |
-| derive | `bawan_twei_derive` | | market_sentiment | `bawan_twei_market_sentiment` |
-| search_indicators | `bawan_search_indicators` | | global_environment | `bawan_global_environment` |
-| describe_indicator | `bawan_describe_indicator` | | | |
+| sync | `macro_sync` | | business_cycle | `macro_business_cycle` |
+| sync_status | `macro_sync_status` | | export_momentum | `macro_export_momentum` |
+| get_series | `macro_get_series` | | term_structure | `macro_term_structure` |
+| compare | `macro_compare` | | credit_conditions | `macro_credit_conditions` |
+| latest | `macro_latest` | | market_valuation | `macro_market_valuation` |
+| derive | `macro_derive` | | market_sentiment | `macro_market_sentiment` |
+| search_indicators | `macro_search_indicators` | | global_environment | `macro_global_environment` |
+| describe_indicator | `macro_describe_indicator` | | | |
 
 衝突檢查：與原 222 支 0 exact-name collision；語義重疊 3 處均互補（NDC 燈號雙軌、整體 vs 個股估值、
 大盤 vs 個股情緒），skill 文件已交叉引用指引（見 §4）。
@@ -67,7 +67,7 @@ twei 15 支 MCP tool → `bawan/macro/tools.py`（fastmcp 4.1.3 + ToolRegistrar 
   bawan-market-overview 管大盤技術/籌碼）。
 - `skills/bawan-market-overview.md` Step 7：加 3 支 macro 儀表板工具＋指引「完整總經脈絡改用
   bawan-macro-analysis.md 七步框架」。
-- 雙軌指引（NDC 燈號）：`get_business_cycle_indicators`（即時 API 版）與 `bawan_twei_business_cycle`
+- 雙軌指引（NDC 燈號）：`get_business_cycle_indicators`（即時 API 版）與 `macro_business_cycle`
   （本地快取儀表板版）互存；文件明示日常分析以 macro 版為準、交叉驗證用 API 版。
 
 ## 5. twei repo 凍存（spec：repo-freeze）
@@ -87,7 +87,7 @@ twei 15 支 MCP tool → `bawan/macro/tools.py`（fastmcp 4.1.3 + ToolRegistrar 
 
 ## 7. 殘留與後續
 
-- `BAWAN_MACRO_DB` 未設定時預設 `<bawan-mcp 根>/macro.db`；正式使用請先 `bawan_twei_sync` 初始化
+- `BAWAN_MACRO_DB` 未設定時預設 `<bawan-mcp 根>/macro.db`；正式使用請先 `macro_sync` 初始化
   （或 `uv run python -m bawan.macro.sync`）。580MB 快取不入 git（gitignore 已含）。
 - pydantic UserWarning（sync 回傳型別註解）未修（零行為變更原則，待裁示）。
 - 凍存 repo 內的舊 skills/twei.md、taiwan-macro-analysis.md 隨 repo 歸檔，不再更新。

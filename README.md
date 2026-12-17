@@ -158,7 +158,7 @@ m = build_server(); print('ok', m.name)"
 | HTTP 模式啟動失敗 `Address already in use` | 埠號被佔用 | 換 `--port`，或先終止舊程序 |
 | 開發時 `lint-imports: command not found` | 未安裝 dev extra 或未經 `uv run` | `uv sync --extra dev` 並用 `uv run lint-imports` |
 | 測試失敗疑似環境問題 | 預設 suite 已排除 live API 測試 | 本機驗證：`uv run pytest`（約 3000 項）；live 驗證：`uv run pytest -m integration tests/integration`（需網路，可加 `FINMIND_API_TOKEN`） |
-| macro 工具回傳空資料（rows=0） | 總經本地快取尚未同步 | 呼叫 `bawan_twei_sync`（或 `uv run python -m bawan.macro.sync`）同步 7 官方來源；freshness 用 `bawan_twei_sync_status` 確認 |
+| macro 工具回傳空資料（rows=0） | 總經本地快取尚未同步 | 呼叫 `macro_sync`（或 `uv run python -m bawan.macro.sync`）同步 7 官方來源；freshness 用 `macro_sync_status` 確認 |
 
 ---
 

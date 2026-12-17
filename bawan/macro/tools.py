@@ -12,7 +12,7 @@ specs ``bawan.macro.twei-merge.{query,analytics}-tools-batch``.
 
 Division of labour vs ``bawan.market_data.macro``: that sub-domain wraps LIVE HTTP
 APIs (NDC signal table, exchange rates); this domain reads the LOCAL SQLite cache —
-7 official feeds with long/rolling history, refreshed via ``bawan_twei_sync``.
+7 official feeds with long/rolling history, refreshed via ``macro_sync``.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_sync(sources: list[str] | None = None) -> list[dict]:
+    def macro_sync(sources: list[str] | None = None) -> list[dict]:
         """同步總經資料來源到本地 SQLite 快取（預設全部 7 個來源：cbc、securities、ndc、mol、bot、customs、stocks）。
         per-source 隔離：單一來源失敗不影響其他來源；滾動視窗來源（mol、bot、stocks）靠重複同步累積歷史。
 
@@ -58,7 +58,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_sync_status() -> list[dict]:
+    def macro_sync_status() -> list[dict]:
         """查詢各來源最近一次同步狀態、列數統計與最後成功時間。同步前建議先看這裡判斷資料新鮮度。
 
         回傳：各來源狀態列（來源、最後成功時間、列數等）
@@ -71,8 +71,8 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_search_indicators(query: str, limit: int = 20) -> list[dict]:
-        """依關鍵字搜尋指標目錄（FTS5 全文搜尋＋CJK LIKE 備援）。找指標的第一站：先用本工具找 code，再用 bawan_twei_get_series 取數。
+    def macro_search_indicators(query: str, limit: int = 20) -> list[dict]:
+        """依關鍵字搜尋指標目錄（FTS5 全文搜尋＋CJK LIKE 備援）。找指標的第一站：先用本工具找 code，再用 macro_get_series 取數。
 
         回傳：指標列（id、source、code、name、unit、frequency、觀測日期範圍）
 
@@ -88,7 +88,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_describe_indicator(source: str, code: str) -> dict | None:
+    def macro_describe_indicator(source: str, code: str) -> dict | None:
         """單一指標完整後設資料：單位、頻率、維度、觀測值起訖與筆數。取數前確認單位與頻率。
 
         回傳：指標後設資料 dict（含 obs_count／obs_non_null）；找不到時回傳 None
@@ -114,7 +114,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_get_series(
+    def macro_get_series(
         source: str,
         code: str,
         start: str | None = None,
@@ -150,7 +150,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_compare(series: list[dict], start: str | None = None, end: str | None = None) -> list[dict]:
+    def macro_compare(series: list[dict], start: str | None = None, end: str | None = None) -> list[dict]:
         """多序列日期對齊比較（本地快取）。適合兩條以上序列的走勢對照（如出口年增 vs 股價指數）。
 
         回傳：[{date, "<source>:<code>": value, ...}]，最後一列 "_columns" 標註各欄位來源；無資料回傳空列表
@@ -193,7 +193,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_latest(source: str | None = None, limit: int = 50) -> list[dict]:
+    def macro_latest(source: str | None = None, limit: int = 50) -> list[dict]:
         """各指標最新一期觀測值速查（本地快取），可限縮單一來源。
 
         回傳：各指標最新觀測列（date、value 等）
@@ -212,7 +212,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_business_cycle() -> dict:
+    def macro_business_cycle() -> dict:
         """景氣循環儀表板（7 源本地快取）：NDC 燈號＋分數＋領先/同時/落後指標，附 CBC 利率、
         GNP、物價、就業等跨來源脈絡，附相位判讀（expansion／peak_risk／recovery／contraction）
         與 signals 旗標。
@@ -230,7 +230,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_export_momentum() -> dict:
+    def macro_export_momentum() -> dict:
         """出口/進口/出入超動能（關稅署）：年增率、3 個月滾動年增、歷史新高與趨勢旗標。
 
         回傳：動能結構化證據 dict 與 signals 旗標（非投資建議）
@@ -243,7 +243,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_term_structure() -> dict:
+    def macro_term_structure() -> dict:
         """利率期限結構（央行）：政策利率/拆款/商票/放款/10Y 公債曲線，附長短利差與
         倒挂/極度壓縮旗標（衰退前兆參考）。
 
@@ -257,7 +257,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_credit_conditions() -> dict:
+    def macro_credit_conditions() -> dict:
         """信用環境儀表板（央行＋金管會劃撥）：放款/消費貸/建築貸/M1B/M2 年增率＋劃撥存款貢獻率，
         附 credit_expanding／credit_overheating 旗標。
 
@@ -271,7 +271,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_market_valuation() -> dict:
+    def macro_market_valuation() -> dict:
         """市場估值（金管會期局上市/上櫃月度快照）：PE、PB（市值÷淨值）、E-P、ERP（E-P−十年公債）、
         市值占 GDP，附各自歷史百分位與昂貴/便宜旗標。
 
@@ -288,7 +288,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_market_sentiment() -> dict:
+    def macro_market_sentiment() -> dict:
         """市場情緒（大盤層級）：融資水位（年增/3 月方向）、成交值（3 月變化）、劃撥 3 月淨流、
         股價指數（mom），附量價背離/資金流入流出旗標。
 
@@ -305,7 +305,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_global_environment() -> dict:
+    def macro_global_environment() -> dict:
         """國際環境：美/歐 GDP·CPI·出口年增、臺美利差（Fed midpoint−重貼現率）、USD/TWD（mom/yoy），
         附利差走寬/全球需求轉弱旗標。
 
@@ -319,7 +319,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def bawan_twei_derive(
+    def macro_derive(
         legs: list[dict],
         op: str,
         window: int | None = None,

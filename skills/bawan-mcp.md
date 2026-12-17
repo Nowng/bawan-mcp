@@ -1943,35 +1943,35 @@ Run comprehensive web-search-backed research on a financial topic.
 
 7 個官方來源（央行 API、央行經研處月報、國發會、內政部、data.gov.tw 外匯利率、財政部關稅署、上市櫃自結盈餘）同步到本地 SQLite 快取，提供總經查詢與分析儀表板。**日期一律 `YYYY-MM-DD`（帶連字號）**，與其餘工具的 `YYYYMMDD` 慣例不同。分析流程見 `bawan-macro-analysis.md`。
 
-快取路徑由環境變數 `BAWAN_MACRO_DB` 設定（預設 `<bawan-mcp 根>/macro.db`）；`rows=0` 或資料過舊時先呼叫 `bawan_twei_sync`。
+快取路徑由環境變數 `BAWAN_MACRO_DB` 設定（預設 `<bawan-mcp 根>/macro.db`）；`rows=0` 或資料過舊時先呼叫 `macro_sync`。
 
-### bawan_twei_sync
+### macro_sync
 
 同步指定來源（或不帶參數同步全部 7 源）到本地 SQLite 快取；滾動視窗來源（mol/bot/stocks）反覆同步可累積歷史。回傳各來源 status/rows/message。
 
 - `sources`（list[str]，選填）：要同步的來源代號（cbc/securities/ndc/mol/bot/customs/stocks）；留空＝全部
 
-### bawan_twei_sync_status
+### macro_sync_status
 
 回報各來源最近一次同步時間、狀態與列數，用於確認資料 freshness。
 
 （無參數）
 
-### bawan_search_indicators
+### macro_search_indicators
 
 以全文檢索（FTS）在指標目錄中搜尋代號與名稱，回傳候選指標清單。
 
 - `query`（str，必填）：搜尋關鍵字（如「出口」「失業率」「COL00」）
 - `limit`（int，預設 20）：回傳上限
 
-### bawan_describe_indicator
+### macro_describe_indicator
 
 回傳單一指標的完整後設資料（source、code、名稱、單位、頻率、維度說明、起訖日期）。
 
 - `source`（str，必填）：來源代號（cbc/securities/ndc/mol/bot/customs/stocks）
 - `code`（str，必填）：指標代號（如 "EG43M01"、"COL00"、"出口總值(新臺幣千元)"）
 
-### bawan_twei_get_series
+### macro_get_series
 
 取單一指標的觀測序列（含 dims 篩選）；燈號等文字序列（value 為 null）的圖文在 raw 欄。
 
@@ -1982,7 +1982,7 @@ Run comprehensive web-search-backed research on a financial topic.
 - `dims`（dict，選填）：維度篩選，如 `{"Table1": "美元USD/USD"}`；實際維度值先以 describe_indicator 確認
 - `limit`（int，預設 1000）：回傳上限
 
-### bawan_twei_compare
+### macro_compare
 
 多序列對齊比較（同日期軸合併），回傳每個日期各序列的值（欄位名 `source:code`）。
 
@@ -1990,56 +1990,56 @@ Run comprehensive web-search-backed research on a financial topic.
 - `start`（str，選填）：起始日期 `YYYY-MM-DD`
 - `end`（str，選填）：結束日期 `YYYY-MM-DD`
 
-### bawan_twei_latest
+### macro_latest
 
 取各指標最新一期觀測（可限縮來源），適合快速盤點目前水位。
 
 - `source`（str，選填）：只看某來源（留空＝全部）
 - `limit`（int，預設 50）：回傳上限
 
-### bawan_twei_business_cycle
+### macro_business_cycle
 
 景氣循環儀表板：NDC 燈號/分數、領先/同時/落後指標 mom/yoy，輸出 phase（expansion/peak_risk/recovery/contraction）與 signals 旗標。與 §1 `get_business_cycle_indicators`（即時 API 版）互補，日常分析以本工具為準。
 
 （無參數）
 
-### bawan_export_momentum
+### macro_export_momentum
 
 出口動能儀表板：出口/進口/出超 yoy、3 月滾動 yoy、歷史新高旗標、趨勢方向（customs 來源）。
 
 （無參數）
 
-### bawan_term_structure
+### macro_term_structure
 
 利率期限結構儀表板：政策利率/五大銀行存放款/臺美利差等五大利率、長短利差、倒掛/壓縮旗標。
 
 （無參數）
 
-### bawan_credit_conditions
+### macro_credit_conditions
 
 信用條件儀表板：放款/消費貸/建築貸/M1B/M2 年增率、放款−M2 gap、擴張/過熱旗標。
 
 （無參數）
 
-### bawan_twei_market_valuation
+### macro_market_valuation
 
 整體市場估值儀表板：上市/上櫃 PE、PBR、ERP（歷史百分位）、市值/GDP、周轉率與估值旗標。
 
 （無參數）
 
-### bawan_twei_market_sentiment
+### macro_market_sentiment
 
 大盤情緒儀表板：融資餘額、成交值、股價、證券劃撥存款水位，risk-on/價量背離旗標。
 
 （無參數）
 
-### bawan_global_environment
+### macro_global_environment
 
 國際環境儀表板：美/歐 GDP、CPI、出口年增（bot 來源，2022 起年頻）、臺美利差、USD/TWD 匯率。
 
 （無參數）
 
-### bawan_twei_derive
+### macro_derive
 
 自訂派生計算（本地快取序列）：既有儀表板覆蓋不到的計算（兩序列比值、滾動 z-score、自訂加權複合指標）。
 

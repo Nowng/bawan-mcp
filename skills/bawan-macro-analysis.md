@@ -8,7 +8,7 @@
 
 總經工具讀的是**本地 SQLite 快取**（7 個官方來源：央行 API、央行經研處月報、國發會、內政部、data.gov.tw 外匯利率、財政部關稅署、上市櫃自結盈餘）。呼叫任何分析工具前：
 
-1. 先呼叫 `bawan_twei_sync_status`（無參數）確認各來源 freshness；`last_synced_at` 太舊或 `rows=0` 時先呼叫 `bawan_twei_sync`（可帶 `sources=["cbc"]` 之類只同步特定來源）。
+1. 先呼叫 `macro_sync_status`（無參數）確認各來源 freshness；`last_synced_at` 太舊或 `rows=0` 時先呼叫 `macro_sync`（可帶 `sources=["cbc"]` 之類只同步特定來源）。
 2. 滾動視窗來源（`mol`、`bot`、`stocks`）只保留最近幾期，反覆 sync 才能累積歷史。
 3. 與大盤技術面分析（`bawan-market-overview.md`）分工：本 playbook 管「總經位置」，那边管「大盤技術面與籌碼」；結論互為背景條件。
 
@@ -24,23 +24,23 @@
 
 ## 快速儀表板（先呼叫這 7 支，再決定深入哪區塊）
 
-七支儀表板工具都是**無參數**單次呼叫，回傳結構化證據＋`signals` 旗標；需要自訂派生計算（年增、利差、加權合成）時用 `bawan_twei_derive`（見 `bawan-mcp.md` §14）：
+七支儀表板工具都是**無參數**單次呼叫，回傳結構化證據＋`signals` 旗標；需要自訂派生計算（年增、利差、加權合成）時用 `macro_derive`（見 `bawan-mcp.md` §14）：
 
 | 工具 | 覆蓋章節 | 直接給出 |
 |---|---|---|
-| `bawan_twei_business_cycle` | 第一步 | phase（expansion/peak_risk/recovery/contraction）、燈號、分數、三指標 mom/yoy |
-| `bawan_export_momentum` | 第二步 | 出口/進口/出超 yoy、3月滾動 yoy、歷史新高旗標、趨勢方向 |
-| `bawan_term_structure` | 第六步 | 五大利率、長短利差、倒掛/壓縮旗標 |
-| `bawan_credit_conditions` | 第五步 | 放款/消費貸/建築貸/M1B/M2 yoy、放款−M2 gap、擴張/過熱旗標 |
-| `bawan_twei_market_valuation` | 第六步 | 上市/上櫃 PE、PBR、ERP（歷史百分位）、市值/GDP、周轉率 |
-| `bawan_twei_market_sentiment` | 第六步 | 融資餘額、成交值、股價、劃撥存款水位、risk-on/價量背離旗標 |
-| `bawan_global_environment` | 第七步 | 美/歐 GDP·CPI·出口、臺美利差、USD/TWD |
+| `macro_business_cycle` | 第一步 | phase（expansion/peak_risk/recovery/contraction）、燈號、分數、三指標 mom/yoy |
+| `macro_export_momentum` | 第二步 | 出口/進口/出超 yoy、3月滾動 yoy、歷史新高旗標、趨勢方向 |
+| `macro_term_structure` | 第六步 | 五大利率、長短利差、倒掛/壓縮旗標 |
+| `macro_credit_conditions` | 第五步 | 放款/消費貸/建築貸/M1B/M2 yoy、放款−M2 gap、擴張/過熱旗標 |
+| `macro_market_valuation` | 第六步 | 上市/上櫃 PE、PBR、ERP（歷史百分位）、市值/GDP、周轉率 |
+| `macro_market_sentiment` | 第六步 | 融資餘額、成交值、股價、劃撥存款水位、risk-on/價量背離旗標 |
+| `macro_global_environment` | 第七步 | 美/歐 GDP·CPI·出口、臺美利差、USD/TWD |
 
 使用紀律：
-1. 先呼叫相關儀表板取得骨架（phase、signals、yoy），再用 `bawan_twei_compare`／`bawan_twei_get_series` 取細節佐證。
+1. 先呼叫相關儀表板取得骨架（phase、signals、yoy），再用 `macro_compare`／`macro_get_series` 取細節佐證。
 2. 儀表板的 `signals` 是規則式旗標，引用時要自己加判讀，不要直接當結論。
 3. 報告中標 `(bawan:<工具名>, as_of YYYY-MM)`；深入數據才標 source:code。
-4. 自訂派生計算（年增、利差、z-score 合成）一律用 `bawan_twei_derive`，不心算、不引入快取外數據。
+4. 自訂派生計算（年增、利差、z-score 合成）一律用 `macro_derive`，不心算、不引入快取外數據。
 
 ---
 
@@ -48,7 +48,7 @@
 
 這是所有機構報告的開頭：先定位現在處於景氣循環的哪裡。
 
-**捷徑：先呼叫 `bawan_twei_business_cycle`（無參數）——phase、燈號、分數、三指標 mom/yoy 一次給全。** 以下是手動取數路徑，用於需要更多細節或驗證時。
+**捷徑：先呼叫 `macro_business_cycle`（無參數）——phase、燈號、分數、三指標 mom/yoy 一次給全。** 以下是手動取數路徑，用於需要更多細節或驗證時。
 
 **取的指標（全部 `ndc`）：**
 
@@ -70,7 +70,7 @@
 ], "start": "2024-01-01"}
 ```
 
-**燈號是文字序列（value 為 null，文字在 raw），compare 只會給 null——必須用 `bawan_twei_get_series` 取：**
+**燈號是文字序列（value 為 null，文字在 raw），compare 只會給 null——必須用 `macro_get_series` 取：**
 ```json
 {"source": "ndc", "code": "景氣指標與燈號:景氣對策信號", "start": "2026-01-01"}
 ```
@@ -80,14 +80,14 @@
 - 領先指標連續 3 個月上升且燈號偏藍→綠：景氣將復甦（領先 6 個月法則）。
 - 領先指標連續下降且燈號偏紅→黃紅：景氣趨緩。
 - 燈號本身是落後到同時性質，**必須搭配領先指標**才能給出前瞻判斷。
-- 深入時可拆領先指標 7 構成項目（外銷訂單動向、實質M1B、股價指數、員工淨進入率、建築物開工、半導體設備進口、製造業營業氣候測驗點），用 `bawan_search_indicators` 查 `領先指標構成項目` 前綴。
-- 交叉驗證：`get_business_cycle_indicators`（§1，證交所即時 API 版）可與本地快取互核；日常分析以 `bawan_twei_business_cycle` 為準（覆蓋面向較廣）。
+- 深入時可拆領先指標 7 構成項目（外銷訂單動向、實質M1B、股價指數、員工淨進入率、建築物開工、半導體設備進口、製造業營業氣候測驗點），用 `macro_search_indicators` 查 `領先指標構成項目` 前綴。
+- 交叉驗證：`get_business_cycle_indicators`（§1，證交所即時 API 版）可與本地快取互核；日常分析以 `macro_business_cycle` 為準（覆蓋面向較廣）。
 
 ## 第二步：成長與外需
 
 臺灣是出口導向經濟，外需是 Growth 分析核心（機構報告必查）。
 
-**捷徑：先呼叫 `bawan_export_momentum`（無參數）——出口/進口/出超的 yoy、滾動 yoy、歷史新高、趨勢方向已算好**，不必再用 compare 自算年增。
+**捷徑：先呼叫 `macro_export_momentum`（無參數）——出口/進口/出超的 yoy、滾動 yoy、歷史新高、趨勢方向已算好**，不必再用 compare 自算年增。
 
 | 面向 | source:code | 單位 |
 |---|---|---|
@@ -139,7 +139,7 @@
 
 機構報告的核心章節：流動性決定估值與風險偏好。
 
-**捷徑：先呼叫 `bawan_credit_conditions`（無參數）——放款/消費貸/建築貸/M1B/M2 年增率、放款−M2 gap、擴張/過熱旗標一次給全。**
+**捷徑：先呼叫 `macro_credit_conditions`（無參數）——放款/消費貸/建築貸/M1B/M2 年增率、放款−M2 gap、擴張/過熱旗標一次給全。**
 
 | 面向 | source:code | 維度 |
 |---|---|---|
@@ -156,7 +156,7 @@
   {"source": "securities", "code": "COL00"}
 ], "start": "2023-01-01"}
 ```
-注意：EF19M01 不指定 Table1 時每個項目各一列；只要 M1B 總額需先 `bawan_describe_indicator` 看 Table1 實際值再過濾。
+注意：EF19M01 不指定 Table1 時每個項目各一列；只要 M1B 總額需先 `macro_describe_indicator` 看 Table1 實際值再過濾。
 
 **判讀規則：**
 - **信用impulse**（學界/機構通用）：M1B 或 M2 年增率的「二階變化」——年增率由降轉升＝流動性寬鬆啟動，反之收縮。
@@ -165,7 +165,7 @@
 
 ## 第六步：金融條件（利率、匯率、股價）
 
-**捷徑：先呼叫 `bawan_term_structure`＋`bawan_twei_market_valuation`＋`bawan_twei_market_sentiment`（皆無參數）——利率曲線/倒掛旗標、股價估值與 ERP 百分位、融資/成交/劃撥水位一次給全。** 匯率仍需手動取數：
+**捷徑：先呼叫 `macro_term_structure`＋`macro_market_valuation`＋`macro_market_sentiment`（皆無參數）——利率曲線/倒掛旗標、股價估值與 ERP 百分位、融資/成交/劃撥水位一次給全。** 匯率仍需手動取數：
 
 | 面向 | source:code | 維度 |
 |---|---|---|
@@ -185,7 +185,7 @@
 
 ## 第七步：國際對照（選用）
 
-**捷徑：先呼叫 `bawan_global_environment`（無參數）——美/歐 GDP、CPI、出口年增、臺美利差、USD/TWD 匯率一次給全。**
+**捷徑：先呼叫 `macro_global_environment`（無參數）——美/歐 GDP、CPI、出口年增、臺美利差、USD/TWD 匯率一次給全。**
 
 底層 `bot` 來源提供歐元區/美國總經（僅 2022 起、年頻，如 `euro:實質GDP年成長率(經季節調整)(%)`、`euro:對外貿易出口年增率(%)`），匯率來自 `cbc` 月頻。用於「全球需求 vs 臺灣出口」與「臺美利差→資金流動壓力」對照；歷史短，只做方向性參考，不做精確迴歸。需要單一序列細節再回 search/get_series。
 

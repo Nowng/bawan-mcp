@@ -12,37 +12,36 @@ import pytest
 from bawan.platform.server import build_server
 
 MACRO_TOOLS = {
-    # twei_ middle token: generic / easily-confused names (user ruling, plan §1)
-    "bawan_twei_sync",
-    "bawan_twei_sync_status",
-    "bawan_twei_get_series",
-    "bawan_twei_compare",
-    "bawan_twei_latest",
-    "bawan_twei_derive",
-    "bawan_twei_business_cycle",
-    "bawan_twei_market_valuation",
-    "bawan_twei_market_sentiment",
-    # direct bawan_ names: unambiguous within the 222-tool server
-    "bawan_search_indicators",
-    "bawan_describe_indicator",
-    "bawan_export_momentum",
-    "bawan_term_structure",
-    "bawan_credit_conditions",
-    "bawan_global_environment",
+    # unified macro_ prefix (user ruling m15163; supersedes m14535 bawan_twei_ infix)
+    "macro_sync",
+    "macro_sync_status",
+    "macro_get_series",
+    "macro_compare",
+    "macro_latest",
+    "macro_derive",
+    "macro_business_cycle",
+    "macro_market_valuation",
+    "macro_market_sentiment",
+    "macro_search_indicators",
+    "macro_describe_indicator",
+    "macro_export_momentum",
+    "macro_term_structure",
+    "macro_credit_conditions",
+    "macro_global_environment",
 }
 
 GET_SERIES_PARAMS = {"source", "code", "start", "end", "dims", "limit"}
 DERIVE_PARAMS = {"legs", "op", "window", "weights", "threshold"}
 # tools that legitimately take no parameters (twei design: whole-dashboard reads)
 NO_PARAM_TOOLS = {
-    "bawan_twei_sync_status",
-    "bawan_twei_business_cycle",
-    "bawan_export_momentum",
-    "bawan_term_structure",
-    "bawan_credit_conditions",
-    "bawan_twei_market_valuation",
-    "bawan_twei_market_sentiment",
-    "bawan_global_environment",
+    "macro_sync_status",
+    "macro_business_cycle",
+    "macro_export_momentum",
+    "macro_term_structure",
+    "macro_credit_conditions",
+    "macro_market_valuation",
+    "macro_market_sentiment",
+    "macro_global_environment",
 }
 
 
@@ -60,15 +59,7 @@ async def test_all_fifteen_macro_tools_registered(monkeypatch, tmp_path):
 
 async def test_macro_tool_naming_convention():
     for name in MACRO_TOOLS:
-        assert name.startswith("bawan_"), name
-        assert "twei" in name or name in {
-            "bawan_search_indicators",
-            "bawan_describe_indicator",
-            "bawan_export_momentum",
-            "bawan_term_structure",
-            "bawan_credit_conditions",
-            "bawan_global_environment",
-        }, name
+        assert name.startswith("macro_"), name
 
 
 @pytest.mark.parametrize("name", sorted(MACRO_TOOLS))
@@ -78,11 +69,11 @@ async def test_macro_tool_has_description_and_parameters(name, monkeypatch, tmp_
     assert tool is not None, name
     assert tool.description and len(tool.description) > 20, name
     params = set(tool.parameters.get("properties", {}))
-    if name == "bawan_twei_get_series":
+    if name == "macro_get_series":
         assert GET_SERIES_PARAMS <= params, (name, params)
-    elif name == "bawan_twei_derive":
+    elif name == "macro_derive":
         assert DERIVE_PARAMS <= params, (name, params)
-    elif name == "bawan_twei_sync":
+    elif name == "macro_sync":
         assert params == {"sources"}, (name, params)
     elif name in NO_PARAM_TOOLS:
         assert params == set(), (name, params)
@@ -92,11 +83,11 @@ async def test_macro_tool_has_description_and_parameters(name, monkeypatch, tmp_
 
 async def test_offline_tools_answer_on_empty_db(monkeypatch, tmp_path):
     mcp = _build(monkeypatch, tmp_path)
-    result = await mcp.call_tool("bawan_twei_sync_status", {})
+    result = await mcp.call_tool("macro_sync_status", {})
     assert not result.is_error
-    result = await mcp.call_tool("bawan_search_indicators", {"query": "出口"})
+    result = await mcp.call_tool("macro_search_indicators", {"query": "出口"})
     assert not result.is_error
-    result = await mcp.call_tool("bawan_twei_latest", {"limit": 5})
+    result = await mcp.call_tool("macro_latest", {"limit": 5})
     assert not result.is_error
-    result = await mcp.call_tool("bawan_twei_get_series", {"source": "cbc", "code": "NOPE"})
+    result = await mcp.call_tool("macro_get_series", {"source": "cbc", "code": "NOPE"})
     assert not result.is_error
