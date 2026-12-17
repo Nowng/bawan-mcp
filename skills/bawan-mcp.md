@@ -1,21 +1,22 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **222 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、投資組合與回測。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **237 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合與回測。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
 1. 由下方「工具分類索引」找到主題，或直接按工具名搜尋 `### ` 標題。
 2. 每支工具的條目格式：名稱 → 一句話功能 → 參數清單（型別、必填／預設值、說明）。
-3. **分析流程與調用時序**見五份 playbooks（本手冊只講「怎麼呼叫」，不講「怎麼分析」）：
+3. **分析流程與調用時序**見六份 playbooks（本手冊只講「怎麼呼叫」，不講「怎麼分析」）：
    - `bawan-market-overview.md` — 大盤分析
    - `bawan-stock-analysis.md` — 個股技術面分析
    - `bawan-stock-fundamental-analysis.md` — 個股基本面分析
    - `bawan-stock-option-analysis.md` — 選擇權與期貨分析
    - `bawan-stock-sentiment-analysis.md` — 個股情緒分析
+   - `bawan-macro-analysis.md` — 總體經濟分析（twei 合併快取）
 
 ## 參數慣例（所有工具通用）
 
-- **日期格式**：西元 `YYYYMMDD`（8 碼、無連字號），例如 `"20260610"`。月度類參數（月營收、還原價格、月統計）用 `YYYYMM`。
+- **日期格式**：西元 `YYYYMMDD`（8 碼、無連字號），例如 `"20260610"`。月度類參數（月營收、還原價格、月統計）用 `YYYYMM`。**例外**：§14 總經工具（twei 快取）的日期一律 `YYYY-MM-DD`（帶連字號），例如 `"2026-01-01"`。
 - **留空的含義**：多數工具日期留空＝「最新交易日」或「最近 N 天／本月」，各工具的條目會註明；不確定時先留空呼叫一次看回傳。
 - **股票代號**：4 碼數字字串，例如 `"2330"`（台積電）、`"0050"`（ETF）。上櫃、興櫃代號格式相同。
 - **上市 vs 上櫃**：工具名帶 `otc_` 前綴查**上櫃**（櫃買中心），不動查**上市**（證交所）。全市場數據需要兩邊各呼叫一次再合併。
@@ -42,6 +43,7 @@ bawan 是台股股市 MCP 伺服器，提供 **222 支**工具，涵蓋行情、
 | 11 | 投資組合管理 | 21 | `portfolio_` 前綴：持倉、損益、再平衡 |
 | 12 | 回測引擎 | 12 | `backtesting_` 前綴：策略回測與績效 |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
+| 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
 
 ## 常用操作範例
 
@@ -134,7 +136,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（222 支，依分類）
+# 工具型錄（237 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1936,3 +1938,113 @@ Run comprehensive web-search-backed research on a financial topic.
 - `research_scope`（?）：Research depth (basic, standard, comprehensive, exhaustive).
 - `max_sources`（?）：Maximum sources to analyze.
 - `timeframe`（?）：Time frame for search (1d, 1w, 1m, 3m).
+
+## 14. 總經資料（twei 合併快取）（15 支）
+
+7 個官方來源（央行 API、央行經研處月報、國發會、內政部、data.gov.tw 外匯利率、財政部關稅署、上市櫃自結盈餘）同步到本地 SQLite 快取，提供總經查詢與分析儀表板。**日期一律 `YYYY-MM-DD`（帶連字號）**，與其餘工具的 `YYYYMMDD` 慣例不同。分析流程見 `bawan-macro-analysis.md`。
+
+快取路徑由環境變數 `BAWAN_MACRO_DB` 設定（預設 `<bawan-mcp 根>/macro.db`）；`rows=0` 或資料過舊時先呼叫 `bawan_twei_sync`。
+
+### bawan_twei_sync
+
+同步指定來源（或不帶參數同步全部 7 源）到本地 SQLite 快取；滾動視窗來源（mol/bot/stocks）反覆同步可累積歷史。回傳各來源 status/rows/message。
+
+- `sources`（list[str]，選填）：要同步的來源代號（cbc/securities/ndc/mol/bot/customs/stocks）；留空＝全部
+
+### bawan_twei_sync_status
+
+回報各來源最近一次同步時間、狀態與列數，用於確認資料 freshness。
+
+（無參數）
+
+### bawan_search_indicators
+
+以全文檢索（FTS）在指標目錄中搜尋代號與名稱，回傳候選指標清單。
+
+- `query`（str，必填）：搜尋關鍵字（如「出口」「失業率」「COL00」）
+- `limit`（int，預設 20）：回傳上限
+
+### bawan_describe_indicator
+
+回傳單一指標的完整後設資料（source、code、名稱、單位、頻率、維度說明、起訖日期）。
+
+- `source`（str，必填）：來源代號（cbc/securities/ndc/mol/bot/customs/stocks）
+- `code`（str，必填）：指標代號（如 "EG43M01"、"COL00"、"出口總值(新臺幣千元)"）
+
+### bawan_twei_get_series
+
+取單一指標的觀測序列（含 dims 篩選）；燈號等文字序列（value 為 null）的圖文在 raw 欄。
+
+- `source`（str，必填）：來源代號
+- `code`（str，必填）：指標代號
+- `start`（str，選填）：起始日期 `YYYY-MM-DD`（留空＝全部歷史）
+- `end`（str，選填）：結束日期 `YYYY-MM-DD`
+- `dims`（dict，選填）：維度篩選，如 `{"Table1": "美元USD/USD"}`；實際維度值先以 describe_indicator 確認
+- `limit`（int，預設 1000）：回傳上限
+
+### bawan_twei_compare
+
+多序列對齊比較（同日期軸合併），回傳每個日期各序列的值（欄位名 `source:code`）。
+
+- `series`（list[dict]，必填）：序列清單，每項 `{"source", "code", "dims"?}`
+- `start`（str，選填）：起始日期 `YYYY-MM-DD`
+- `end`（str，選填）：結束日期 `YYYY-MM-DD`
+
+### bawan_twei_latest
+
+取各指標最新一期觀測（可限縮來源），適合快速盤點目前水位。
+
+- `source`（str，選填）：只看某來源（留空＝全部）
+- `limit`（int，預設 50）：回傳上限
+
+### bawan_twei_business_cycle
+
+景氣循環儀表板：NDC 燈號/分數、領先/同時/落後指標 mom/yoy，輸出 phase（expansion/peak_risk/recovery/contraction）與 signals 旗標。與 §1 `get_business_cycle_indicators`（即時 API 版）互補，日常分析以本工具為準。
+
+（無參數）
+
+### bawan_export_momentum
+
+出口動能儀表板：出口/進口/出超 yoy、3 月滾動 yoy、歷史新高旗標、趨勢方向（customs 來源）。
+
+（無參數）
+
+### bawan_term_structure
+
+利率期限結構儀表板：政策利率/五大銀行存放款/臺美利差等五大利率、長短利差、倒掛/壓縮旗標。
+
+（無參數）
+
+### bawan_credit_conditions
+
+信用條件儀表板：放款/消費貸/建築貸/M1B/M2 年增率、放款−M2 gap、擴張/過熱旗標。
+
+（無參數）
+
+### bawan_twei_market_valuation
+
+整體市場估值儀表板：上市/上櫃 PE、PBR、ERP（歷史百分位）、市值/GDP、周轉率與估值旗標。
+
+（無參數）
+
+### bawan_twei_market_sentiment
+
+大盤情緒儀表板：融資餘額、成交值、股價、證券劃撥存款水位，risk-on/價量背離旗標。
+
+（無參數）
+
+### bawan_global_environment
+
+國際環境儀表板：美/歐 GDP、CPI、出口年增（bot 來源，2022 起年頻）、臺美利差、USD/TWD 匯率。
+
+（無參數）
+
+### bawan_twei_derive
+
+自訂派生計算（本地快取序列）：既有儀表板覆蓋不到的計算（兩序列比值、滾動 z-score、自訂加權複合指標）。
+
+- `legs`（list[dict]，必填）：序列來源，每項 `{"source","code","dims"?}` 或 `{"tool":<既有分析工具>,"series_key":<序列名>}`
+- `op`（str，必填）：運算類型，yoy／mom／pct_rank／zscore／spread／ratio／composite
+- `window`（int，選填）：滾動視窗筆數（yoy／mom／zscore／pct_rank 等適用）
+- `weights`（dict，選填）：composite 專用 `{leg_label: weight}`
+- `threshold`（float，選填）：composite 專用：偵測穿越的門檻值

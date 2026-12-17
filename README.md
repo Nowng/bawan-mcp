@@ -11,7 +11,7 @@
 本專案以**規格驅動（spec-driven）**方式開發：自兩個 MIT 授權上游專案（[TWSEMCPServer](https://github.com/twjackysu/TWStockMCPServer)、[maverick-mcp](https://github.com/wshobson/maverick-mcp)）以 wagui 規格 store 提取、確認規格後逐階段移植，並通過契約測試與雜湊驗證保持與參照行為等價（詳見 [§5 開發過程](#5-開發過程簡述wagui-規格驅動)）。
 
 - 版本：0.1.0｜執行環境：Python ≥ 3.12｜框架：FastMCP 4.1.3
-- 規模：**222 個 MCP 工具**、**12 個 prompt 範本**（9 個工具使用範本＋3 個工作流程 prompt）
+- 規模：**237 個 MCP 工具**、**12 個 prompt 範本**（9 個工具使用範本＋3 個工作流程 prompt）
 - 傳輸：stdio（預設）或 streamable HTTP（預設 `127.0.0.1:8003`，路徑 `/mcp`）
 
 ## 目錄
@@ -43,6 +43,7 @@
 | `research` | 深度研究（deep research）agent：新聞／sentiment 聚合分析，需選裝 extra |
 | `backtest` | 回測引擎與策略（需選裝 extra） |
 | `portfolio` | 自選股、交易日誌、風險分析 |
+| `macro` | 總經資料（twei 合併）：7 官方來源本地 SQLite 快取（央行/國發會/內政部/關稅署…），景氣儀表板、出口動能、利率曲線、信用條件、市場估值/情緒、總經查詢（15 支工具） |
 | `platform` | 伺服器組裝、HTTP 用戶端、快取、分頁、錯誤處理、registry |
 
 ### 設計原則
@@ -131,7 +132,7 @@ uv run python -m bawan.platform.app
 uv run python -m bawan.platform.app --transport http --port 8003 &
 curl http://127.0.0.1:8003/health        # → ok
 
-# 工具註冊探針（應列出 222 tools，無 warning）
+# 工具註冊探針（應列出 237 tools，無 warning）
 uv run python -c "from bawan.platform.server import build_server; \
 m = build_server(); print('ok', m.name)"
 ```
@@ -142,6 +143,7 @@ m = build_server(); print('ok', m.name)"
 |---|---|---|
 | `FINMIND_API_TOKEN` | FinMind 財報/新聞資料通道（research 工具） | FinMind 通道自動不掛載（正常降級；Anue 新聞通道仍可用） |
 | `SEARXNG_BASE_URL` | 自架 SearXNG 實例（JSON 格式）位址 | SearXNG 通道自動不掛載 |
+| `BAWAN_MACRO_DB` | 總經快取 SQLite 路徑（§4 macro 分類） | 預設 `<bawan-mcp 根>/macro.db` |
 
 專案目錄下的 `.env` 檔會自動載入（不覆寫既有環境變數）。
 
@@ -155,13 +157,14 @@ m = build_server(); print('ok', m.name)"
 | research 報告缺少財源引用 | 未設 `FINMIND_API_TOKEN` | 設定 token（見上表）；Anue 通道仍提供新聞面 |
 | HTTP 模式啟動失敗 `Address already in use` | 埠號被佔用 | 換 `--port`，或先終止舊程序 |
 | 開發時 `lint-imports: command not found` | 未安裝 dev extra 或未經 `uv run` | `uv sync --extra dev` 並用 `uv run lint-imports` |
-| 測試失敗疑似環境問題 | 預設 suite 已排除 live API 測試 | 本機驗證：`uv run pytest`（約 2900 項）；live 驗證：`uv run pytest -m integration tests/integration`（需網路，可加 `FINMIND_API_TOKEN`） |
+| 測試失敗疑似環境問題 | 預設 suite 已排除 live API 測試 | 本機驗證：`uv run pytest`（約 3000 項）；live 驗證：`uv run pytest -m integration tests/integration`（需網路，可加 `FINMIND_API_TOKEN`） |
+| macro 工具回傳空資料（rows=0） | 總經本地快取尚未同步 | 呼叫 `bawan_twei_sync`（或 `uv run python -m bawan.macro.sync`）同步 7 官方來源；freshness 用 `bawan_twei_sync_status` 確認 |
 
 ---
 
 ## 4. MCP 工具簡介
 
-### 分類總覽（222 個工具）
+### 分類總覽（237 個工具）
 
 | 分類 | 數量 | 內容與示例提問 |
 |---|---|---|
@@ -173,6 +176,7 @@ m = build_server(); print('ok', m.name)"
 | **技術分析** `technical` | 6 | 還原權息日K、MA、KD、RSI、MACD、布林通道等指標計算。*"鴻海的月K線走勢"* |
 | **回測** `backtest`（選裝 extra） | 12 | vectorbt 回測引擎、ML 策略、walk-forward 分析。*"用動能策略回測台積電過去三年"* |
 | **研究** `research`（選裝 extra） | 3 | `research_run_comprehensive`、`research_analyze_company`、`research_analyze_sentiment`：多來源新聞／sentiment 聚合的 deep research 報告。*"幫我製作一份台積電的全面研究報告"* |
+| **總經** `macro`（twei 合併） | 15 | 7 官方來源本地 SQLite 快取：景氣循環/出口動能/利率曲線/信用條件/市場估值/大盤情緒/國際環境儀表板＋總經序列查詢（FTS 搜尋、多序列比較、自訂派生計算）。*"現在處於景氣循環哪個階段？" / "出口年增率最近轉正了嗎？"* |
 
 ### 資料來源
 
@@ -184,8 +188,13 @@ m = build_server(); print('ok', m.name)"
 | `mops` | 公開資訊觀測站 | 財報、月營收、股利、重大訊息、董監持股、庫藏股、法說會 |
 | `tdcc` | 集保結算所 | 集保戶股權分散表 |
 | `sitca` | 投信投顧公會 | ETF 基本資料與月統計 |
-| `ndc` | 國家發展委員會 | 景氣對策信號、景氣指標、PMI/NMI |
-| `cbc` | 中央銀行 | 每日匯率 |
+| `ndc` | 國家發展委員會 | 景氣對策信號、景氣指標、PMI/NMI；另以 ZIP 內 CSV 同步燈號/指標歷史至 macro 快取 |
+| `cbc` | 中央銀行 | 每日匯率；另以查詢作業網路 API 同步金融統計（~338 萬筆，1960 起）至 macro 快取 |
+| `securities` | 央行經研處 | 「證券劃撥存款」月報（macro 快取） |
+| `mol` | 內政部 | 各項統計（戶口、移民、物價、就業、薪資；macro 快取，data.gov.tw） |
+| `bot` | 央行外匯/利率類統計 | data.gov.tw JSON（macro 快取，滾動 ~3 年） |
+| `customs` | 財政部關稅署 | 進出口統計（macro 快取，2014 起） |
+| `stocks` | 上市/上櫃公司 | 每月自結盈餘（macro 快取，data.gov.tw） |
 | （研究通道） | Anue/中時、FinMind、SearXNG | 新聞搜尋與情緒分析來源；FinMind 需 token、SearXNG 需自架 |
 
 各資料之使用受其機構之開放資料/服務條款規範。
@@ -200,14 +209,14 @@ bawan 不是手寫的重複實作，而是以 wagui spec store 為核心的**逆
 
 1. **掃描（scan）**：以 tree-sitter 解析上游與目標倉庫，抽取函式/工具註冊等「事實」（facts.json）。
 2. **規格提取（mine）**：由事實生成 EARS 格式的需求節點（event-when-system-then 語法）；每個節點**必須引用來源**：檔案路徑＋行號範圍＋內容 sha256 digest，無效引用將被驗證程序 reject。
-3. **人工確認門（confirm gate）**：規格節點經引用驗證（citations pass）後進入 review queue，由維護者逐項 confirm/reject；reject 的回到 rework pool。目前 store 共 257 個節點（249 requirement＋6 design-decision＋2 impl-note），全部 confirmed。
+3. **人工確認門（confirm gate）**：規格節點經引用驗證（citations pass）後進入 review queue，由維護者逐項 confirm/reject；reject 的回到 rework pool。目前 store 共 266 個節點（258 requirement＋6 design-decision＋2 impl-note），全部 confirmed。
 4. **實作（implement）**：每個實作階段先寫 plan（任務分解）→ TDD（先紅後綠的契約測試）→ 移植；對「簡單工具」以工廠 spec 宣告式註冊，保持與上游逐字等價。
 5. **gates 驗證**：預設測試 suite（約 2900 項，排除 live API）、integration live sweep（實際介接上游 API，最近一次 213/213 全綠）、import-linter 分層契約（8 kept / 0 broken）、ruff lint（僅 changed 路徑）。
 6. **ledger 與報告**：每個階段的決策、偏離（deviation）與裁示（ruling）記錄於 ledger；完成後產出 verification report 與 FEATURE-MAP 更新，並以 conventional commit 入庫。
 
 ### 階段史
 
-P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；目前上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）。
+P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）→ twei 總經合併（同作者 MIT 專案 twei 的 15 支總經工具與同步堆疊移植為 `bawan/macro`，live 同步等價比對後凍存歸檔 twei repo）。
 
 ### 變更管理（範例）
 
@@ -241,6 +250,7 @@ bawan 為獨立專案，但含自兩個 **MIT 授權**上游專案移植/改作�
 
 - **TWSEMCPServer（TWStockMCPServer）** — Copyright (c) 2024–2025 TWStockMCPServer Contributors — [MIT License](https://github.com/twjackysu/TWStockMCPServer)
 - **MaverickMCP（maverick-mcp）** — Copyright (c) 2024 — [MIT License](https://github.com/wshobson/maverick-mcp)
+- **twei** — Copyright (c) 2026 Nowng — [MIT License](https://github.com/nowng/twei)（總經 MCP server；以 copy＋attribution 方式合併為 `bawan/macro`，原 repo 凍存歸檔，git history 保留於工作區）
 
 ### 本專案授權
 
