@@ -1,0 +1,4162 @@
+[
+ {
+  "code": "BP01D01",
+  "status": 200,
+  "bytes": 1356763,
+  "title": "我國與主要貿易對手通貨對美元之匯率依期間",
+  "units": "匯率",
+  "last_updated": "2026-12-01",
+  "structure": {
+   "Table1": 18
+  },
+  "rows": 8427,
+  "row_widths": [
+   19
+  ],
+  "date_first": "19930105",
+  "date_last": "20261130",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF03M01",
+  "status": 200,
+  "bytes": 64044,
+  "title": "1.重要金融指標(續)依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG13D01",
+  "status": 200,
+  "bytes": 1378141,
+  "title": "25.B.金融業拆款餘額機構別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 9059,
+  "row_widths": [
+   27
+  ],
+  "date_first": "19911001",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "BP01Y01",
+  "status": 200,
+  "bytes": 11960,
+  "title": "我國與主要貿易對手通貨對美元之匯率依期間",
+  "units": "匯率",
+  "last_updated": "2026-04-01",
+  "structure": {
+   "Table1": 18
+  },
+  "rows": 66,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1960",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "BP01M01",
+  "status": 200,
+  "bytes": 132145,
+  "title": "我國與主要貿易對手通貨對美元之匯率依期間",
+  "units": "匯率",
+  "last_updated": "2026-12-01",
+  "structure": {
+   "Table1": 18
+  },
+  "rows": 803,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1960M01",
+  "date_last": "2026M11",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF01Y01",
+  "status": 200,
+  "bytes": 7207,
+  "title": "1.重要金融指標,金額依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EF01M01",
+  "status": 200,
+  "bytes": 79908,
+  "title": "1.重要金融指標,金額依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EF03Y01",
+  "status": 200,
+  "bytes": 6160,
+  "title": "1.重要金融指標(續)依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EFA4Y01",
+  "status": 200,
+  "bytes": 5783,
+  "title": "1.重要金融指標-放款與投資依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EFA4M01",
+  "status": 200,
+  "bytes": 59070,
+  "title": "1.重要金融指標-放款與投資依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EF05Y01",
+  "status": 200,
+  "bytes": 7733,
+  "title": "1.重要金融指標(續2)依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 10,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF05M01",
+  "status": 200,
+  "bytes": 80435,
+  "title": "1.重要金融指標(續2)依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 10,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF07Y01",
+  "status": 200,
+  "bytes": 2968,
+  "title": "1.重要金融指標(續3)依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6
+  },
+  "rows": 39,
+  "row_widths": [
+   7
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF07M01",
+  "status": 200,
+  "bytes": 27515,
+  "title": "1.重要金融指標(續3)依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6
+  },
+  "rows": 474,
+  "row_widths": [
+   7
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF10M01",
+  "status": 200,
+  "bytes": 57231,
+  "title": "附.季節調整後重要金融指標依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 418,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1992M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF11Y01",
+  "status": 200,
+  "bytes": 3224,
+  "title": "3.準備貨幣Ａ.日平均數依期間",
+  "units": "新台幣百萬元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 1
+  },
+  "rows": 29,
+  "row_widths": [
+   8
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EF11M01",
+  "status": 200,
+  "bytes": 29204,
+  "title": "3.準備貨幣Ａ.日平均數依期間",
+  "units": "新台幣百萬元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 1
+  },
+  "rows": 358,
+  "row_widths": [
+   8
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EF12Y01",
+  "status": 200,
+  "bytes": 3224,
+  "title": "3.準備貨幣Ｂ.月底數依期間",
+  "units": "新台幣百萬元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 1
+  },
+  "rows": 29,
+  "row_widths": [
+   8
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EF12M01",
+  "status": 200,
+  "bytes": 29203,
+  "title": "3.準備貨幣Ｂ.月底數依期間",
+  "units": "新台幣百萬元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 1
+  },
+  "rows": 358,
+  "row_widths": [
+   8
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EF13Y01",
+  "status": 200,
+  "bytes": 4378,
+  "title": "4.準備貨幣變動因素分析依期間",
+  "units": "新台幣百萬元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 10
+  },
+  "rows": 39,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF13M01",
+  "status": 200,
+  "bytes": 41145,
+  "title": "4.準備貨幣變動因素分析依期間",
+  "units": "新台幣百萬元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 10
+  },
+  "rows": 474,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF15Y01",
+  "status": 200,
+  "bytes": 11254,
+  "title": "5.貨幣總計數-A.日平均數依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF15M01",
+  "status": 200,
+  "bytes": 125189,
+  "title": "5.貨幣總計數-A.日平均數依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF17Y01",
+  "status": 200,
+  "bytes": 11278,
+  "title": "5.貨幣總計數-B.月底數依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF17M01",
+  "status": 200,
+  "bytes": 125398,
+  "title": "5.貨幣總計數-B.月底數依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF19Y01",
+  "status": 200,
+  "bytes": 6836,
+  "title": "6.貨幣供給額M1B變動因素分析依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF19M01",
+  "status": 200,
+  "bytes": 73220,
+  "title": "6.貨幣供給額M1B變動因素分析依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF21Y01",
+  "status": 200,
+  "bytes": 6086,
+  "title": "7.貨幣供給額M2變動因素分析依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF21M01",
+  "status": 200,
+  "bytes": 64479,
+  "title": "7.貨幣供給額M2變動因素分析依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF71D01",
+  "status": 200,
+  "bytes": 4275,
+  "title": "13.準備金與流動準備 A. 存款及信託資金準備率依期間",
+  "units": "對存款額百分比",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 11
+  },
+  "rows": 35,
+  "row_widths": [
+   12
+  ],
+  "date_first": "19881211",
+  "date_last": "20241001",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF72Y01",
+  "status": 200,
+  "bytes": 6267,
+  "title": "13.準備金與流動準備 B. 金融機構存款準備金依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF72M01",
+  "status": 200,
+  "bytes": 67124,
+  "title": "13.準備金與流動準備 B. 金融機構存款準備金依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF73Y01",
+  "status": 200,
+  "bytes": 10281,
+  "title": "13.準備金與流動準備 Ｃ.其他貨幣機構流動比率與流動準備依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF73M01",
+  "status": 200,
+  "bytes": 110121,
+  "title": "13.準備金與流動準備 Ｃ.其他貨幣機構流動比率與流動準備依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EFA1Y01",
+  "status": 200,
+  "bytes": 1663,
+  "title": "1.重要金融指標-流動性負債依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   3
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EFA1M01",
+  "status": 200,
+  "bytes": 14034,
+  "title": "1.重要金融指標-流動性負債依期間",
+  "units": "新台幣億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   3
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EF39Y01",
+  "status": 200,
+  "bytes": 10228,
+  "title": "11.全體金融機構資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF39M01",
+  "status": 200,
+  "bytes": 113457,
+  "title": "11.全體金融機構資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF41Y01",
+  "status": 200,
+  "bytes": 12972,
+  "title": "11.全體金融機構資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF41M01",
+  "status": 200,
+  "bytes": 141697,
+  "title": "11.全體金融機構資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF35Y01",
+  "status": 200,
+  "bytes": 10644,
+  "title": "10.全體貨幣機構資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 14,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   29
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF35M01",
+  "status": 200,
+  "bytes": 117768,
+  "title": "10.全體貨幣機構資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 14,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   29
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF37Y01",
+  "status": 200,
+  "bytes": 12166,
+  "title": "10.全體貨幣機構資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 16,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF37M01",
+  "status": 200,
+  "bytes": 132615,
+  "title": "10.全體貨幣機構資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 16,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF23Y01",
+  "status": 200,
+  "bytes": 8736,
+  "title": "8.中央銀行資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 14,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   29
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF23M01",
+  "status": 200,
+  "bytes": 93543,
+  "title": "8.中央銀行資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 14,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   29
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF25Y01",
+  "status": 200,
+  "bytes": 10261,
+  "title": "8.中央銀行資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF25M01",
+  "status": 200,
+  "bytes": 112383,
+  "title": "8.中央銀行資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF27Y01",
+  "status": 200,
+  "bytes": 11328,
+  "title": "9.其他貨幣機構資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF27M01",
+  "status": 200,
+  "bytes": 125970,
+  "title": "9.其他貨幣機構資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF29Y01",
+  "status": 200,
+  "bytes": 12922,
+  "title": "9.其他貨幣機構資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF29M01",
+  "status": 200,
+  "bytes": 140545,
+  "title": "9.其他貨幣機構資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF43Y01",
+  "status": 200,
+  "bytes": 12729,
+  "title": "附1.本國銀行資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF43M01",
+  "status": 200,
+  "bytes": 142141,
+  "title": "附1.本國銀行資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF45Y01",
+  "status": 200,
+  "bytes": 13054,
+  "title": "附1.本國銀行資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF45M01",
+  "status": 200,
+  "bytes": 145400,
+  "title": "附1.本國銀行資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF47Y01",
+  "status": 200,
+  "bytes": 11297,
+  "title": "附2.外國銀行在台分行資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 16,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF47M01",
+  "status": 200,
+  "bytes": 124326,
+  "title": "附2.外國銀行在台分行資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 16,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF49Y01",
+  "status": 200,
+  "bytes": 11680,
+  "title": "附2.外國銀行在台分行資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF49M01",
+  "status": 200,
+  "bytes": 128307,
+  "title": "附2.外國銀行在台分行資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 17,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   35
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF55Y01",
+  "status": 200,
+  "bytes": 8462,
+  "title": "附3.信用合作社資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 12,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF55M01",
+  "status": 200,
+  "bytes": 91669,
+  "title": "附3.信用合作社資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 12,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF57Y01",
+  "status": 200,
+  "bytes": 7674,
+  "title": "附3.信用合作社資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 11,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   23
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF57M01",
+  "status": 200,
+  "bytes": 82328,
+  "title": "附3.信用合作社資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 11,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   23
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF59Y01",
+  "status": 200,
+  "bytes": 8261,
+  "title": "附4.農漁會信用部資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 12,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF59M01",
+  "status": 200,
+  "bytes": 89335,
+  "title": "附4.農漁會信用部資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 12,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF61Y01",
+  "status": 200,
+  "bytes": 7980,
+  "title": "附4.農漁會信用部資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 11,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   23
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF61M01",
+  "status": 200,
+  "bytes": 86360,
+  "title": "附4.農漁會信用部資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 11,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   23
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF63Y01",
+  "status": 200,
+  "bytes": 9454,
+  "title": "附5.中華郵政公司儲匯處資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF63M01",
+  "status": 200,
+  "bytes": 102763,
+  "title": "附5.中華郵政公司儲匯處資產負債統計表-資產依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF64Y01",
+  "status": 200,
+  "bytes": 7109,
+  "title": "附5.中華郵政公司儲匯處資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 10,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF64M01",
+  "status": 200,
+  "bytes": 76510,
+  "title": "附5.中華郵政公司儲匯處資產負債統計表-負債與權益依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 10,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG65Y01",
+  "status": 200,
+  "bytes": 5405,
+  "title": "附6.貨幣市場共同基金資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 18,
+   "Table2": 2
+  },
+  "rows": 22,
+  "row_widths": [
+   37
+  ],
+  "date_first": "2004",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG65M01",
+  "status": 200,
+  "bytes": 49883,
+  "title": "附6.貨幣市場共同基金資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 18,
+   "Table2": 2
+  },
+  "rows": 265,
+  "row_widths": [
+   37
+  ],
+  "date_first": "2004M10",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF65Y01",
+  "status": 200,
+  "bytes": 10563,
+  "title": "附7.信託投資公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 19,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   39
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF65M01",
+  "status": 200,
+  "bytes": 115041,
+  "title": "附7.信託投資公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 19,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   39
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF67Y01",
+  "status": 200,
+  "bytes": 11345,
+  "title": "附8.人壽保險公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF67M01",
+  "status": 200,
+  "bytes": 125781,
+  "title": "附8.人壽保險公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG05Y01",
+  "status": 200,
+  "bytes": 9136,
+  "title": "21.產物保險公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG05M01",
+  "status": 200,
+  "bytes": 98582,
+  "title": "21.產物保險公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 473,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M09",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG03Y01",
+  "status": 200,
+  "bytes": 7713,
+  "title": "22.中央存款保險公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 12,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG03M01",
+  "status": 200,
+  "bytes": 84084,
+  "title": "22.中央存款保險公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 12,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG07Y01",
+  "status": 200,
+  "bytes": 10483,
+  "title": "23.票券金融公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG07M01",
+  "status": 200,
+  "bytes": 115282,
+  "title": "23.票券金融公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGA9Y01",
+  "status": 200,
+  "bytes": 9261,
+  "title": "24.證券金融公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 14,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   29
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGA9M01",
+  "status": 200,
+  "bytes": 101129,
+  "title": "24.證券金融公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 14,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   29
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGB9Y01",
+  "status": 200,
+  "bytes": 4826,
+  "title": "24.證券金融公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGB9M01",
+  "status": 200,
+  "bytes": 50865,
+  "title": "24.證券金融公司資產負債統計表依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGC7Q01",
+  "status": 200,
+  "bytes": 41417,
+  "title": "33.國際金融業務分行資產負債統計表依期間",
+  "units": "百萬美元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 16,
+   "Table2": 2
+  },
+  "rows": 158,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987Q2",
+  "date_last": "2026Q3",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI75Y01",
+  "status": 200,
+  "bytes": 10120,
+  "title": "16.全體銀行存款餘額 Ａ.科目別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI75M01",
+  "status": 200,
+  "bytes": 111528,
+  "title": "16.全體銀行存款餘額 Ａ.科目別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI77Y01",
+  "status": 200,
+  "bytes": 8598,
+  "title": "16.全體銀行存款餘額 Ｂ.存戶行業別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI77M01",
+  "status": 200,
+  "bytes": 91855,
+  "title": "16.全體銀行存款餘額 Ｂ.存戶行業別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI79Y01",
+  "status": 200,
+  "bytes": 5722,
+  "title": "16.全體銀行存款餘額 Ｃ.存戶部門別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI79M01",
+  "status": 200,
+  "bytes": 62631,
+  "title": "16.全體銀行存款餘額 Ｃ.存戶部門別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI80M01",
+  "status": 200,
+  "bytes": 94137,
+  "title": "附.定期存款及定期儲蓄存款依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI81M01",
+  "status": 200,
+  "bytes": 65292,
+  "title": "附.定期存款及定期儲蓄存款（續1）依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 4,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EIA1M01",
+  "status": 200,
+  "bytes": 65120,
+  "title": "附.定期存款及定期儲蓄存款（續1）依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 4,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI82M01",
+  "status": 200,
+  "bytes": 73645,
+  "title": "附.定期存款及定期儲蓄存款（續2）依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI83M01",
+  "status": 200,
+  "bytes": 78940,
+  "title": "附.定期存款及定期儲蓄存款（續3）依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI84M01",
+  "status": 200,
+  "bytes": 88854,
+  "title": "附.定期存款及定期儲蓄存款（續4）依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI85Y01",
+  "status": 200,
+  "bytes": 5583,
+  "title": "17.全體銀行放款餘額 Ａ.科目別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 9,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI85M01",
+  "status": 200,
+  "bytes": 59830,
+  "title": "17.全體銀行放款餘額 Ａ.科目別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 9,
+   "Table2": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI86Y01",
+  "status": 200,
+  "bytes": 3549,
+  "title": "17.全體銀行放款餘額 Ｂ.借戶部門別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI86M01",
+  "status": 200,
+  "bytes": 36354,
+  "title": "17.全體銀行放款餘額 Ｂ.借戶部門別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI87Y01",
+  "status": 200,
+  "bytes": 43828,
+  "title": "17.全體銀行放款餘額 Ｃ.借戶行業別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 19,
+   "Table2": 5,
+   "Table3": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   191
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI87M01",
+  "status": 200,
+  "bytes": 527559,
+  "title": "17.全體銀行放款餘額 Ｃ.借戶行業別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 19,
+   "Table2": 5,
+   "Table3": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   191
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI97Y01",
+  "status": 200,
+  "bytes": 4633,
+  "title": "17.全體銀行放款餘額 Ｄ.額度別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI97M01",
+  "status": 200,
+  "bytes": 48650,
+  "title": "17.全體銀行放款餘額 Ｄ.額度別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI98Y01",
+  "status": 200,
+  "bytes": 4104,
+  "title": "17.全體銀行放款餘額 Ｅ.期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EI98M01",
+  "status": 200,
+  "bytes": 42684,
+  "title": "17.全體銀行放款餘額 Ｅ.期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "E95GY01",
+  "status": 200,
+  "bytes": 14635,
+  "title": "附.全體銀行對公民營製造業放款餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 28,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   57
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "E95GM01",
+  "status": 200,
+  "bytes": 163031,
+  "title": "附.全體銀行對公民營製造業放款餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 28,
+   "Table2": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   57
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF99Y01",
+  "status": 200,
+  "bytes": 6376,
+  "title": "18.消費者貸款及建築貸款餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 38,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1988",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF99M01",
+  "status": 200,
+  "bytes": 67777,
+  "title": "18.消費者貸款及建築貸款餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG01Y01",
+  "status": 200,
+  "bytes": 3448,
+  "title": "19.全體銀行外幣放款餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 4,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   9
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG01M01",
+  "status": 200,
+  "bytes": 34819,
+  "title": "19.全體銀行外幣放款餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 4,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   9
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG11Y01",
+  "status": 200,
+  "bytes": 8785,
+  "title": "25.A.金融業拆款金額機構別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG11M01",
+  "status": 200,
+  "bytes": 91553,
+  "title": "25.A.金融業拆款金額機構別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG11D01",
+  "status": 200,
+  "bytes": 1328270,
+  "title": "25.A.金融業拆款金額機構別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 9059,
+  "row_widths": [
+   27
+  ],
+  "date_first": "19911001",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG13Y01",
+  "status": 200,
+  "bytes": 8022,
+  "title": "25.B.金融業拆款餘額機構別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG13M01",
+  "status": 200,
+  "bytes": 87045,
+  "title": "25.B.金融業拆款餘額機構別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG15Y01",
+  "status": 200,
+  "bytes": 5993,
+  "title": "25.C.金融業拆款金額期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG15M01",
+  "status": 200,
+  "bytes": 62134,
+  "title": "25.C.金融業拆款金額期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG15D01",
+  "status": 200,
+  "bytes": 868054,
+  "title": "25.C.金融業拆款金額期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 9059,
+  "row_widths": [
+   17
+  ],
+  "date_first": "19911001",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG16Y01",
+  "status": 200,
+  "bytes": 5592,
+  "title": "25.D.金融業拆款餘額期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG16M01",
+  "status": 200,
+  "bytes": 61270,
+  "title": "25.D.金融業拆款餘額期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG16D01",
+  "status": 200,
+  "bytes": 952236,
+  "title": "25.D.金融業拆款餘額期限別依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 9059,
+  "row_widths": [
+   17
+  ],
+  "date_first": "19911001",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG17Y01",
+  "status": 200,
+  "bytes": 8707,
+  "title": "26.票券市場統計 A.交易金額工具別  依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG17M01",
+  "status": 200,
+  "bytes": 92135,
+  "title": "26.票券市場統計 A.交易金額工具別  依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG19Y01",
+  "status": 200,
+  "bytes": 12215,
+  "title": "26.票券市場統計 B.交易金額對象別  依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG19M01",
+  "status": 200,
+  "bytes": 132113,
+  "title": "26.票券市場統計 B.交易金額對象別  依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG21Y01",
+  "status": 200,
+  "bytes": 12227,
+  "title": "26.票券市場統計 C.發行、償還及餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 3,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   37
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG21M01",
+  "status": 200,
+  "bytes": 132221,
+  "title": "26.票券市場統計 C.發行、償還及餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 3,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   37
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG23Y01",
+  "status": 200,
+  "bytes": 6506,
+  "title": "27.債券市場統計 A.債券交易金額 依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG23M01",
+  "status": 200,
+  "bytes": 66786,
+  "title": "27.債券市場統計 A.債券交易金額 依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGA4Y01",
+  "status": 200,
+  "bytes": 6931,
+  "title": "28.債券市場統計-B.政府公債之發行、償還及餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3,
+   "Table2": 3,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGA4M01",
+  "status": 200,
+  "bytes": 68732,
+  "title": "28.債券市場統計-B.政府公債之發行、償還及餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3,
+   "Table2": 3,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGB4Y01",
+  "status": 200,
+  "bytes": 6832,
+  "title": "28.債券市場統計-C.國內公司債及金融債券之發行、償還及餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3,
+   "Table2": 3,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EGB4M01",
+  "status": 200,
+  "bytes": 72376,
+  "title": "28.債券市場統計-C.國內公司債及金融債券之發行、償還及餘額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3,
+   "Table2": 3,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG25Y01",
+  "status": 200,
+  "bytes": 8977,
+  "title": "28.股票市場統計 A.上市股票信用交易依期間",
+  "units": "新台幣百萬元,百萬股,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 2,
+   "Table2": 6,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG25M01",
+  "status": 200,
+  "bytes": 95956,
+  "title": "28.股票市場統計 A.上市股票信用交易依期間",
+  "units": "新台幣百萬元,百萬股,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 2,
+   "Table2": 6,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   25
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG27Y01",
+  "status": 200,
+  "bytes": 5419,
+  "title": "28.股票市場統計 B.股票交易與股價指數依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG27M01",
+  "status": 200,
+  "bytes": 57049,
+  "title": "28.股票市場統計 B.股票交易與股價指數依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG2AY01",
+  "status": 200,
+  "bytes": 1988,
+  "title": "29.利率 A.中央銀行利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3
+  },
+  "rows": 39,
+  "row_widths": [
+   4
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG2AM01",
+  "status": 200,
+  "bytes": 17500,
+  "title": "29.利率 A.中央銀行利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3
+  },
+  "rows": 466,
+  "row_widths": [
+   4
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EG28D01",
+  "status": 200,
+  "bytes": 3526,
+  "title": "29.利率 A.中央銀行利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3
+  },
+  "rows": 77,
+  "row_widths": [
+   4
+  ],
+  "date_first": "19890401",
+  "date_last": "20240322",
+  "missing_markers": []
+ },
+ {
+  "code": "EG2BY01",
+  "status": 200,
+  "bytes": 1930,
+  "title": "29.利率B.五大銀行存放款平均利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3
+  },
+  "rows": 39,
+  "row_widths": [
+   4
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EG2BM01",
+  "status": 200,
+  "bytes": 16998,
+  "title": "29.利率B.五大銀行存放款平均利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3
+  },
+  "rows": 478,
+  "row_widths": [
+   4
+  ],
+  "date_first": "1987M01",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EG2WM01",
+  "status": 200,
+  "bytes": 1118035,
+  "title": "29.利率(續)-B.銀行業利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 13,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   339
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG30D01",
+  "status": 200,
+  "bytes": 40950,
+  "title": "29.利率 B.銀行業利率（2）第一銀行存款牌告利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 196,
+  "row_widths": [
+   27
+  ],
+  "date_first": "19880715",
+  "date_last": "20240715",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG3WM01",
+  "status": 200,
+  "bytes": 2251417,
+  "title": "29.利率(續)-B.銀行業利率(續)-主要外匯指定銀行外幣存放牌告利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 10,
+   "Table2": 13,
+   "Table3": 6
+  },
+  "rows": 474,
+  "row_widths": [
+   781
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG39Y01",
+  "status": 200,
+  "bytes": 2985,
+  "title": "29.利率 C.存放款加權平均利率依期間",
+  "units": "年息百分比",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG39Q01",
+  "status": 200,
+  "bytes": 10013,
+  "title": "29.利率 C.存放款加權平均利率依期間",
+  "units": "年息百分比",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2
+  },
+  "rows": 119,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1997Q1",
+  "date_last": "2026Q3",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EH45Y01",
+  "status": 200,
+  "bytes": 3577,
+  "title": "29.利率 D.五大銀行新承做放款金額與利率依期間",
+  "units": "新台幣百萬元,年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2
+  },
+  "rows": 29,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1997",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EH45m01",
+  "status": 200,
+  "bytes": 34185,
+  "title": "29.利率 D.五大銀行新承做放款金額與利率依期間",
+  "units": "新台幣百萬元,年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5,
+   "Table2": 2
+  },
+  "rows": 358,
+  "row_widths": [
+   11
+  ],
+  "date_first": "1997M01",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "EG37Y01",
+  "status": 200,
+  "bytes": 6877,
+  "title": "29.利率 E.金融業拆款利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 20,
+   "Table2": 1
+  },
+  "rows": 35,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1991",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG37M01",
+  "status": 200,
+  "bytes": 70843,
+  "title": "29.利率 E.金融業拆款利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 20,
+   "Table2": 1
+  },
+  "rows": 430,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1991M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG37D01",
+  "status": 200,
+  "bytes": 1369977,
+  "title": "29.利率 E.金融業拆款利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 20,
+   "Table2": 1
+  },
+  "rows": 9077,
+  "row_widths": [
+   21
+  ],
+  "date_first": "19911001",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG41Y01",
+  "status": 200,
+  "bytes": 7490,
+  "title": "29.利率 F.貨幣市場利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 21
+  },
+  "rows": 39,
+  "row_widths": [
+   22
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG41M01",
+  "status": 200,
+  "bytes": 70085,
+  "title": "29.利率 F.貨幣市場利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 21
+  },
+  "rows": 474,
+  "row_widths": [
+   22
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG43Y01",
+  "status": 200,
+  "bytes": 6599,
+  "title": "29.利率 G.資本市場利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 20
+  },
+  "rows": 39,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG43M01",
+  "status": 200,
+  "bytes": 56950,
+  "title": "29.利率 G.資本市場利率依期間",
+  "units": "年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 20
+  },
+  "rows": 474,
+  "row_widths": [
+   21
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG45M01",
+  "status": 200,
+  "bytes": 63438,
+  "title": "30.利率(續)-H.民間借貸利率-台北市依期間",
+  "units": "月息百分比率",
+  "last_updated": "2014-01-27",
+  "structure": {
+   "Table1": 3,
+   "Table2": 9
+  },
+  "rows": 320,
+  "row_widths": [
+   28
+  ],
+  "date_first": "1987M05",
+  "date_last": "2013M12",
+  "missing_markers": []
+ },
+ {
+  "code": "EG46Y01",
+  "status": 200,
+  "bytes": 5085,
+  "title": "30.外匯統計 A.出進口外匯收支依期間",
+  "units": "美金百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG46M01",
+  "status": 200,
+  "bytes": 49971,
+  "title": "30.外匯統計 A.出進口外匯收支依期間",
+  "units": "美金百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG47Y01",
+  "status": 200,
+  "bytes": 9300,
+  "title": "30.外匯統計 B.日平均外匯交易量與外匯淨部位依期間",
+  "units": "美金百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG47M01",
+  "status": 200,
+  "bytes": 101125,
+  "title": "30.外匯統計 B.日平均外匯交易量與外匯淨部位依期間",
+  "units": "美金百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 15,
+   "Table2": 2
+  },
+  "rows": 473,
+  "row_widths": [
+   31
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M09",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG49Y01",
+  "status": 200,
+  "bytes": 15165,
+  "title": "30.外匯統計 C.台北外幣拆放市場交易依期間",
+  "units": "美金、歐元百萬元、日圓億元,%",
+  "last_updated": "2026-09-24",
+  "structure": {
+   "Table1": 4,
+   "Table2": 6,
+   "Table3": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   49
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG49M01",
+  "status": 200,
+  "bytes": 158425,
+  "title": "30.外匯統計 C.台北外幣拆放市場交易依期間",
+  "units": "美金、歐元百萬元、日圓億元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 4,
+   "Table2": 6,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   49
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG49D01",
+  "status": 200,
+  "bytes": 1254913,
+  "title": "30.外匯統計 C.台北外幣拆放市場交易依期間",
+  "units": "美金、歐元百萬元、日圓億元,%",
+  "last_updated": "2012-07-10",
+  "structure": {
+   "Table1": 4,
+   "Table2": 6,
+   "Table3": 2
+  },
+  "rows": 5730,
+  "row_widths": [
+   49
+  ],
+  "date_first": "19890807",
+  "date_last": "20120531",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG51M01",
+  "status": 200,
+  "bytes": 22695,
+  "title": "31.外匯匯率 A.美元即期匯率及遠期信用狀美金利率依期間",
+  "units": "新台幣元,年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5
+  },
+  "rows": 418,
+  "row_widths": [
+   6
+  ],
+  "date_first": "1992M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG51D01",
+  "status": 200,
+  "bytes": 442324,
+  "title": "31.外匯匯率 A.美元即期匯率及遠期信用狀美金利率依期間",
+  "units": "新台幣元,年息百分比率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 5
+  },
+  "rows": 9010,
+  "row_widths": [
+   6
+  ],
+  "date_first": "19920104",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG52M01",
+  "status": 200,
+  "bytes": 97362,
+  "title": "31.外匯匯率 B.即期匯率依期間",
+  "units": "新台幣元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 13,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   27
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG55Y01",
+  "status": 200,
+  "bytes": 5232,
+  "title": "31.外匯匯率 C.美元兌新台幣遠期匯率依期間",
+  "units": "新台幣元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 35,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1991",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG55M01",
+  "status": 200,
+  "bytes": 56167,
+  "title": "31.外匯匯率 C.美元兌新台幣遠期匯率依期間",
+  "units": "新台幣元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 430,
+  "row_widths": [
+   15
+  ],
+  "date_first": "1991M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG55D01",
+  "status": 200,
+  "bytes": 1174885,
+  "title": "31.外匯匯率 C.美元兌新台幣遠期匯率依期間",
+  "units": "新台幣元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7,
+   "Table2": 2
+  },
+  "rows": 9002,
+  "row_widths": [
+   15
+  ],
+  "date_first": "19911130",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF09Y01",
+  "status": 200,
+  "bytes": 6054,
+  "title": "2.各類金融機構家數依期間",
+  "units": "家",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 19
+  },
+  "rows": 39,
+  "row_widths": [
+   20
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF09M01",
+  "status": 200,
+  "bytes": 53660,
+  "title": "2.各類金融機構家數依期間",
+  "units": "家",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 19
+  },
+  "rows": 474,
+  "row_widths": [
+   20
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG60Y01",
+  "status": 200,
+  "bytes": 5086,
+  "title": "14.中央銀行公開市場操作依期間",
+  "units": "新台幣億元,年息百分率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 18
+  },
+  "rows": 27,
+  "row_widths": [
+   19
+  ],
+  "date_first": "1999",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG60M01",
+  "status": 200,
+  "bytes": 42335,
+  "title": "14.中央銀行公開市場操作依期間",
+  "units": "新台幣億元,年息百分率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 18
+  },
+  "rows": 322,
+  "row_widths": [
+   19
+  ],
+  "date_first": "2000M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG60D01",
+  "status": 200,
+  "bytes": 675270,
+  "title": "14.中央銀行公開市場操作依期間",
+  "units": "新台幣億元,年息百分率",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 18
+  },
+  "rows": 5931,
+  "row_widths": [
+   19
+  ],
+  "date_first": "20030102",
+  "date_last": "20261030",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF70Y01",
+  "status": 200,
+  "bytes": 3293,
+  "title": "12.存款貨幣流通量 B. 票據交換及存款不足退票數額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6
+  },
+  "rows": 39,
+  "row_widths": [
+   7
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EF70M01",
+  "status": 200,
+  "bytes": 29971,
+  "title": "12.存款貨幣流通量 B. 票據交換及存款不足退票數額依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 6
+  },
+  "rows": 474,
+  "row_widths": [
+   7
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG77Y01",
+  "status": 200,
+  "bytes": 11203,
+  "title": "15.主要支付系統依期間",
+  "units": "新台幣億元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 9,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   37
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG77M01",
+  "status": 200,
+  "bytes": 110698,
+  "title": "15.主要支付系統依期間",
+  "units": "新台幣億元",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 9,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 466,
+  "row_widths": [
+   37
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF69Y01",
+  "status": 200,
+  "bytes": 6997,
+  "title": "12.存款貨幣流通量 A. 本國銀行存款借記總額及回轉次數依期間",
+  "units": "新台幣百萬元,回轉次數,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 39,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EF69M01",
+  "status": 200,
+  "bytes": 76275,
+  "title": "12.存款貨幣流通量 A. 本國銀行存款借記總額及回轉次數依期間",
+  "units": "新台幣百萬元,回轉次數,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3,
+   "Table2": 2,
+   "Table3": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   13
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG02Y01",
+  "status": 200,
+  "bytes": 5813,
+  "title": "20.信用卡及金融機構自動櫃員機業務統計依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 37,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1989",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG02M01",
+  "status": 200,
+  "bytes": 58487,
+  "title": "20.信用卡及金融機構自動櫃員機業務統計依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 8,
+   "Table2": 2
+  },
+  "rows": 465,
+  "row_widths": [
+   17
+  ],
+  "date_first": "1988M01",
+  "date_last": "2026M09",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG75Y01",
+  "status": 200,
+  "bytes": 2579,
+  "title": "全體貨幣機構放款與投資-以公平價值衡量依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7
+  },
+  "rows": 20,
+  "row_widths": [
+   8
+  ],
+  "date_first": "2006",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG75M01",
+  "status": 200,
+  "bytes": 19576,
+  "title": "全體貨幣機構放款與投資-以公平價值衡量依期間",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 7
+  },
+  "rows": 250,
+  "row_widths": [
+   8
+  ],
+  "date_first": "2006M01",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "EG73Y01",
+  "status": 200,
+  "bytes": 1545,
+  "title": "37.全體金融機構放款與投資年增率依期間",
+  "units": "百分比%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3
+  },
+  "rows": 28,
+  "row_widths": [
+   4
+  ],
+  "date_first": "1998",
+  "date_last": "2025",
+  "missing_markers": []
+ },
+ {
+  "code": "EG73M01",
+  "status": 200,
+  "bytes": 11789,
+  "title": "37.全體金融機構放款與投資年增率依期間",
+  "units": "百分比%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 3
+  },
+  "rows": 335,
+  "row_widths": [
+   4
+  ],
+  "date_first": "1998M12",
+  "date_last": "2026M10",
+  "missing_markers": []
+ },
+ {
+  "code": "BPP2Y01",
+  "status": 200,
+  "bytes": 167601,
+  "title": "國際收支統計依期間",
+  "units": "美金百萬元",
+  "last_updated": "2026-11-20",
+  "structure": {
+   "Table1": 402
+  },
+  "rows": 42,
+  "row_widths": [
+   403
+  ],
+  "date_first": "1984",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "BPP2Q01",
+  "status": 200,
+  "bytes": 576995,
+  "title": "國際收支統計依期間",
+  "units": "美金百萬元",
+  "last_updated": "2026-11-20",
+  "structure": {
+   "Table1": 402
+  },
+  "rows": 171,
+  "row_widths": [
+   403
+  ],
+  "date_first": "1984Q1",
+  "date_last": "2026Q3",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "BPF4Y01",
+  "status": 200,
+  "bytes": 28698,
+  "title": "國際投資部位統計依期間",
+  "units": "美金百萬元",
+  "last_updated": "2026-06-15",
+  "structure": {
+   "Table1": 96
+  },
+  "rows": 26,
+  "row_widths": [
+   97
+  ],
+  "date_first": "2000",
+  "date_last": "2025",
+  "missing_markers": [
+   "-"
+  ]
+ },
+ {
+  "code": "FL01_cn",
+  "status": 200,
+  "bytes": 204619,
+  "title": "資金流量-年",
+  "units": "新台幣百萬元,%",
+  "last_updated": "2026-01-14",
+  "structure": {
+   "Table1": 29,
+   "Table2": 2,
+   "Table3": 11,
+   "Table4": 2
+  },
+  "rows": 24,
+  "row_widths": [
+   1277
+  ],
+  "date_first": "2001",
+  "date_last": "2024",
+  "missing_markers": [
+   "."
+  ]
+ },
+ {
+  "code": "FL02_cn",
+  "status": 200,
+  "bytes": 203202,
+  "title": "金融性資產負債餘額-年",
+  "units": "新台幣百萬元, %",
+  "last_updated": "2026-01-14",
+  "structure": {
+   "Table1": 28,
+   "Table2": 2,
+   "Table3": 11,
+   "Table4": 2
+  },
+  "rows": 25,
+  "row_widths": [
+   1233
+  ],
+  "date_first": "2000",
+  "date_last": "2024",
+  "missing_markers": [
+   "."
+  ]
+ },
+ {
+  "code": "EGA7M01",
+  "status": 200,
+  "bytes": 121888,
+  "title": "33.國際金融業務分行資產負債統計表依期間",
+  "units": "百萬美元,%",
+  "last_updated": "2026-11-27",
+  "structure": {
+   "Table1": 16,
+   "Table2": 2
+  },
+  "rows": 474,
+  "row_widths": [
+   33
+  ],
+  "date_first": "1987M05",
+  "date_last": "2026M10",
+  "missing_markers": [
+   "-"
+  ]
+ }
+]
