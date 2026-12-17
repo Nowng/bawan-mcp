@@ -46,6 +46,11 @@ SOURCES: Dict[str, str] = {
     "sitca": "投信投顧公會",
     "ndc": "國發會",
     "cbc": "中央銀行",
+    # twei-merge macro feeds (bawan.macro): 內政部月度經濟指標、財政部關稅署進出口、
+    # 金管會證期局市場估值快照 (data.gov.tw nid=104039/130035)
+    "moi": "內政部",
+    "mof": "財政部關稅署",
+    "fsc": "金融監督管理委員會證券期貨局",
 }
 
 # Maps bawan tool-domain package paths (Python module paths, underscore form) to the data sources
@@ -60,6 +65,9 @@ SOURCE_TAGS: Dict[str, FrozenSet[str]] = {
     "bawan.backtest": frozenset({"twse", "tpex"}),
     "bawan.portfolio": frozenset({"twse", "tpex"}),
     "bawan.research": frozenset({"mops", "twse", "tpex", "sitca"}),
+    # twei port: local SQLite cache of 7 official feeds — cbc/securities/bot→cbc, ndc→ndc,
+    # mol→moi, customs→mof, stocks→fsc (plan: stock/bawan/2026-12-17-bawan-twei-merge-plan.md)
+    "bawan.macro": frozenset({"cbc", "ndc", "moi", "mof", "fsc"}),
 }
 
 

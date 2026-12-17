@@ -2,11 +2,14 @@
 
 import pytest
 
-from bawan.platform.registry import SOURCES, enabled_sources, source_tags
+from bawan.platform.registry import SOURCES, SOURCE_TAGS, enabled_sources, source_tags
 
 
-def test_sources_has_the_eight_official_endpoints():
-    assert set(SOURCES) == {"twse", "tpex", "taifex", "mops", "tdcc", "sitca", "ndc", "cbc"}
+def test_sources_has_the_eleven_official_endpoints():
+    # 8 original exchange/agency sources + 3 twei-merge macro feeds (moi/mof/fsc;
+    # stock/bawan/2026-12-17-bawan-twei-merge-plan.md — 7 official twei feeds mapped).
+    assert set(SOURCES) == {"twse", "tpex", "taifex", "mops", "tdcc", "sitca", "ndc", "cbc",
+                            "moi", "mof", "fsc"}
 
 
 def test_enabled_sources_defaults_to_all():
@@ -26,3 +29,7 @@ def test_enabled_sources_empty_exclusion_raises():
 def test_source_tags_longest_prefix():
     tags = source_tags("bawan.market_data.twse")
     assert isinstance(tags, frozenset)
+    # twei-merge domain: its own entry wins over no-prefix; market_data.macro keeps
+    # the market_data tags (longest prefix, not bawan.macro).
+    assert source_tags("bawan.macro") == frozenset({"cbc", "ndc", "moi", "mof", "fsc"})
+    assert source_tags("bawan.market_data.macro") == SOURCE_TAGS["bawan.market_data"]
