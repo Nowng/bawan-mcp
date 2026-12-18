@@ -42,6 +42,12 @@ get_stock_monthly_average(stock_no="代號")                # 本月每日收盤
 ```
 判讀規則：日線看短線態勢（近 5–10 日），月線看中線成本；股價月線之上＝中強，之下＝中弱。
 
+需要自訂頻率的週K／月K（例如近 2 年週線結構、月末收盤連線）時，用日K重採樣：
+```text
+technical_resample(symbol="代號", freq="W")    # 週線；freq="ME" 為月線
+```
+`start_date`／`end_date`（"YYYY-MM-DD"，含端點）可省略（預設近 default_days 天）；資料不足或無價格歷史時回 `status: "error"`。
+
 ### Step 3 技術指標全套掃描
 
 ```text
@@ -100,6 +106,16 @@ get_large_traders_futures_oi(contract="該期貨契約")    # 大額交易人未
 - 以 `get_put_call_ratio()`（全市場 PCR）作總經情緒背景；
 - 個股方向性部位以 Step 6 股票期貨替代；
 - 指數層級完整選擇權分析見 `bawan-stock-option-analysis.md`。
+
+### 組合層延伸（可選）
+
+個股分析完成後若需要多股配置建議，可用組合最佳化工具（需部署安裝 `[portfolio-opt]` extra；未安裝時此工具不存在，跳過本節即可）：
+```text
+portfolio_optimize(tickers=["2330", "2454", "2881"], objective="max_sharpe")
+```
+- `objective`：`max_sharpe`（預設）｜`min_volatility`｜`efficient_risk`（另需 `target_volatility`，年化）｜`hrp`（階層風險parity）。
+- 省略 `tickers` 時以 `portfolio_name` 既有持倉（≥2 支）最佳化。
+- 判讀規則：權重僅為模型建議，須與 Step 0 可交易性檢查、基本面結論交叉核對；組合層分析不得反過來當成個股訊號來源。
 
 ## 輸出結構（固定模板）
 

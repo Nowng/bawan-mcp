@@ -35,7 +35,7 @@ from sqlalchemy.orm import sessionmaker
 
 from bawan.platform.db import ensure_schema, read_only_session_scope, session_scope
 from bawan.platform.telemetry import get_logger
-from bawan.portfolio import analysis, service_risk, service_watchlist
+from bawan.portfolio import analysis, service_optimizer, service_risk, service_watchlist
 from bawan.portfolio.config import PortfolioSettings, get_portfolio_settings
 from bawan.portfolio.data import (
     METADATA,
@@ -74,10 +74,17 @@ logger = get_logger(__name__)
 _QUOTE_CONCURRENCY = 4
 
 
-class PortfolioService(service_watchlist.WatchlistServiceMixin):
+class PortfolioService(
+    service_watchlist.WatchlistServiceMixin, service_optimizer.PortfolioOptimizeMixin
+):
     """Domain service: position CRUD plus the three portfolio-aware analyses.
     Owns the `pf_portfolios`/`pf_positions` schema, created lazily on first
     async call (not in `__init__`), matching the screening domain's pattern.
+
+    Portfolio optimization (`optimize_portfolio`, §2B) lives in
+    `PortfolioOptimizeMixin` (service_optimizer.py); the computation itself
+    delegates to optimizer.py, which keeps pypfopt behind an availability
+    guard.
     """
 
     def __init__(

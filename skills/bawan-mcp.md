@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **241 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合與回測。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **243 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合與回測。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -39,8 +39,8 @@ bawan 是台股股市 MCP 伺服器，提供 **241 支**工具，涵蓋行情、
 | 7 | ESG 與企業社會責任 | 17 | 氣候、能源、水廢、供應鏈、CSR |
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 17 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金 |
-| 10 | 選股與技術分析 | 14 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra） |
-| 11 | 投資組合管理 | 21 | `portfolio_` 前綴：持倉、損益、再平衡 |
+| 10 | 選股與技術分析 | 15 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
+| 11 | 投資組合管理 | 22 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra） |
 | 12 | 回測引擎 | 12 | `backtesting_` 前綴：策略回測與績效 |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
@@ -138,7 +138,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（241 支，依分類）
+# 工具型錄（243 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1505,7 +1505,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 - `stock_code`（str）：股票代號（如 2330）或期貨契約代碼（如 CAF）。留空則顯示全部。
 
-## 10. 選股與技術分析（14 支）
+## 10. 選股與技術分析（15 支）
 
 選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描）、TA-Lib 指標引擎（選裝 `[indicators]` extra：型錄＋40 個策展函數計算；未安裝時不註冊）。
 
@@ -1638,9 +1638,20 @@ TA-Lib 函數名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"
 回傳 `{"status": "success", "ticker", "indicator", "params", "bar_count", "dates", "series", "first_valid"}`
 （`series` 將各輸出名稱對應到與 `dates` 對齊的 float 陣列）。
 
-## 11. 投資組合管理（21 支）
+### technical_resample
 
-建立與管理投資組合：持倉、損益、再平衡、交易記錄（21 支，前綴 portfolio_）。
+將個股日線 OHLCV 價格歷史重新取樣為週線或月末線（多時間框架分析）。每根聚合規則：Open＝首日開盤、High＝期間最高、Low＝期間最低、Close＝末日收盤、Volume＝期間總和；無交易日的工作期自動丢弃。
+
+- `symbol`（str，必填）：股票代號，例如 "2330"
+- `freq`（str）：聚合頻率，僅接受 "W"（週線）或 "ME"（月末）；其他別名（如 "M"）會報錯
+- `start_date`（str）：起始日期 "YYYY-MM-DD"（選填，預設為 end_date 往前 `settings.default_days` 個日历日）
+- `end_date`（str）：結束日期 "YYYY-MM-DD"（選填，預設今天）
+
+回傳 `{"status": "success", "symbol", "freq", "count", "bars": [{date, open, high, low, close, volume}, ...]}`（`symbol` 會轉大寫）；失敗回傳 `{"status": "error", "error": "..."}`。
+
+## 11. 投資組合管理（22 支）
+
+建立與管理投資組合：持倉、損益、再平衡、交易記錄（22 支，前綴 portfolio_）。
 
 
 ### portfolio_add_position
@@ -1763,6 +1774,19 @@ List journal trades, optionally filtered by symbol, status (open/closed), or str
 Full detail for a single trade by ID, including the side-aware `pnl_pct` (only populated once the trade is closed). The trade's open/closed state is `trade_status`; `status` is the call's result.
 
 - `entry_id`（int，必填）
+
+### portfolio_optimize
+
+以 PyPortfolioOpt 最佳化投資組合權重（需 `[portfolio-opt]` 選裝；long-only、權重和為 1）。`objective` 選項：`max_sharpe`（預設，最大 Sharpe）、`min_volatility`（最小變異數）、`efficient_risk`（目標波動率前沿點，需附 `target_volatility` 年化波動）、`hrp`（階層風險parity HRPOpt，不需逆協方差矩陣）。省略 `tickers` 時直接最佳化 `portfolio_name` 的持倉（≥ 2 檔）。
+
+- `tickers`（list[str]）：股票代號清單（選填，預設用 `portfolio_name` 持倉）
+- `objective`（str）：最佳化目標，`max_sharpe`（預設）／`min_volatility`／`efficient_risk`／`hrp`
+- `start_date`／`end_date`（str）：價格歷史區間 "YYYY-MM-DD"（選填）
+- `risk_free_rate`（float）：年化無風險利率（選填，預設 0.0）
+- `target_volatility`（float）：目標年化波動（`objective="efficient_risk"` 時必填）
+- `user_id`（str，預設 'default'）／`portfolio_name`（str，預設 'My Portfolio'）：要讀取持倉的組合
+
+回傳 `{"status": "success", "objective", "weights": {ticker: weight}, "diagnostics", "resolved_tickers", "window": {start, end}}`；失敗回傳 `status: error` 與錯誤訊息。
 
 ### portfolio_remove_position
 

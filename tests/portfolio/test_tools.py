@@ -1229,11 +1229,12 @@ async def test_get_strategy_performance_service_exception_returns_error_payload(
 
 
 # ---------------------------------------------------------------------------
-# register: twenty-one tools + resource, honest annotations
+# register: twenty-two tools + resource, honest annotations
 # ---------------------------------------------------------------------------
 
 
 _EXPECTED_TOOL_NAMES = {
+    "portfolio_optimize",
     "portfolio_add_position",
     "portfolio_get_my_portfolio",
     "portfolio_remove_position",
@@ -1258,6 +1259,7 @@ _EXPECTED_TOOL_NAMES = {
 }
 
 _READ_ONLY_NAMES = {
+    "portfolio_optimize",
     "portfolio_get_my_portfolio",
     "portfolio_risk_adjusted_analysis",
     "portfolio_compare_tickers",
@@ -1274,7 +1276,7 @@ _READ_ONLY_NAMES = {
 }
 
 
-async def test_register_attaches_twenty_one_tools(stub_service):
+async def test_register_attaches_twenty_two_tools(stub_service):
     mcp = FastMCP("test")
     tools.register(ToolRegistrar(mcp))
 

@@ -6,10 +6,11 @@ Ports `maverick/portfolio/tools.py` verbatim (spec node
 """
 
 import json
+import logging
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-from bawan.portfolio import tools_journal
+from bawan.portfolio import optimizer, tools_journal
 from bawan.portfolio.service import PortfolioService
 from bawan.portfolio.service_journal import JournalService
 from bawan.portfolio.tools_journal import (
@@ -22,6 +23,8 @@ from bawan.portfolio.tools_journal import (
 
 if TYPE_CHECKING:
     from bawan.platform.registry import ToolRegistrar
+
+logger = logging.getLogger(__name__)
 
 _READ_ONLY_ANNOTATIONS = {"read_only_hint": True}
 _ADD_ANNOTATIONS = {
@@ -369,6 +372,49 @@ async def portfolio_watchlist_brief(watchlist_id: int) -> dict[str, Any]:
         return {"status": "error", "error": str(exc)}
 
 
+def _optimizer_extra_available() -> bool:
+    """Guard probe for `portfolio_optimize` — True when the portfolio-opt
+    extra (pypfopt) is importable. Mirrors backtest's availability contract.
+    """
+    return optimizer.is_available()
+
+
+async def portfolio_optimize(
+    tickers: list[str] | None = None,
+    objective: str = "max_sharpe",
+    start_date: str | None = None,
+    end_date: str | None = None,
+    risk_free_rate: float = 0.0,
+    target_volatility: float | None = None,
+    user_id: str = "default",
+    portfolio_name: str = "My Portfolio",
+) -> dict[str, Any]:
+    """Optimize portfolio weights via PyPortfolioOpt (long-only, sum to 1).
+
+    `objective`: max_sharpe (default) | min_volatility | efficient_risk
+    (requires `target_volatility`, annualized) | hrp (hierarchical risk
+    parity). Omit `tickers` to optimize `portfolio_name`'s holdings (>= 2).
+    `start_date`/`end_date` are ISO dates bounding the price history.
+    """
+    try:
+        service = _require_service()
+        result = await service.optimize_portfolio(
+            user_id=user_id,
+            portfolio_name=portfolio_name,
+            tickers=tickers,
+            objective=objective,
+            start_date=start_date,
+            end_date=end_date,
+            risk_free_rate=risk_free_rate,
+            target_volatility=target_volatility,
+        )
+        payload = dict(result)
+        payload["status"] = "success"
+        return payload
+    except Exception as exc:  # noqa: BLE001 — any failure becomes {"status":"error"}
+        return {"status": "error", "error": str(exc)}
+
+
 async def _my_holdings_resource() -> str:
     """`portfolio://my-holdings`: the default portfolio's live-priced
     snapshot, for AI context rather than direct user invocation."""
@@ -412,8 +458,23 @@ _READ_ONLY_TOOLS = (
 
 
 def register(registrar: "ToolRegistrar") -> None:
-    """Register all twenty-one portfolio tools plus the `portfolio://my-holdings`
-    resource on `mcp`, with honest annotations."""
+    """Register the portfolio tools plus the `portfolio://my-holdings`
+    resource on `mcp`, with honest annotations.
+
+    `portfolio_optimize` (§2B) is registered only when the portfolio-opt
+    extra (pypfopt) is importable — availability contract, backtest precedent:
+    when absent, zero optimizer tools register (with one clear warning).
+    """
+    if _optimizer_extra_available():
+        registrar.tool(
+            name=portfolio_optimize.__name__,
+            annotations=_READ_ONLY_ANNOTATIONS,
+        )(portfolio_optimize)
+    else:
+        logger.warning(
+            "portfolio_optimize not registered: portfolio-opt extra missing "
+            "(pip install 'bawan-mcp[portfolio-opt]')"
+        )
     for fn in _READ_ONLY_TOOLS:
         registrar.tool(name=fn.__name__, annotations=_READ_ONLY_ANNOTATIONS)(fn)
     registrar.tool(name=portfolio_add_position.__name__, annotations=_ADD_ANNOTATIONS)(
