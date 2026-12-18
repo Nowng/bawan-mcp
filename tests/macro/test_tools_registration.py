@@ -55,7 +55,7 @@ async def test_all_fifteen_macro_tools_registered(monkeypatch, tmp_path):
     registered = {t.name for t in await mcp.list_tools()}
     assert MACRO_TOOLS <= registered
     assert (
-        len(registered) == 243
+        len(registered) == 246
     )  # 222 existing + 15 macro + 2 TA-Lib + 2 price-history (Phase 1) + 1 resample (§2C) + 1 portfolio_optimize (§2B)
 
 

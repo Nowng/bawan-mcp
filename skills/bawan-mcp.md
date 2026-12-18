@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **243 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合與回測。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **246 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測與因子分析。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -44,6 +44,7 @@ bawan 是台股股市 MCP 伺服器，提供 **243 支**工具，涵蓋行情、
 | 12 | 回測引擎 | 12 | `backtesting_` 前綴：策略回測與績效 |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
+| 15 | 因子分析 | 3 | `factor_` 前綴：因子 IC、分數量化報酬、turnover（alphalens 逆向移植、零執行期依賴） |
 
 ## 常用操作範例
 
@@ -138,7 +139,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（243 支，依分類）
+# 工具型錄（246 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -2129,3 +2130,40 @@ Run comprehensive web-search-backed research on a financial topic.
 - `window`（int，選填）：滾動視窗筆數（yoy／mom／zscore／pct_rank 等適用）
 - `weights`（dict，選填）：composite 專用 `{leg_label: weight}`
 - `threshold`（float，選填）：composite 專用：偵測穿越的門檻值
+
+---
+
+## 15. 因子分析（3 支）
+
+因子方法論逆向自 alphalens-reloaded（pandas/numpy 重寫、零執行期依賴）。三支工具共用 records 輸入契約：
+`[{"ticker": "2330", "date": "2024-01-02", "value": 1.5}, ...]`（重複 (ticker, date) 保留最後一筆；
+面板上限 50,000 cells，超限回 error payload）。價格向內由服務端向既有價格歷史快取取 Close；
+無價格歷史的 ticker 跳過並記於 `skipped_tickers`，全部無價格時回 error payload。
+
+### factor_ic
+
+計算因子 IC（Information Coefficient）：逐日因子值與後 h 日報酬的截面 Spearman 相關，回傳序列與摘要統計。
+
+- `records`（list[dict]，必填）：因子記錄，每筆 `{"ticker", "date", "value"}`
+- `horizon`（int）：前視報酬天數（預設 5，須 ≥1）
+
+回傳 `{"status": "success", "series": [{date, ic}, ...], "ic_mean", "ic_std", "icir", "t_stat", "coverage", "horizon", "window", "tickers", "skipped_tickers"}`（ic_std=0 或無有效日時 icir／t_stat 為 null）；失敗回傳 `{"status": "error", "error": "..."}`。
+
+### factor_quantile_returns
+
+因子分數量化前視報酬：逐日按因子值 rank-based 分桶（最低為 quantile 1），各桶前視報酬均值與 spread（最高桶 − 最低桶）。
+
+- `records`（list[dict]，必填）：同 factor_ic
+- `horizon`（int）：前視報酬天數（預設 5，須 ≥1）
+- `n_quantiles`（int）：分數量數（預設 5，須 ≥2；有效觀察不足分數量數的日期跳過）
+
+回傳 `{"status": "success", "quantile_returns": [{quantile, mean_return}, ...], "spread", "days", "horizon", "n_quantiles", "window", "tickers", "skipped_tickers"}`；失敗回傳 `{"status": "error", "error": "..."}`。
+
+### factor_turnover
+
+因子 turnover：相鄰 rebalance 期的截面 rank 自相關，turnover = 1 − autocorrelation。純因子統計、不取價格資料。
+
+- `records`（list[dict]，必填）：同 factor_ic
+- `periods`（int）：落後期數（預設 1，須 ≥1）
+
+回傳 `{"status": "success", "rank_autocorrelation", "turnover", "periods", "window", "tickers"}`；失敗回傳 `{"status": "error", "error": "..."}`。

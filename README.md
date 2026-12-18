@@ -11,7 +11,7 @@
 本專案以**規格驅動（spec-driven）**方式開發：自兩個 MIT 授權上游專案（[TWSEMCPServer](https://github.com/twjackysu/TWStockMCPServer)、[maverick-mcp](https://github.com/wshobson/maverick-mcp)）以 wagui 規格 store 提取、確認規格後逐階段移植，並通過契約測試與雜湊驗證保持與參照行為等價（詳見 [§5 開發過程](#5-開發過程簡述wagui-規格驅動)）。
 
 - 版本：0.1.0｜執行環境：Python ≥ 3.12｜框架：FastMCP 4.1.3
-- 規模：**243 個 MCP 工具**、**12 個 prompt 範本**（9 個工具使用範本＋3 個工作流程 prompt）
+- 規模：**246 個 MCP 工具**、**12 個 prompt 範本**（9 個工具使用範本＋3 個工作流程 prompt）
 - 傳輸：stdio（預設）或 streamable HTTP（預設 `127.0.0.1:8003`，路徑 `/mcp`）
 
 ## 目錄
@@ -132,7 +132,7 @@ uv run python -m bawan.platform.app
 uv run python -m bawan.platform.app --transport http --port 8003 &
 curl http://127.0.0.1:8003/health        # → ok
 
-# 工具註冊探針（應列出 243 tools，無 warning）
+# 工具註冊探針（應列出 246 tools，無 warning）
 uv run python -c "from bawan.platform.server import build_server; \
 m = build_server(); print('ok', m.name)"
 ```
@@ -164,7 +164,7 @@ m = build_server(); print('ok', m.name)"
 
 ## 4. MCP 工具簡介
 
-### 分類總覽（243 個工具）
+### 分類總覽（246 個工具）
 
 | 分類 | 數量 | 內容與示例提問 |
 |---|---|---|
@@ -175,6 +175,7 @@ m = build_server(); print('ok', m.name)"
 | **選股** `screening` | 8 | 價值型/成長型篩選、同業比較。*"幫我找被低估的價值股"* |
 | **技術分析** `technical` | 9 | 還原權息日K、MA、KD、RSI、MACD、布林通道等指標計算；**TA-Lib 指標引擎**（選裝 extra `[indicators]`：`technical_indicator_info` 目錄＋`technical_compute_indicator` 40 個策展函數）；**多時間框架聚合** `technical_resample`（日→週/月 OHLCV 聚合，白名單 freq）。*"鴻海的月K線走勢"* |
 | **回測** `backtest`（選裝 extra） | 12 | vectorbt 回測引擎、ML 策略、walk-forward 分析。*"用動能策略回測台積電過去三年"* |
+| **因子分析** `factor` | 3 | 因子 IC（逐日截面 Spearman、ICIR／t-stat）、分數量化前視報酬（spread）、turnover（rank 自相關）；alphalens-reloaded 方法論逆向、零執行期依賴。*"這個因子的 IC 穩定嗎？" / "分數前 20% 的報酬 Spread 多少？"* |
 | **研究** `research`（選裝 extra） | 3 | `research_run_comprehensive`、`research_analyze_company`、`research_analyze_sentiment`：多來源新聞／sentiment 聚合的 deep research 報告。*"幫我製作一份台積電的全面研究報告"* |
 | **總經** `macro`（twei 合併） | 15 | 7 官方來源本地 SQLite 快取：景氣循環/出口動能/利率曲線/信用條件/市場估值/大盤情緒/國際環境儀表板＋總經序列查詢（FTS 搜尋、多序列比較、自訂派生計算）。*"現在處於景氣循環哪個階段？" / "出口年增率最近轉正了嗎？"* |
 

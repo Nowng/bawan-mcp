@@ -63,6 +63,7 @@ SOURCE_TAGS: Dict[str, FrozenSet[str]] = {
     "bawan.technical": frozenset({"twse", "tpex"}),      # computed from both markets' adjusted price series (R10)
     "bawan.screening": frozenset({"twse", "tpex"}),
     "bawan.backtest": frozenset({"twse", "tpex"}),
+    "bawan.factor": frozenset({"twse", "tpex"}),  # 因子 IC/quantile/turnover，讀兩者價格序列算前視報酬
     "bawan.portfolio": frozenset({"twse", "tpex"}),
     "bawan.research": frozenset({"mops", "twse", "tpex", "sitca"}),
     # twei port: local SQLite cache of 7 official feeds — cbc/securities/bot→cbc, ndc→ndc,
