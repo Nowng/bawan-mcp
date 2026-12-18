@@ -54,7 +54,7 @@ async def test_all_fifteen_macro_tools_registered(monkeypatch, tmp_path):
     mcp = _build(monkeypatch, tmp_path)
     registered = {t.name for t in await mcp.list_tools()}
     assert MACRO_TOOLS <= registered
-    assert len(registered) == 241  # 222 existing + 15 macro + 2 TA-Lib + 2 price-history (Phase 1)
+    assert len(registered) == 242  # 222 existing + 15 macro + 2 TA-Lib + 2 price-history (Phase 1) + 1 resample (§2C)
 
 
 async def test_macro_tool_naming_convention():

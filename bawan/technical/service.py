@@ -51,6 +51,7 @@ from .analysis import (
     support_resistance,
 )
 from .config import TechnicalSettings, get_technical_settings
+from .resample import resample_ohlcv
 from .types import (
     BollingerAnalysis,
     FullTechnicalAnalysis,
@@ -326,6 +327,31 @@ class TechnicalService:
             df = await self._prepared_frame(ticker, days, settings)
             _require(df, ticker, ("Close", "Volume"), "volume")
             return analyze_volume(df, settings)
+
+        return await self._run(_impl())
+
+    # -- resampling (§2C) ------------------------------------------------------
+
+    async def get_resample(
+        self,
+        ticker: str,
+        freq: str,
+        start_date: date | None = None,
+        end_date: date | None = None,
+    ) -> pd.DataFrame:
+        """Fetch daily history and resample to ``freq`` calendar bars.
+
+        Default window: ``end_date`` (or today) back
+        ``settings.default_days`` calendar days. Raises ``ValueError`` on an
+        unsupported ``freq``, a frame missing OHLCV columns, or an empty
+        frame — same clear-error shape as every other getter here.
+        """
+        end = end_date or date.today()
+        start = start_date or end - timedelta(days=self._settings.default_days)
+
+        async def _impl() -> pd.DataFrame:
+            raw = await self._market_data.get_price_history(ticker, start, end)
+            return resample_ohlcv(raw, freq)
 
         return await self._run(_impl())
 

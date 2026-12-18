@@ -274,6 +274,7 @@ def test_absence_contract_no_talib_monkeypatched(source, monkeypatch, caplog):
         "technical_get_macd_analysis",
         "technical_get_support_resistance",
         "technical_get_full_technical_analysis",
+        "technical_resample",
     }
     warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
     assert len(warnings) == 1

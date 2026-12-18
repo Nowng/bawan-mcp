@@ -7,9 +7,10 @@
 
 The wiring in ``bawan/technical/__init__.py`` reaches into ``price_tools``, ``ta_tools``,
 ``price_adapter`` and ``service``; every name it touches must be importable from the
-submodule that defines it, and ``register_tools`` must attach exactly the group's eight
+submodule that defines it, and ``register_tools`` must attach exactly the group's nine
 tools (two from price_tools, four from ta_tools, two from the Phase 1a talib_tools —
-TA-Lib is installed in the dev venv) without fetching anything.
+TA-Lib is installed in the dev venv — and one from the §2C resample_tools) without
+fetching anything.
 """
 
 from pydantic import BaseModel
@@ -89,7 +90,7 @@ def test_import_settings_accessor_from_package():
     assert callable(get_technical_settings)
 
 
-def test_register_tools_wires_all_eight_group_tools():
+def test_register_tools_wires_all_nine_group_tools():
     from fastmcp import FastMCP
 
     from bawan.technical import register_tools
@@ -112,4 +113,5 @@ def test_register_tools_wires_all_eight_group_tools():
         "technical_get_full_technical_analysis",
         "technical_indicator_info",
         "technical_compute_indicator",
+        "technical_resample",
     }
