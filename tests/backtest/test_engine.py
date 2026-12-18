@@ -191,27 +191,29 @@ def test_optimize_parameters_pins_best_result(ohlcv_frame):
     assert result.total_combinations_tested == 6
     assert result.valid_combinations == 6
     assert result.best_parameters == {"fast_period": 15, "slow_period": 20}
-    assert result.best_metric_value == pytest.approx(
-        -0.6870859573334221 * np.sqrt(252 / 365), rel=1e-6
-    )
+    # Pinned raw (post-slippage-fix): the pre-fix pin expressed the value as
+    # `<raw> * sqrt(252/365)`; the optimizer's raw sharpe is pinned directly.
+    assert result.best_metric_value == pytest.approx(-0.6723566663671698, rel=1e-6)
     assert len(result.top_results) == 3
 
     best_row = result.top_results[0]
     assert best_row.parameters == {"fast_period": 15, "slow_period": 20}
-    assert best_row.total_return == pytest.approx(-0.14557239794854704, rel=1e-6)
-    assert best_row.max_drawdown == pytest.approx(-0.2707973404531474, rel=1e-6)
+    assert best_row.total_return == pytest.approx(-0.16583454876777579, rel=1e-6)
+    assert best_row.max_drawdown == pytest.approx(-0.28666462415604754, rel=1e-6)
     assert best_row.total_trades == 12
     # Dynamic key named after `optimization_metric`, preserved via
     # `OptimizationResultRow`'s `extra="allow"`.
     assert best_row.model_dump()["sharpe_ratio"] == pytest.approx(
-        -0.6870859573334221 * np.sqrt(252 / 365), rel=1e-6
+        -0.6723566663671698, rel=1e-6
     )
 
 
-def test_optimize_parameters_no_slippage_differs_from_run_backtest(ohlcv_frame):
-    """Legacy quirk, faithfully preserved: `optimize_parameters` never
-    applies slippage, so its per-combo total_return differs from
-    `run_backtest`'s for the identical parameters/frame."""
+def test_optimize_parameters_applies_slippage_matching_run_backtest(ohlcv_frame):
+    """Spec bawan.taalgo.grid-slippage-fix: the grid loop must apply
+    `settings.slippage` exactly like `run_backtest`, so identical
+    params/frame produce identical metrics -- optimizer-selected parameters
+    evaluate consistently with a full backtest (deliberate deviation from
+    the legacy maverick no-slippage quirk, user decisions m15351/m15401)."""
     entries, exits = _sma_cross_signals(
         ohlcv_frame, {"fast_period": 10, "slow_period": 20}
     )
@@ -226,8 +228,7 @@ def test_optimize_parameters_no_slippage_differs_from_run_backtest(ohlcv_frame):
     )
 
     optimize_return = result.top_results[0].total_return
-    assert optimize_return != pytest.approx(backtest.metrics.total_return)
-    assert optimize_return == pytest.approx(-0.18098597781057052, rel=1e-6)
+    assert optimize_return == pytest.approx(backtest.metrics.total_return, rel=1e-6)
     assert result.top_results[0].total_trades == backtest.metrics.total_trades
 
 

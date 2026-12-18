@@ -392,11 +392,14 @@ def optimize_parameters(
     (`min(50, max(10, total_combos // 10))`) with the literals now sourced
     from `settings`.
 
-    Legacy quirk preserved as-is: unlike `run_backtest`, the per-combination
-    portfolio simulation here never applies slippage (the legacy grid loop
-    omits the `slippage=` kwarg entirely) -- only `fees` (now
-    `settings.fees` instead of a hardcoded `0.001`) is applied, trading
-    fidelity for grid-search speed.
+    Deliberate deviation from the legacy maverick quirk (user decisions
+    m15351/m15401; spec bawan.taalgo.grid-slippage-fix): unlike the legacy
+    grid loop, this one applies `settings.slippage` exactly like
+    `run_backtest` does, so an optimizer-selected parameter set evaluates
+    identically to a full `run_backtest` of the same signals. The legacy
+    no-slippage proxy made grid-search results systematically optimistic
+    (selection bias toward combos that survive fewer costs); speed was not
+    worth that fidelity gap.
     """
     settings = settings or get_backtesting_settings()
     close = _validate_frame(frame)
@@ -433,6 +436,7 @@ def optimize_parameters(
                     exits=exits.astype(bool),
                     init_cash=settings.initial_capital,
                     fees=settings.fees,
+                    slippage=settings.slippage,
                     freq="D",
                     cash_sharing=False,
                     call_seq="auto",
