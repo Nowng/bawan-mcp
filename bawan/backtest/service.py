@@ -54,6 +54,7 @@ from bawan.backtest import analysis, engine, optimization
 from bawan.backtest.config import BacktestingSettings, get_backtesting_settings
 from bawan.backtest.service_ml import _ExtendedBacktestingMixin
 from bawan.backtest.service_support import (
+    BATCH_CONCURRENCY,
     failure_reasons,
     gather_bounded,
     merge_parameters,
@@ -64,6 +65,8 @@ from bawan.backtest.strategies import signals as signal_dispatch
 from bawan.backtest.strategies import templates
 from bawan.backtest.types import (
     BacktestResult,
+    CombinedPortfolioBacktestMetrics,
+    CombinedPortfolioBacktestResult,
     MonteCarloResult,
     OptimizationResult,
     PortfolioBacktestFailure,
@@ -351,8 +354,108 @@ class BacktestingService(_ExtendedBacktestingMixin):
         fast_period: int | None = None,
         slow_period: int | None = None,
         period: int | None = None,
-    ) -> PortfolioBacktestResult:
-        async def _impl() -> PortfolioBacktestResult:
+        mode: str = "combined",
+    ) -> PortfolioBacktestResult | CombinedPortfolioBacktestResult:
+        """Backtest one strategy across several symbols.
+
+        `mode="combined"` (§2A default -- a deliberate behavior change over the legacy
+        per-symbol-average aggregation) runs ONE joint vectorbt simulation: all symbols
+        share a single cash pool and every entry deploys `position_size` of the current
+        total equity (`size_type="percent"`); metrics come from the combined equity
+        curve. `mode="independent"` preserves the legacy path verbatim: each symbol is
+        backtested on its own `initial_capital * position_size` slice and aggregated by
+        averaging. Symbols whose fetch/signal-generation raises land in `failed` and
+        never break the rest of the run.
+        """
+        if mode not in ("combined", "independent"):
+            raise ValueError(f"mode must be 'combined' or 'independent', got {mode!r}")
+
+        async def _impl_combined() -> CombinedPortfolioBacktestResult:
+            start, end = resolve_dates(start_date, end_date, default_days=365)
+            overrides = {
+                "fast_period": fast_period,
+                "slow_period": slow_period,
+                "period": period,
+            }
+            parameters = merge_parameters(strategy, overrides)
+
+            # `gather_bounded` filters on `isinstance(r, BacktestResult)`, so the combined
+            # path cannot reuse it -- this mirrors its semantics (bounded semaphore, input
+            # order kept, failures as `(symbol, error)`) but carries (close, entries, exits)
+            # per symbol instead.
+            sem = asyncio.Semaphore(BATCH_CONCURRENCY)
+
+            async def _one(
+                sym: str,
+            ) -> tuple[str, pd.Series, pd.Series, pd.Series] | str:
+                try:
+                    async with sem:
+                        frame = await self._fetch_frame(sym, start, end)
+                        entries, exits = signal_dispatch.generate_signals(
+                            frame, strategy, parameters
+                        )
+                    return sym, frame["close"], entries, exits
+                except Exception as exc:  # noqa: BLE001 - per-symbol isolation, mirrors gather_bounded
+                    return str(exc) or type(exc).__name__
+
+            raw = await asyncio.gather(*(_one(sym) for sym in symbols))
+            fetched = [r for r in raw if not isinstance(r, str)]
+            failures = [
+                (sym, r)
+                for sym, r in zip(symbols, raw, strict=True)
+                if isinstance(r, str)
+            ]
+            if not fetched:
+                raise ValueError(
+                    f"No symbols could be backtested: {failure_reasons(failures)}"
+                )
+
+            # Union-aligned 2D frames: missing days stay NaN in `close` and False in
+            # the signal frames (vectorbt handles the gaps internally).
+            closes = pd.DataFrame({sym: close for sym, close, _, _ in fetched})
+            entries_df = pd.DataFrame({sym: entries for sym, _, entries, _ in fetched})
+            exits_df = pd.DataFrame({sym: exits for sym, _, _, exits in fetched})
+            entries_df = entries_df.fillna(False).astype(bool)
+            exits_df = exits_df.fillna(False).astype(bool)
+
+            settings = (
+                self._settings
+                if initial_capital == self._settings.initial_capital
+                else self._settings.model_copy(update={"initial_capital": initial_capital})
+            )
+            result = engine.run_combined_backtest(
+                closes, entries_df, exits_df, size=position_size, settings=settings
+            )
+
+            summary = (
+                f"Combined portfolio backtest of {len(fetched)} symbols "
+                f"with {strategy} strategy"
+            )
+            if failures:
+                summary += (
+                    f"; {len(failures)} of {len(symbols)} symbols failed (see failed)"
+                )
+
+            return CombinedPortfolioBacktestResult(
+                portfolio_metrics=CombinedPortfolioBacktestMetrics(
+                    symbols_tested=len(fetched),
+                    total_return=result.total_return,
+                    sharpe=result.sharpe_ratio,
+                    max_drawdown=result.max_drawdown,
+                    total_trades=result.total_trades,
+                    per_symbol_trades=result.per_symbol_trades,
+                ),
+                equity_curve=result.equity_curve,
+                summary=summary,
+                failed=[
+                    PortfolioBacktestFailure(symbol=sym, error=error)
+                    for sym, error in failures
+                ],
+            )
+
+        async def _impl() -> PortfolioBacktestResult | CombinedPortfolioBacktestResult:
+            if mode == "combined":
+                return await _impl_combined()
             start, end = resolve_dates(start_date, end_date, default_days=365)
             overrides = {
                 "fast_period": fast_period,

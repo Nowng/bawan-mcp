@@ -67,6 +67,7 @@ from bawan.backtest.config import BacktestingSettings, get_backtesting_settings
 from bawan.backtest.types import (
     BacktestMetrics,
     BacktestResult,
+    CombinedBacktestResult,
     OptimizationResult,
     OptimizationResultRow,
     ProfitFactorStatus,
@@ -356,6 +357,88 @@ def run_backtest(
         end_date=_format_date(frame.index[-1]),
         initial_capital=settings.initial_capital,
         memory_stats=None,
+    )
+
+
+def run_combined_backtest(
+    close: pd.DataFrame,
+    entries: pd.DataFrame,
+    exits: pd.DataFrame,
+    *,
+    size: float,
+    settings: BacktestingSettings | None = None,
+) -> CombinedBacktestResult:
+    """Run ONE joint portfolio simulation across several symbols at once (§2A addition;
+    not a P3a port).
+
+    Unlike `run_backtest` (one symbol, one cash pool) this feeds vectorbt 2D
+    `close`/`entries`/`exits` frames with `cash_sharing=True`, `group_by=True`, and
+    `size_type="percent"`: every entry deploys `size` (0 < size <= 1) of the *current
+    total equity*, shares one cash pool across symbols, and every stat in the result is
+    derived from the single combined equity curve -- never averaged across per-symbol
+    runs. Sizing semantics were pinned by the Phase 2 golden probe (2026-12-18,
+    vectorbt 1.2.2): with `fees=0`/`slippage=0`, entry at bar `e` and exit at bar `x`,
+    `total_return == size * (close[x]/close[e] - 1)` exactly; entries execute at the
+    signal bar's close.
+
+    `close`/`entries`/`exits` must share index and columns (symbol names); missing
+    trading days stay NaN in `close` and False in the signal frames -- vectorbt handles
+    the gaps, callers align frames before calling (see the service's combined path).
+    """
+    settings = settings or get_backtesting_settings()
+    if close is None or close.empty:
+        raise ValueError("close must be a non-empty 2D DataFrame")
+    if len(close) < _MIN_ROWS:
+        raise ValueError(
+            f"close must have at least {_MIN_ROWS} rows to backtest, got {len(close)}"
+        )
+    for name, signals in (("entries", entries), ("exits", exits)):
+        if (
+            signals is None
+            or signals.shape != close.shape
+            or not signals.columns.equals(close.columns)
+            or not signals.index.equals(close.index)
+        ):
+            raise ValueError(
+                f"{name} must have the same columns and index as close "
+                f"(expected {list(close.columns)}, {len(close)} rows)"
+            )
+    if not 0 < size <= 1:
+        raise ValueError(f"size must be in (0, 1], got {size}")
+
+    portfolio: Any = vbt.Portfolio.from_signals(
+        close=close.astype(np.float32),
+        entries=entries.astype(bool),
+        exits=exits.astype(bool),
+        init_cash=settings.initial_capital,
+        fees=settings.fees,
+        slippage=settings.slippage,
+        freq="D",
+        cash_sharing=True,
+        call_seq="auto",
+        group_by=True,
+        size_type="percent",
+        size=size,
+    )
+
+    per_symbol_trades: dict[str, int] = {}
+    if portfolio.trades.count() > 0:
+        counts = portfolio.trades.records_readable["Column"].value_counts()
+        per_symbol_trades = {str(column): int(count) for column, count in counts.items()}
+
+    return CombinedBacktestResult(
+        total_return=_safe_float(portfolio.total_return),
+        sharpe_ratio=_safe_float(lambda: portfolio.sharpe_ratio(year_freq="252D")),
+        max_drawdown=_safe_float(portfolio.max_drawdown),
+        total_trades=int(portfolio.trades.count()),
+        per_symbol_trades=per_symbol_trades,
+        equity_curve={str(k): float(v) for k, v in portfolio.value().to_dict().items()},
+        drawdown_series={
+            str(k): float(v) for k, v in portfolio.drawdown().to_dict().items()
+        },
+        start_date=_format_date(close.index[0]),
+        end_date=_format_date(close.index[-1]),
+        initial_capital=settings.initial_capital,
     )
 
 

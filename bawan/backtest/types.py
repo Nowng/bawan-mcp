@@ -345,6 +345,56 @@ class PortfolioBacktestResult(BaseModel):
     failed: list[PortfolioBacktestFailure] = Field(default_factory=list)
 
 
+# -- combined portfolio backtest (§2A) ----------------------------------------
+
+
+class CombinedBacktestResult(BaseModel):
+    """Return shape of `engine.run_combined_backtest` -- the full-fidelity joint
+    simulation over aligned 2D close/entries/exits frames (`cash_sharing=True`).
+
+    Every stat is derived from the *combined* equity curve, never averaged across
+    per-symbol runs: `total_return` is the joint curve's return, `max_drawdown`
+    follows the signed convention (0 or negative), and `per_symbol_trades` counts
+    trades per vectorbt Column (symbol).
+    """
+
+    total_return: float
+    sharpe_ratio: float
+    max_drawdown: float
+    total_trades: int
+    per_symbol_trades: dict[str, int]
+    equity_curve: dict[str, float]
+    drawdown_series: dict[str, float]
+    start_date: str
+    end_date: str
+    initial_capital: float
+
+
+class CombinedPortfolioBacktestMetrics(BaseModel):
+    """Joint-portfolio aggregates for `backtest_portfolio(mode="combined")` -- the
+    counterpart of `PortfolioBacktestMetrics` for the combined mode. Unlike the
+    independent mode's per-symbol averages, every value here comes from the single
+    combined equity curve produced by `engine.run_combined_backtest`."""
+
+    symbols_tested: int
+    total_return: float
+    sharpe: float
+    max_drawdown: float
+    total_trades: int
+    per_symbol_trades: dict[str, int]
+
+
+class CombinedPortfolioBacktestResult(BaseModel):
+    """Return shape of `backtest_portfolio(mode="combined")`. Symbols whose fetch or
+    signal generation raised are listed in `failed` and excluded from the joint
+    simulation; the backtest itself still runs over the survivors."""
+
+    portfolio_metrics: CombinedPortfolioBacktestMetrics
+    equity_curve: dict[str, float]
+    summary: str
+    failed: list[PortfolioBacktestFailure] = Field(default_factory=list)
+
+
 # -- ML-enhanced strategy tools ---------------------------------------------
 
 

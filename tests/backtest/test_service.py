@@ -302,7 +302,9 @@ async def test_list_strategies_returns_all_12_templates(ohlcv):
 async def test_backtest_portfolio_aggregates_across_symbols(ohlcv):
     service = _service(StubMarketData(ohlcv))
 
-    result = await service.backtest_portfolio(["AAPL", "MSFT", "GOOG"])
+    result = await service.backtest_portfolio(
+        ["AAPL", "MSFT", "GOOG"], mode="independent"
+    )
 
     assert isinstance(result, PortfolioBacktestResult)
     assert result.portfolio_metrics.symbols_tested == 3
@@ -318,7 +320,9 @@ async def test_backtest_portfolio_names_each_failed_symbol_and_why(ohlcv):
     )
     service = _service(market_data)
 
-    result = await service.backtest_portfolio(["AAPL", "MSFT", "GOOG", "EMPTY"])
+    result = await service.backtest_portfolio(
+        ["AAPL", "MSFT", "GOOG", "EMPTY"], mode="independent"
+    )
 
     assert result.portfolio_metrics.symbols_tested == 2
     assert [r.symbol for r in result.individual_results] == ["AAPL", "GOOG"]
@@ -337,7 +341,7 @@ async def test_backtest_portfolio_raises_when_every_symbol_fails():
     with pytest.raises(
         ValueError, match="No symbols could be backtested: AAPL: boom; MSFT: boom"
     ):
-        await service.backtest_portfolio(["AAPL", "MSFT"])
+        await service.backtest_portfolio(["AAPL", "MSFT"], mode="independent")
 
 
 def _canned_backtest_result(symbol: str, max_drawdown: float) -> BacktestResult:
@@ -399,7 +403,7 @@ async def test_backtest_portfolio_max_drawdown_selects_worst_not_mildest():
     service = _service(StubMarketData(pd.DataFrame()))
     _stub_per_symbol_drawdowns(service, {"AAPL": -0.124, "MSFT": -0.213})
 
-    result = await service.backtest_portfolio(["AAPL", "MSFT"])
+    result = await service.backtest_portfolio(["AAPL", "MSFT"], mode="independent")
 
     assert result.portfolio_metrics.max_drawdown == pytest.approx(-0.213)
 
@@ -414,8 +418,12 @@ async def test_backtest_portfolio_max_drawdown_is_order_independent():
         service_b, {"AAPL": -0.124, "MSFT": -0.213, "JPM": -0.05}
     )
 
-    result_forward = await service_a.backtest_portfolio(["AAPL", "MSFT", "JPM"])
-    result_reversed = await service_b.backtest_portfolio(["JPM", "MSFT", "AAPL"])
+    result_forward = await service_a.backtest_portfolio(
+        ["AAPL", "MSFT", "JPM"], mode="independent"
+    )
+    result_reversed = await service_b.backtest_portfolio(
+        ["JPM", "MSFT", "AAPL"], mode="independent"
+    )
 
     assert result_forward.portfolio_metrics.max_drawdown == pytest.approx(-0.213)
     assert result_reversed.portfolio_metrics.max_drawdown == pytest.approx(-0.213)
@@ -425,7 +433,7 @@ async def test_backtest_portfolio_max_drawdown_zero_when_no_symbol_drew_down():
     service = _service(StubMarketData(pd.DataFrame()))
     _stub_per_symbol_drawdowns(service, {"AAPL": 0.0, "MSFT": 0.0})
 
-    result = await service.backtest_portfolio(["AAPL", "MSFT"])
+    result = await service.backtest_portfolio(["AAPL", "MSFT"], mode="independent")
 
     assert result.portfolio_metrics.max_drawdown == pytest.approx(0.0)
 

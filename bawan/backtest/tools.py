@@ -222,14 +222,21 @@ async def backtesting_backtest_portfolio(
     fast_period: int | None = None,
     slow_period: int | None = None,
     period: int | None = None,
+    mode: str = "combined",
 ) -> dict[str, Any]:
     """Backtest one strategy across multiple symbols and aggregate portfolio-level
     metrics.
 
-    Each symbol is backtested independently (no combined equity curve, no
-    cross-symbol correlation). `total_return`/`average_sharpe` are per-symbol
-    averages; `max_drawdown` is the worst (most negative) constituent
-    drawdown, not a joint-portfolio calculation."""
+    `mode="combined"` (default) runs ONE joint vectorbt simulation: all symbols share a
+    single cash pool and every entry deploys `position_size` of the current total equity
+    (`cash_sharing=True`, `size_type="percent"`). `total_return`/`sharpe`/`max_drawdown`
+    come from the combined equity curve; `per_symbol_trades` counts trades per symbol.
+
+    `mode="independent"` preserves the legacy behavior: each symbol is backtested on its
+    own capital slice (`initial_capital * position_size`) and `total_return`/
+    `average_sharpe` are per-symbol averages; `max_drawdown` is the worst (most negative)
+    constituent drawdown, not a joint-portfolio calculation. Any other `mode` value is
+    rejected with an error payload."""
     try:
         service = _require_service()
         result = await service.backtest_portfolio(
@@ -242,6 +249,7 @@ async def backtesting_backtest_portfolio(
             fast_period=fast_period,
             slow_period=slow_period,
             period=period,
+            mode=mode,
         )
         return success_payload(result)
     except Exception as exc:
