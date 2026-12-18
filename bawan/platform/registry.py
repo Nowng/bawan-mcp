@@ -69,6 +69,9 @@ SOURCE_TAGS: Dict[str, FrozenSet[str]] = {
     # twei port: local SQLite cache of 7 official feeds — cbc/securities/bot→cbc, ndc→ndc,
     # mol→moi, customs→mof, stocks→fsc (plan: stock/bawan/2026-12-17-bawan-twei-merge-plan.md)
     "bawan.macro": frozenset({"cbc", "ndc", "moi", "mof", "fsc"}),
+    # §3D 排程器：行程內 cron infra——不讀任何外部資料源，空 tag 集合即為声明；
+    # 無 tag 的工具不受 source visibility 過濾（registry.py:167 空 tags 不傳 kwarg）。
+    "bawan.scheduler": frozenset(),
 }
 
 

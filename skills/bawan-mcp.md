@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **246 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測與因子分析。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **250 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -45,6 +45,7 @@ bawan 是台股股市 MCP 伺服器，提供 **246 支**工具，涵蓋行情、
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
 | 15 | 因子分析 | 3 | `factor_` 前綴：因子 IC、分數量化報酬、turnover（alphalens 逆向移植、零執行期依賴） |
+| 16 | 排程 | 4 | `scheduler_` 前綴：行程內 cron 排程（APScheduler，選裝 extra）：add/list/remove/run_now |
 
 ## 常用操作範例
 
@@ -139,7 +140,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（246 支，依分類）
+# 工具型錄（250 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -2167,3 +2168,43 @@ Run comprehensive web-search-backed research on a financial topic.
 - `periods`（int）：落後期數（預設 1，須 ≥1）
 
 回傳 `{"status": "success", "rank_autocorrelation", "turnover", "periods", "window", "tickers"}`；失敗回傳 `{"status": "error", "error": "..."}`。
+
+## 16. 排程（4 支）
+
+行程內 cron 排程器（APScheduler BackgroundScheduler，選裝 extra `[scheduler]`；apscheduler 缺席時零註冊＋一行 warning，portfolio-opt 前例）。
+核心在 `bawan/platform/scheduler.py`（infra；registry discovery 跳過 platform 包）；job registry 以 in-memory 為準
+（JSON 快照／程序重啟還原列為延伸項）。task 白名單內建 `noop`，其餘經 `SchedulerService.register_task()`
+註冊（僅同步 callable；async task 於註冊時拒绝，AsyncIOScheduler 列為延伸項）。
+
+### scheduler_add_job
+
+新增 cron job。
+
+- `name`（str，必填）：job 唯一名稱（同名已存在回 error）
+- `task`（str，必填）：白名單 task 名稱（內建 `noop`；未註冊回 error）
+- `cron`（str，必填）：5 欄位 cron 表示式（分 時 日 月 週，如 `"0 2 * * *"`）
+- `args`（dict，選填）：傳給 task 的 dict 參數
+
+回傳 `{"status": "success", "job": {name, task, cron, args, status, last_run, last_error, run_count}}`；失敗回傳 `{"status": "error", "error": "..."}`。
+
+### scheduler_list_jobs
+
+列出所有排程 job（含狀態 scheduled/ok/error、last_run、last_error、run_count）。
+
+回傳 `{"status": "success", "jobs": [...], "count": N}`；失敗回傳 `{"status": "error", "error": "..."}`。
+
+### scheduler_remove_job
+
+移除排程 job。
+
+- `name`（str，必填）：job 名稱（不存在回 error）
+
+回傳 `{"status": "success", "removed": name, "task": ...}`；失敗回傳 `{"status": "error", "error": "..."}`。
+
+### scheduler_run_now
+
+立即同步執行一次 job 的 task（不走排程時間表；成／敗都更新 job 狀態與 run_count）。
+
+- `name`（str，必填）：job 名稱
+
+回傳成功 `{"status": "success", "job": name, "result": ...}`；task 例外或 job 不存在 `{"status": "error", "error": "..."}`。
