@@ -1,23 +1,27 @@
-"""§3c Options MCP 工具：options_implied_volatility / options_greeks / options_iv_surface。
+"""§3c Options MCP 工具：options_implied_volatility / options_greeks / options_iv_surface
+／options_iv_surface_live。
 
 接線慣例比照 bawan/factor/tools.py：module-level `_service` seam＋`configure(service)`＋
 `_require_service()`；工具回 dict、例外轉 `{"status": "error", "error": str(exc)}`。
-三支皆唯讀、**純計算**（無 I/O）——吃呼叫端供給的報價列與標的期貨價，做 Black-76
-反解／Greeks／曲面彙總。資料餵入沿用既有 TAIFEX／FinMind 工具；live-fetch wrapper
-列為 follow-up（dataprobe 已驗證 FinMind 免費層可用）。
+前三支唯讀、**純計算**（無 I/O）——吃呼叫端供給的報價列與標的期貨價，做 Black-76
+反解／Greeks／曲面彙總。`options_iv_surface_live` 為 **live-fetch wrapper**（§3C
+follow-up）：自動抓 FinMind TXO 結算價＋TAIFEX 標的期貨價（缺席降級 parity），再委派
+同一 `OptionsService` 計算（見 `live_source.py`）。
 
 無風利率 r 默认 1.75%（`DEFAULT_RATE`，dataprobe 未決事項 #1 建議值），可由 `rate`
-參數覆蓋；時間計價採日曆日／365；`expiry`／`as_of` 為 ISO 字串（YYYY-MM-DD）。
+參數覆蓋；時間計價採日曆日／365；`expiry`／`as_of`／`trade_date` 為 ISO 字串（YYYY-MM-DD）。
 """
 
 from __future__ import annotations
 
 import logging
+from datetime import date
 from typing import TYPE_CHECKING, Any
 
 from bawan.derivatives.options.service import DEFAULT_RATE, OptionsService
 
 if TYPE_CHECKING:
+    from bawan.platform.api_client import TWSEAPIClient
     from bawan.platform.registry import ToolRegistrar
 
 logger = logging.getLogger(__name__)
@@ -29,17 +33,21 @@ _READ_ONLY_ANNOTATIONS = {
 }
 
 _service: OptionsService | None = None
+_client: TWSEAPIClient | None = None
 
 
-def configure(service: OptionsService) -> None:
-    """Wire the module-level service instance every tool function calls through.
+def configure(service: OptionsService, client: TWSEAPIClient | None = None) -> None:
+    """Wire the module-level service (and optional TAIFEX client) the tools call through.
 
     The server assembly phase will replace this globals-based wiring with proper
     dependency injection; this module-level seam keeps the tool functions free of
-    any service-construction concerns.
+    any service-construction concerns. ``client`` is only used by the live-fetch
+    wrapper (``options_iv_surface_live``) to read TAIFEX futures settlement; when
+    absent that tool degrades to put-call parity for the underlying price.
     """
-    global _service
+    global _service, _client
     _service = service
+    _client = client
 
 
 def _require_service() -> OptionsService:
@@ -137,10 +145,47 @@ def options_iv_surface(
         return {"status": "error", "error": str(exc)}
 
 
-_READ_ONLY_TOOLS = [options_implied_volatility, options_greeks, options_iv_surface]
+async def options_iv_surface_live(
+    trade_date: str,
+    contract_month: str | None = None,
+    rate: float = DEFAULT_RATE,
+    futures_price: float | None = None,
+) -> dict[str, Any]:
+    """Live TXO IV 曲面：自動抓 FinMind 選擇權結算價＋TAIFEX 標的期貨價計算曲面。
+
+    trade_date: 估價基準日 ISO 字串（YYYY-MM-DD）。contract_month: 契約月份（YYYYMM，
+    如 202701）；預設取到期日嚴格的晚於 trade_date 的最近月選（第三個週三到期）。rate:
+    年化無風利率（預設 1.75%）。futures_price: 显式標的期貨價（覆盖 TAIFEX／parity 自動
+    解析）。標的價 F 解析順序：显式 futures_price → TAIFEX 結算價 → put-call parity
+    中位數。需 FINMIND_API_TOKEN 環境變數；FinMind 無列或 F 不可解時回 {"status": "error"}。
+    回傳 iv_surface 結果（contracts／solved／skipped／summary）再加 provenance（資料源、
+    contract、到期日、F 及其來源）。
+    """
+    try:
+        service = _require_service()
+        from bawan.derivatives.options.live_source import build_live_surface
+
+        return await build_live_surface(
+            service,
+            _client,
+            date.fromisoformat(trade_date),
+            contract_month=contract_month,
+            rate=rate,
+            futures_price=futures_price,
+        )
+    except Exception as exc:  # noqa: BLE001 — 工具契約：任何失敗都轉 {"status":"error"}
+        return {"status": "error", "error": str(exc)}
+
+
+_READ_ONLY_TOOLS = [
+    options_implied_volatility,
+    options_greeks,
+    options_iv_surface,
+    options_iv_surface_live,
+]
 
 
 def register(registrar: ToolRegistrar) -> None:
-    """Register the three read-only options tools on `mcp`."""
+    """Register the four read-only options tools on `mcp`."""
     for fn in _READ_ONLY_TOOLS:
         registrar.tool(name=fn.__name__, annotations=_READ_ONLY_ANNOTATIONS)(fn)

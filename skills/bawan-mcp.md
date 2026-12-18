@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **253 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **254 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -140,7 +140,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（253 支，依分類）
+# 工具型錄（254 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1372,9 +1372,9 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
 - `offset`（int，預設 0）：跳過前 N 筆（預設 0，搭配 limit 分頁）
 
-## 9. 期貨與選擇權（20 支）
+## 9. 期貨與選擇權（21 支）
 
-期交所（TAIFEX）期貨與選擇權每日行情、三大法人期權.flow、大額交易人未平倉、Put/Call Ratio、Delta、保證金、年／月統計。注意各工具的區間上限。選擇權 IV/Greeks 三工具（`options_implied_volatility`／`options_greeks`／`options_iv_surface`）為 Black-76 純 numpy 計算（無 scipy），吃呼叫端供給的報價列與標的期貨價、無 I/O；資料餵入沿用既有 TAIFEX／FinMind 工具。
+期交所（TAIFEX）期貨與選擇權每日行情、三大法人期權.flow、大額交易人未平倉、Put/Call Ratio、Delta、保證金、年／月統計。注意各工具的區間上限。選擇權 IV/Greeks 四工具：前三支（`options_implied_volatility`／`options_greeks`／`options_iv_surface`）為 Black-76 純 numpy 計算（無 scipy），吃呼叫端供給的報價列與標的期貨價、無 I/O；`options_iv_surface_live` 為 live-fetch wrapper（自動抓 FinMind TXO 結算價＋TAIFEX 標的期貨價計算曲面，需 `FINMIND_API_TOKEN` 環境變數）。資料餵入沿用既有 TAIFEX／FinMind 工具。
 
 
 ### get_annual_trading_volume
@@ -1542,6 +1542,16 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 - `rate`（float，預設 0.0175）：年化無風利率（列內未指定時使用）
 - `as_of`（str，選填）：估價基準日（預設今日）
 - 回傳：`contracts`（逐列 IV）、`solved`／`skipped` 計數、`summary`（atm_call_iv／atm_put_iv／mean_iv／oi_weighted_iv／min·max_strike）
+
+### options_iv_surface_live
+
+`options_iv_surface` 的 live-fetch wrapper：自動取得標的期貨價與當日 TXO 報價列、再走同一條 IV 曲面管線。標的價 F 解析順序：显式 `futures_price` → TAIFEX 結算價 → put-call parity 中位數。報價列以 FinMind `TaiwanOptionDaily`（dataset=TXO）為主來源，需 `FINMIND_API_TOKEN` 環境變數；FinMind 無列或 F 不可解時回 `{"status":"error"}`。
+
+- `trade_date`（str，必填）：估價基準日 ISO 字串（YYYY-MM-DD）
+- `contract_month`（str，選填）：契約月份（YYYYMM，如 202701）；預設取到期日嚴格晚於 `trade_date` 的最近月選（第三個週三到期）
+- `rate`（float，預設 0.0175）：年化無風利率
+- `futures_price`（float，選填）：显式標的期貨價（覆蓋 TAIFEX／parity 自動解析）
+- 回傳：同 `options_iv_surface`（`contracts`／`solved`／`skipped`／`summary`）＋ provenance（資料源、contract、到期日、F 及其來源）
 
 ## 10. 選股與技術分析（15 支）
 

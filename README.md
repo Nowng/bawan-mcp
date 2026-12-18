@@ -11,7 +11,7 @@
 本專案以**規格驅動（spec-driven）**方式開發：自兩個 MIT 授權上游專案（[TWSEMCPServer](https://github.com/twjackysu/TWStockMCPServer)、[maverick-mcp](https://github.com/wshobson/maverick-mcp)）以 wagui 規格 store 提取、確認規格後逐階段移植，並通過契約測試與雜湊驗證保持與參照行為等價（詳見 [§5 開發過程](#5-開發過程簡述wagui-規格驅動)）。
 
 - 版本：0.1.0｜執行環境：Python ≥ 3.12｜框架：FastMCP 4.1.3
-- 規模：**253 個 MCP 工具**、**12 個 prompt 範本**（9 個工具使用範本＋3 個工作流程 prompt）
+- 規模：**254 個 MCP 工具**、**12 個 prompt 範本**（9 個工具使用範本＋3 個工作流程 prompt）
 - 傳輸：stdio（預設）或 streamable HTTP（預設 `127.0.0.1:8003`，路徑 `/mcp`）
 
 ## 目錄
@@ -132,7 +132,7 @@ uv run python -m bawan.platform.app
 uv run python -m bawan.platform.app --transport http --port 8003 &
 curl http://127.0.0.1:8003/health        # → ok
 
-# 工具註冊探針（應列出 253 tools，無 warning）
+# 工具註冊探針（應列出 254 tools，無 warning）
 uv run python -c "from bawan.platform.server import build_server; \
 m = build_server(); print('ok', m.name)"
 ```
@@ -164,13 +164,13 @@ m = build_server(); print('ok', m.name)"
 
 ## 4. MCP 工具簡介
 
-### 分類總覽（253 個工具）
+### 分類總覽（254 個工具）
 
 | 分類 | 數量 | 內容與示例提問 |
 |---|---|---|
 | **市場資料** `market_data` | 145 | 上市/上櫃日收盤與歷史行情、個股日K/月K/年K、估值、融資融券、當沖統計、除權息、公司基本資料與董監、ESG、財務報表（MOPS 綜合損益/資產負債/現金流量）、月營收、股利分派、重大訊息、法說會、ETF（基本資料/月統計/成分股/淨值折溢價）、類股指數、權證、總體（景氣燈號、PMI、匯率）、盤中即時報價、**交易日感知價格歷史快取**（`market_data_get_price_history`/`_batch`：以 TWSE 交易日曆為基準、CAS 併發安全、SQLite 本地快取）。*"分析台積電最近走勢" / "鴻海近五年配息穩定嗎？" / "0050 現在溢價多少？"* |
 | **投資組合** `portfolio` | 22 | 自選股管理、交易日誌、風險分析、**組合優化**（選裝 extra `[portfolio-opt]`：`portfolio_optimize` — PyPortfolioOpt 最大 Sharif/最小波動/前沿/階層風險parity HRPOpt）。*"把我的持倉加進自選股" / "這五檔怎麼配權重最優？"* |
-| **期貨與選擇權** `derivatives` | 20 | 期交所期貨/選擇權每日行情、三大法人期權部位、大額交易人未沖銷部位、Put/Call Ratio、保證金統計；可回溯查詢；**選擇權 IV/Greeks**（Black-76 純 numpy pricer、無 scipy：`options_implied_volatility` 反解隱含波動率／`options_greeks` delta·gamma·vega·theta／`options_iv_surface` 單日全履約價 IV 曲面）。*"台指期籌碼現在偏多還是偏空？" / "這口 TXO 選擇權的隱含波動率和 delta 多少？"* |
+| **期貨與選擇權** `derivatives` | 21 | 期交所期貨/選擇權每日行情、三大法人期權部位、大額交易人未沖銷部位、Put/Call Ratio、保證金統計；可回溯查詢；**選擇權 IV/Greeks**（Black-76 純 numpy pricer、無 scipy：`options_implied_volatility` 反解隱含波動率／`options_greeks` delta·gamma·vega·theta／`options_iv_surface` 單日全履約價 IV 曲面／`options_iv_surface_live` live-fetch 自動抓價）。*"台指期籌碼現在偏多還是偏空？" / "這口 TXO 選擇權的隱含波動率和 delta 多少？"* |
 | **籌碼面** `chips` | 12 | 上市/上櫃三大法人買賣超、融資融券、當沖、集保股權分散（大戶/散戶持股比例）、內部人持股異動。*"外資今天買超哪些股票？"* |
 | **選股** `screening` | 8 | 價值型/成長型篩選、同業比較。*"幫我找被低估的價值股"* |
 | **技術分析** `technical` | 9 | 還原權息日K、MA、KD、RSI、MACD、布林通道等指標計算；**TA-Lib 指標引擎**（選裝 extra `[indicators]`：`technical_indicator_info` 目錄＋`technical_compute_indicator` 40 個策展函數）；**多時間框架聚合** `technical_resample`（日→週/月 OHLCV 聚合，白名單 freq）。*"鴻海的月K線走勢"* |

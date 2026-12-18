@@ -29,8 +29,10 @@ class _FakeRegistrar:
 @pytest.fixture(autouse=True)
 def _reset_service():
     tools._service = None
+    tools._client = None
     yield
     tools._service = None
+    tools._client = None
 
 
 def _expiry(days: int = 91) -> str:
@@ -40,13 +42,14 @@ def _expiry(days: int = 91) -> str:
 # --- 註冊 ---------------------------------------------------------------------
 
 
-def test_register_registers_three_readonly_tools():
+def test_register_registers_four_readonly_tools():
     registrar = _FakeRegistrar()
     tools.register(registrar)
     assert sorted(registrar.tool_names) == [
         "options_greeks",
         "options_implied_volatility",
         "options_iv_surface",
+        "options_iv_surface_live",
     ]
     for name in registrar.tool_names:
         ann = registrar.annotations[name]
