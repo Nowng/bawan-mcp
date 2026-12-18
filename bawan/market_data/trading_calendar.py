@@ -28,7 +28,7 @@ API failures raise loudly -- there is no silent business-day fallback, because
 a wrong trading-day set poisons snapshot validation.
 """
 
-from datetime import date
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Any, cast
 from zoneinfo import ZoneInfo
 
@@ -66,7 +66,9 @@ def _to_plain_date(value: Any) -> date:
         if value.tzinfo is not None:
             value = value.tz_localize(None)
         return value.date()
-    if isinstance(value, date) and not isinstance(value, pd.Timestamp):
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
         return value
     # A plain-callable calendar could hand back any date-like value; a real
     # NaT can't occur here (calendar schedules never contain one), so the

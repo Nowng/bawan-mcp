@@ -16,7 +16,7 @@ Two MCP tools land here:
 
 Price-history seam: same ``PriceHistorySource`` Protocol as ``TechnicalService``
 (``configure()`` injects a ``PriceHistoryAdapter``-shaped source). Fetch window floors
-at ``_MIN_HISTORY_CALENDAR_DAYS`` (mirror of service.py:72) so short ``days`` requests
+at ``_MIN_HISTORY_CALENDAR_DAYS`` (mirror of service.py:74) so short ``days`` requests
 still clear the warmup floor.
 
 ddof 政策 (unified, plan §1R): this module standardises on TA-Lib's native
@@ -47,7 +47,7 @@ logger = logging.getLogger(__name__)
 
 _READ_ONLY_ANNOTATIONS = {"read_only_hint": True}
 
-# service.py:72 — fetch at least this many calendar days so short `days` requests
+# service.py:74 — fetch at least this many calendar days so short `days` requests
 # still clear the warmup floor of the longest curated indicators.
 _MIN_HISTORY_CALENDAR_DAYS = 400
 
