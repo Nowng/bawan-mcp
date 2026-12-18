@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **250 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **253 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -38,7 +38,7 @@ bawan 是台股股市 MCP 伺服器，提供 **250 支**工具，涵蓋行情、
 | 6 | 財務、估值與股利 | 14 | 財報三表、獲利能力、EPS、月營收、股利、估值、同業 |
 | 7 | ESG 與企業社會責任 | 17 | 氣候、能源、水廢、供應鏈、CSR |
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
-| 9 | 期貨與選擇權 | 17 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金 |
+| 9 | 期貨與選擇權 | 20 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks |
 | 10 | 選股與技術分析 | 15 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
 | 11 | 投資組合管理 | 22 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra） |
 | 12 | 回測引擎 | 12 | `backtesting_` 前綴：策略回測與績效 |
@@ -140,7 +140,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（250 支，依分類）
+# 工具型錄（253 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1372,9 +1372,9 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
 - `offset`（int，預設 0）：跳過前 N 筆（預設 0，搭配 limit 分頁）
 
-## 9. 期貨與選擇權（17 支）
+## 9. 期貨與選擇權（20 支）
 
-期交所（TAIFEX）期貨與選擇權每日行情、三大法人期權.flow、大額交易人未平倉、Put/Call Ratio、Delta、保證金、年／月統計。注意各工具的區間上限。
+期交所（TAIFEX）期貨與選擇權每日行情、三大法人期權.flow、大額交易人未平倉、Put/Call Ratio、Delta、保證金、年／月統計。注意各工具的區間上限。選擇權 IV/Greeks 三工具（`options_implied_volatility`／`options_greeks`／`options_iv_surface`）為 Black-76 純 numpy 計算（無 scipy），吃呼叫端供給的報價列與標的期貨價、無 I/O；資料餵入沿用既有 TAIFEX／FinMind 工具。
 
 
 ### get_annual_trading_volume
@@ -1506,6 +1506,42 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 查詢股票期貨保證金一覽表，顯示各股票期貨的保證金率及分組級距。 留空 stock_code 則顯示全部；可輸入股票代號（如 2330）或期貨契約代碼（如 TXF）。
 
 - `stock_code`（str）：股票代號（如 2330）或期貨契約代碼（如 CAF）。留空則顯示全部。
+
+### options_implied_volatility
+
+以 Black-76 模型由市場價格反解隱含波動率（IV；牛頓法＋二分保底、純 numpy 不引 scipy）。給定標的期貨價、履約價、到期日、無風利率與選擇權市場價，回解使模型理論價等於市場價的波動率 σ。無解（市場價超出可解區間）或欄位非法時回 `{"status": "error"}`。
+
+- `market_price`（float，必填）：選擇權市場價（結算價或 close，正數）
+- `futures_price`（float，必填）：標的期貨價（正數；TXO 用 TX 期指價）
+- `strike`（float，必填）：履約價（正數）
+- `expiry`（str，必填）：到期日，格式 ISO YYYY-MM-DD
+- `rate`（float，預設 0.0175）：年化無風利率（預設 1.75%；可為 0 或負）
+- `option_type`（str，預設 'call'）：'call' 或 'put'（別名 c/p/C/P/call/put）
+- `as_of`（str，選填）：估價基準日 ISO YYYY-MM-DD（預設今日）
+- 回傳：`implied_volatility`（小數，0.22＝22%）、`price_at_iv`（核對用理論價）與輸入快照
+
+### options_greeks
+
+計算 Black-76 選擇權希腊字母：delta（方向敏感度 ∂price/∂F）、gamma（∂²price/∂F²）、vega（每 1.00 波動敏感度，除以 100 得每 vol point）、theta（時間衰減，年化）＋理論價。純 numpy 解析式。
+
+- `futures_price`（float，必填）：標的期貨價（正數）
+- `strike`（float，必填）：履約價（正數）
+- `expiry`（str，必填）：到期日 ISO YYYY-MM-DD
+- `volatility`（float，必填）：年化波動率（小數，0.22＝22%；可由 options_implied_volatility 反解獲得）
+- `rate`（float，預設 0.0175）：年化無風利率
+- `option_type`（str，預設 'call'）：'call' 或 'put'
+- `as_of`（str，選填）：估價基準日（預設今日）
+- 回傳：`{status, delta, gamma, vega, theta, price, ...輸入快照}`
+
+### options_iv_surface
+
+對單日全履約價序列逐列反解 Black-76 隱含波動率，組出 IV 曲面摘要（ATM call/put IV、均值、open_interest 加權 IV、履約價區間、逐列 IV 與 delta）。無法反解或欄位缺漏的列跳過並計於 skipped；全數無法反解則回 error。
+
+- `rows`（list[dict]，必填）：選擇權列，每列需含 `strike`、`option_type`（'call'/'put'）、`expiry`、市場價（`settlement_price` 優先、`close` 備援）；可帶 `open_interest`／`volume`／`option_id` 當標籤
+- `futures_price`（float，必填）：標的期貨價（正數）
+- `rate`（float，預設 0.0175）：年化無風利率（列內未指定時使用）
+- `as_of`（str，選填）：估價基準日（預設今日）
+- 回傳：`contracts`（逐列 IV）、`solved`／`skipped` 計數、`summary`（atm_call_iv／atm_put_iv／mean_iv／oi_weighted_iv／min·max_strike）
 
 ## 10. 選股與技術分析（15 支）
 
