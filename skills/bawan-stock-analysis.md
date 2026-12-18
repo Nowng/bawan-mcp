@@ -58,6 +58,13 @@ technical_get_support_resistance(ticker="代號")
 - MACD：DIF 與 DEA 的交叉方向與收斂／發散；柱狀圖縮短＝動能減速。
 - 支撐壓力以工具回傳為準，報告列出最近一組支撐與壓力價位。
 
+若部署已安裝 `[indicators]` extra（TA-Lib），可用標準指標庫補強：
+```text
+technical_indicator_info()                    # 型錄：40 個策展函數＋參數＋暖機根數
+technical_compute_indicator(ticker="代號", indicator="ATR")   # BBANDS/STOCH/OBV 等
+```
+未安裝時這兩支工具不存在，照上方內建工具判讀即可，不影響報告流程。
+
 ### Step 4 量價確認
 
 ```text

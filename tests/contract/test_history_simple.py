@@ -26,8 +26,8 @@ from bawan.market_data.history.simple import (
     register_stock_day_avg_tools,
     register_stock_day_tools,
     register_taiex_index_history_tools,
+    register_tools,
 )
-from bawan.market_data.history.simple import register_tools
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "twse"
@@ -54,6 +54,10 @@ HISTORY_GROUP_TOOLS = SIMPLE_TOOLS | {
     # P3e: ported into exright_indices.py (TWSEMCPServer/tools/history/
     # exright_day_trading_indices.py:85-133, node bawan.marketdata.exright-day-trading-indices).
     "get_daily_day_trading_targets",
+    # P1b: trading-day-aware cached price history (maverick port,
+    # nodes bawan.market_data.price-history / price-history-batch).
+    "market_data_get_price_history",
+    "market_data_get_price_history_batch",
 }
 
 
@@ -91,13 +95,15 @@ class _CaptureRegistrar:
 
 
 def _simple_client():
-    return _StubClient({
-        "STOCK_DAY_AVG": _fixture("stock_day_avg"),
-        "STOCK_DAY": _fixture("stock_day"),
-        "MI_5MINS_HIST": _fixture("mi_5mins_hist"),
-        "FMTQIK": _fixture("fmtqik"),
-        "BWIBBU_d": _fixture("bwibbu_d"),
-    })
+    return _StubClient(
+        {
+            "STOCK_DAY_AVG": _fixture("stock_day_avg"),
+            "STOCK_DAY": _fixture("stock_day"),
+            "MI_5MINS_HIST": _fixture("mi_5mins_hist"),
+            "FMTQIK": _fixture("fmtqik"),
+            "BWIBBU_d": _fixture("bwibbu_d"),
+        }
+    )
 
 
 def _simple_tools(client):
@@ -123,7 +129,7 @@ def test_simple_registers_exactly_five():
     assert all(tags == frozenset({"twse"}) for tags in registered.tags.values())
 
 
-def test_history_group_registers_all_eleven():
+def test_history_group_registers_all_thirteen():
     mcp = FastMCP("t")
     registered = RegisteredTools()
     registrar = ToolRegistrar(mcp, tags=frozenset({"twse"}), registered=registered)

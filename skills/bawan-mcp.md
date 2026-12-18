@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **237 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合與回測。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **241 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合與回測。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -31,7 +31,7 @@ bawan 是台股股市 MCP 伺服器，提供 **237 支**工具，涵蓋行情、
 | # | 分類 | 支數 | 內容 |
 |---|------|-----|------|
 | 1 | 指數與市場總覽 | 15 | 大盤指數、成交熱絡度、總經（匯率、PMI）、景氣燈號 |
-| 2 | 個股行情與交易 | 19 | 日行情、日K/月K/年K、即時報價、盤後零股、上櫃行情 |
+| 2 | 個股行情與交易 | 21 | 日行情、日K/月K/年K、即時報價、盤後零股、上櫃行情、交易日感知價格歷史快取 |
 | 3 | 風險標示與交易限制 | 13 | 注意股、處置股、暫停交易、當沖限制（交易前風掃） |
 | 4 | 籌碼面與法人動向 | 20 | 三大法人買賣超、股權分散、券資轉、內部人、大宗交易 |
 | 5 | 公司資料與治理 | 40 | 公司概況、董監事、股東會、治理、違規罰則、重大訊息 |
@@ -39,7 +39,7 @@ bawan 是台股股市 MCP 伺服器，提供 **237 支**工具，涵蓋行情、
 | 7 | ESG 與企業社會責任 | 17 | 氣候、能源、水廢、供應鏈、CSR |
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 17 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金 |
-| 10 | 選股與技術分析 | 12 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力 |
+| 10 | 選股與技術分析 | 14 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra） |
 | 11 | 投資組合管理 | 21 | `portfolio_` 前綴：持倉、損益、再平衡 |
 | 12 | 回測引擎 | 12 | `backtesting_` 前綴：策略回測與績效 |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
@@ -130,13 +130,15 @@ ETF 淨申購與折溢價（規模排序）
 | 市場多心情緒指標 | `get_put_call_ratio`（全市場 PCR） | 個股層級情緒見 `bawan-stock-sentiment-analysis.md` |
 | 財報「數字」 | `get_company_income_statement` 等三表 | `get_company_profitability_analysis`（比率分析） |
 | 單股技術面 | `technical_get_full_technical_analysis`（ticker） | `screening_get_bullish`（全市場選股快照） |
+| 多日 OHLCV 序列（餵指標／研究用） | `market_data_get_price_history`（交易日感知快取、ISO 欄位） | `get_stock_history`（官方日K窗口、單月） |
+| 標準 TA-Lib 指標（40 函數策展子集） | `technical_compute_indicator`（需 `[indicators]` 選裝） | `technical_get_rsi_analysis` 等（內建簡易公式） |
 | ETF「申購贖回折溢價」 | `get_etf_daily_nav` | `get_etf_holdings`（成分股）／`get_etf_info`（基本資料） |
 
 **注意**：個股選擇權（個股期權）本伺服器未提供 —— 期交所選擇權商品為台指（TXO）、電子（TEO）、金融（TFO）等指數型；個股只有**股票期貨**（`get_daily_futures_market_report` 填股票代號即可）。個股層級的「選擇權情緒」以 TXO 全市場 PCR 當總經代理，見 `bawan-stock-option-analysis.md` 與 `bawan-stock-sentiment-analysis.md`。
 
 ---
 
-# 工具型錄（237 支，依分類）
+# 工具型錄（241 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -241,7 +243,7 @@ ETF 淨申購與折溢價（規模排序）
 - `start_date`（str）：起始日期（格式 西元 YYYYMMDD），預設為當月第一天
 - `end_date`（str）：結束日期（格式 西元 YYYYMMDD），預設為當月最後一天
 
-## 2. 個股行情與交易（19 支）
+## 2. 個股行情與交易（21 支）
 
 個股／ETF 的單日行情、日K歷史、月K、年K、月均價、漲跌統計、即時報價、盤後與零股、上櫃行情與估值。
 
@@ -394,6 +396,31 @@ ETF 淨申購與折溢價（規模排序）
 - `name`（str）：股票名稱關鍵字（選填）
 - `limit`（int，預設 20）：回傳筆數上限（預設 20）
 - `offset`（int，預設 0）：跳過前 N 筆（預設 0，搭配 limit 分頁）
+
+### market_data_get_price_history
+
+取得個股 OHLCV 價格歷史（maverick 移植、交易日感知智慧快取）：以 TWSE 交易日曆為準，
+只向官方來源抓取缺失區間並寫入本地 SQLite 快取後回傳完整窗口；併發重新整理以 CAS
+generation 防止互相覆寫。適合喂給指標計算或研究流程。
+
+- `ticker`（str，必填）：股票代號，例如 "2330"
+- `start_date`（str）：起始日 YYYY-MM-DD（選填；預設＝end_date 前 365 天）
+- `end_date`（str）：結束日 YYYY-MM-DD（選填；預設＝今天）
+
+回傳 `{"status": "success", "ticker", "columns", "index", "data", "record_count"}`
+（pandas split-orient JSON）或 `{"status": "error", "error": ...}`。
+
+### market_data_get_price_history_batch
+
+批次取得多檔個股 OHLCV 價格歷史（同上前述快取，單次上限 50 檔）。單一 ticker 失敗隔離在
+results 內、不影響其他檔；共用的日期無效或超過上限則整批失敗。頂層恆為 `status=success`
+（含部分失敗情形），呼叫端先統一分支再看 `results` 內各 ticker 的 status。
+
+- `tickers`（list[str]，必填）：股票代號陣列，例如 ["2330", "2317"]
+- `start_date`（str）：同 `market_data_get_price_history`（整批共用）
+- `end_date`（str）：同上（整批共用）
+
+回傳 `{"status": "success", "results": {ticker: ...}, "success_count", "error_count", "tickers"}`。
 
 ## 3. 風險標示與交易限制（13 支）
 
@@ -1478,9 +1505,9 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 - `stock_code`（str）：股票代號（如 2330）或期貨契約代碼（如 CAF）。留空則顯示全部。
 
-## 10. 選股與技術分析（12 支）
+## 10. 選股與技術分析（14 支）
 
-選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描）。
+選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描）、TA-Lib 指標引擎（選裝 `[indicators]` extra：型錄＋40 個策展函數計算；未安裝時不註冊）。
 
 
 ### get_stock_screener
@@ -1580,6 +1607,36 @@ Observed low/high range for `ticker`, a support/resistance heuristic.
 
 - `ticker`（str，必填）
 - `days`（?）
+
+### technical_indicator_info
+
+TA-Lib 指標型錄（需 `[indicators]` extra 安裝；未安裝時本工具不註冊）：由
+`talib.get_function_groups()` 驅動，回傳所有 TA-Lib 群組與函數，標註 bawan 策展計算
+子集（40 個函數，含輸入／輸出／預設參數／最小 K 線暖機）與統一 ddof 政策。
+BIAS（中文乖離率）無 TA-Lib 對應函數、不策展；MTM 由 `MOM` 涵蓋。
+
+- `group`（str）：TA-Lib 函數群組名（選填，例如 "Momentum Indicators"，大小寫不敏感）
+
+回傳 `{"status": "success", "talib_version", "ddof_policy", "curated_count", "groups", "functions"}`。
+
+### technical_compute_indicator
+
+在個股 OHLCV 歷史之上計算策展的 TA-Lib 指標（需 `[indicators]` 安裝）。`indicator` 為
+TA-Lib 函數名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"APO"、"PPO"、"OBV"、
+"ATR"；只接受所選函數適用的參數（傳入不適用參數會報錯），開頭暖機 NaN 轉為 `null`
+並標註 `first_valid`。
+
+- `ticker`（str，必填）：股票代號，例如 "2330"
+- `indicator`（str，必填）：TA-Lib 函數名
+- `days`（int）：取樣 K 線根數（選填）
+- `period`（int）：單週期函數的週期（如 RSI、ATR）
+- `fastperiod`／`slowperiod`（int）：APO／PPO／ADOSC 族快慢週期
+- `signalperiod`（int）：訊號週期
+- `matype`（int）：移動平均類型（MA 族）
+- `nbdevup`／`nbdevdn`（float）：BBANDS 標準偏差倍數
+
+回傳 `{"status": "success", "ticker", "indicator", "params", "bar_count", "dates", "series", "first_valid"}`
+（`series` 將各輸出名稱對應到與 `dates` 對齊的 float 陣列）。
 
 ## 11. 投資組合管理（21 支）
 
