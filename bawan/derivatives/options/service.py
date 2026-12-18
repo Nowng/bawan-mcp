@@ -146,7 +146,7 @@ class OptionsService:
         """单日全履约价 IV 曲面：逐列反解 IV ＋ 曲面彙總（ATM／OI 加權／均值）。
 
         rows: list[dict]，每筆需 strike／option_type／expiry／市場價（settlement_price
-        優先、close 備援）；可帶 open_interest／volume／option_id 當標籤。無法反解或
+        優先、close 其次、market_price 備援）；可帶 open_interest／volume／option_id 當標籤。無法反解或
         欄位缺漏的列跳過並記於 skipped。
         """
         if not isinstance(rows, list) or not rows:
@@ -171,7 +171,9 @@ class OptionsService:
                 if price is None or price == 0:
                     price = row.get("close")
                 if price is None or price == 0:
-                    raise ValueError(f"row {i}: no settlement_price or close")
+                    price = row.get("market_price")
+                if price is None or price == 0:
+                    raise ValueError(f"row {i}: no settlement_price / close / market_price")
                 mp = _as_positive_float(price, f"row {i} market_price")
                 t = self._t_years(expiry, as_of)
                 if t <= 0:

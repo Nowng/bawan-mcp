@@ -148,6 +148,25 @@ def test_iv_surface_close_fallback(svc):
     assert out["contracts"][0]["implied_volatility"] == pytest.approx(vol, abs=1e-4)
 
 
+def test_iv_surface_market_price_fallback(svc):
+    vol = 0.35
+    exp = _expiry(91)
+    # 無 settlement_price／close → 用 market_price（與單筆工具及輸出鍵一致）。
+    price = black76_price(100.0, 100.0, _t_for(exp), DEFAULT_RATE, vol, "call")
+    rows = [
+        {
+            "strike": 100.0,
+            "option_type": "call",
+            "expiry": exp,
+            "market_price": price,
+        }
+    ]
+    out = svc.iv_surface(rows, 100.0)
+    assert out["solved"] == 1
+    assert out["contracts"][0]["implied_volatility"] == pytest.approx(vol, abs=1e-4)
+    assert out["contracts"][0]["market_price"] == pytest.approx(price, rel=1e-9)
+
+
 def test_iv_surface_skips_bad_rows(svc):
     vol = 0.25
     good = _row(100.0, "call", black76_price(100.0, 100.0, 0.25, DEFAULT_RATE, vol, "call"))

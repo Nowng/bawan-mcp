@@ -120,7 +120,7 @@ def options_iv_surface(
     """单日全履约价 IV 曲面：逐列反解 IV ＋ 曲面彙總（ATM／OI 加權／均值）。
 
     rows: list[dict]，每筆需 strike／option_type／expiry／市場價（settlement_price 優先、
-    close 備援）；可帶 open_interest／volume／option_id 當標籤。futures_price: 標的期貨價。
+    close 其次、market_price 備援）；可帶 open_interest／volume／option_id 當標籤。futures_price: 標的期貨價。
     rate／as_of 同前。無法反解或欄位缺漏的列跳過並記於 skipped；全數無法反解則回 error。
     回傳 contracts（逐列 IV）、solved／skipped 計數、summary（atm_call_iv／atm_put_iv／
     mean_iv／oi_weighted_iv／min·max_strike）。
