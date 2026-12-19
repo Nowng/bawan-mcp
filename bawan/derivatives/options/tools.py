@@ -153,8 +153,10 @@ async def options_iv_surface_live(
 ) -> dict[str, Any]:
     """Live TXO IV 曲面：自動抓 FinMind 選擇權結算價＋TAIFEX 標的期貨價計算曲面。
 
-    trade_date: 估價基準日 ISO 字串（YYYY-MM-DD）。contract_month: 契約月份（YYYYMM，
-    如 202701）；預設取到期日嚴格的晚於 trade_date 的最近月選（第三個週三到期）。rate:
+    trade_date: 估價基準日 ISO 字串（YYYY-MM-DD）。contract_month: 契約 token——月選
+    ``YYYYMM``（如 202701）、週選 ``YYYYMMW#``（第 # 個週三）／``YYYYMMF#``（第 # 個週五），
+    或 ``YYYYMMW``／``YYYYMMF``（該月全部週選）；預設取到期日嚴格的晚於 trade_date 的最近
+    月選（第三個週三到期）。rate:
     年化無風利率（預設 1.75%）。futures_price: 显式標的期貨價（覆盖 TAIFEX／parity 自動
     解析）。標的價 F 解析順序：显式 futures_price → TAIFEX 結算價 → put-call parity
     中位數。需 FINMIND_API_TOKEN 環境變數；FinMind 無列或 F 不可解時回 {"status": "error"}。

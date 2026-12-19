@@ -1548,10 +1548,10 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 `options_iv_surface` 的 live-fetch wrapper：自動取得標的期貨價與當日 TXO 報價列、再走同一條 IV 曲面管線。標的價 F 解析順序：显式 `futures_price` → TAIFEX 結算價 → put-call parity 中位數。報價列以 FinMind `TaiwanOptionDaily`（dataset=TXO）為主來源，需 `FINMIND_API_TOKEN` 環境變數；FinMind 無列或 F 不可解時回 `{"status":"error"}`。
 
 - `trade_date`（str，必填）：估價基準日 ISO 字串（YYYY-MM-DD）
-- `contract_month`（str，選填）：契約月份（YYYYMM，如 202701）；預設取到期日嚴格晚於 `trade_date` 的最近月選（第三個週三到期）
+- `contract_month`（str，選填）：契約 token，格式 `YYYYMM`（月選，第三個週三到期）、`YYYYMMW#`（週選，第 # 個週三；W3 不存在）、`YYYYMMF#`（週選，第 # 個週五）、或群組 `YYYYMMW`／`YYYYMMF`（該月全部週選系列）；例「202701」「202701W4」「202701F3」。預設取到期日嚴格晚於 `trade_date` 的最近月選（第三個週三到期）。TAIFEX 標的價一律以 YYYYMM 前綴查詢（期貨為月選契約）；多系列時 provenance `expiry=null`、改附 `expiries` 串列
 - `rate`（float，預設 0.0175）：年化無風利率
 - `futures_price`（float，選填）：显式標的期貨價（覆蓋 TAIFEX／parity 自動解析）
-- 回傳：同 `options_iv_surface`（`contracts`／`solved`／`skipped`／`summary`）＋ provenance（資料源、contract、到期日、F 及其來源）
+- 回傳：同 `options_iv_surface`（`contracts`／`solved`／`skipped`／`summary`）＋ provenance（資料源、contract、到期日（多系列時 null）、`expiries` 串列、F 及其來源）
 
 ## 10. 選股與技術分析（15 支）
 
