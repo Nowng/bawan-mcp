@@ -191,7 +191,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ### get_market_turnover_history
 
-查詢台灣上市市場每日成交量值（成交量、成交值，觀察量能）與發行量加權股價指數。 回傳指定月份每一個交易日的市場成交股數、成交金額、成交筆數、加權指數收盤與漲跌點數。 與 get_daily_market_trading_info（openapi 版）不同：openapi 版只回傳最近約 12 個交易日的 滾動視窗，無法指定過去月份；此工具可查任意過去月份。
+查詢台灣上市市場每日成交量值（成交量、成交值，觀察量能）與發行量加權股價指數。 回傳指定月份每一個交易日的市場成交股數、成交金額、成交筆數、加權指數收盤與漲跌點數。 與 get_daily_market_trading_info（上游 OpenAPI 版，本伺服器未收錄）不同：openapi 版只回傳最近約 12 個交易日的 滾動視窗，無法指定過去月份；此工具可查任意過去月份。
 
 - `date`（str）：欲查詢的月份，格式 西元 YYYYMMDD（日期隨意，例如 "20260601" 查 2026 年 6 月整月；留空＝本月）
 
@@ -538,7 +538,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 ### get_block_trades_detail
 
-查詢集中市場鉅額交易逐筆明細（含配對交易、盤後鉅額等交易別）。 與 get_block_trades_daily（openapi 版，僅有量值統計總數）不同，此工具回傳每一筆 鉅額交易的個股代號、交易別、成交價與成交量金額。 注意：來源端點不支援伺服器端股票代號篩選，stock_no/name 為本地端過濾。
+查詢集中市場鉅額交易逐筆明細（含配對交易、盤後鉅額等交易別）。 與 get_block_trades_daily（上游 OpenAPI 版，本伺服器未收錄；僅有量值統計總數）不同，此工具回傳每一筆 鉅額交易的個股代號、交易別、成交價與成交量金額。 注意：來源端點不支援伺服器端股票代號篩選，stock_no/name 為本地端過濾。
 
 - `date`（str，必填）：查詢日期，格式 西元 YYYYMMDD，例如 "20260610"（需為交易日）
 - `stock_no`（str）：股票代號（選填），指定則只回傳該股票的鉅額交易
@@ -1890,7 +1890,7 @@ Remove a ticker symbol from a watchlist.
 
 ## 12. 回測引擎（12 支）
 
-策略回測：執行回測、績效指標、交易明細、參數調整（12 支，前綴 backtesting_）。
+策略回測：執行回測、績效指標、交易明細、參數調整（12 支，前綴 backtesting_）。`backtesting_backtest_portfolio` 預設 `mode="combined"` 聯合現金池模擬（向後不相容於舊版逐檔獨立回測）。
 
 
 ### backtesting_analyze_market_regimes
@@ -1906,7 +1906,7 @@ Analyze market regimes (bear/sideways/bull) for a symbol using ML methods.
 
 ### backtesting_backtest_portfolio
 
-Backtest one strategy across multiple symbols and aggregate portfolio-level metrics.
+以同一策略回測多檔股票並聚合投資組合層級指標。
 
 - `symbols`（list，必填）
 - `strategy`（str，預設 'sma_cross'）
@@ -1917,6 +1917,7 @@ Backtest one strategy across multiple symbols and aggregate portfolio-level metr
 - `fast_period`（?）
 - `slow_period`（?）
 - `period`（?）
+- `mode`（str，預設 'combined'）：`combined`＝單一 joint vectorbt 模擬——所有 symbols 共享單一現金池，每筆進場以目前總權益的 `position_size` 部署（`cash_sharing=True`、`size_type="percent"`）；`total_return`/`sharpe`/`max_drawdown` 来自合併權益曲線，`per_symbol_trades` 為各股筆數。`independent`＝舊行為——各股以自身資金切片（`initial_capital * position_size`）獨立回測，`total_return`/`average_sharpe` 為逐股平均、`max_drawdown` 取最差（最負）的個別回撤而非聯合組合計算。其他 `mode` 值直接回錯誤 payload。注意：預設值已由舊版逐檔獨立模式改為 `combined`，向後不相容。
 
 ### backtesting_compare_strategies
 

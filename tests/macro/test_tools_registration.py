@@ -56,7 +56,7 @@ async def test_all_fifteen_macro_tools_registered(monkeypatch, tmp_path):
     assert MACRO_TOOLS <= registered
     assert (
         len(registered) == 254
-    )  # 222 existing + 15 macro + 2 TA-Lib + 2 price-history (Phase 1) + 1 resample (§2C) + 1 portfolio_optimize (§2B) + 4 scheduler (§3D) + 3 options (§3c) + 1 options_iv_surface_live (§3C follow-up)
+    )  # 222 existing + 15 macro + 2 TA-Lib + 2 price-history (Phase 1) + 1 resample (§2C) + 1 portfolio_optimize (§2B) + 4 scheduler (§3D) + 3 options (§3c) + 1 options_iv_surface_live (§3C follow-up) + 3 factor (§15)
 
 
 async def test_macro_tool_naming_convention():

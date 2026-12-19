@@ -38,7 +38,7 @@ get_company_monthly_revenue(code="代號", start_month="24個月前YYYYMM", end_
 get_company_income_statement(code="代號")                      # 最新一季綜合損益表
 get_company_income_statement(code="代號", year="前一年", season=N)  # 回溯 4–8 季
 get_company_profitability_analysis(code="代號")                # 營益分析（部門／產品別）
-get_company_profitability_analysis_summary(code="代號")        # 摘要
+get_company_profitability_analysis_summary()                     # 摘要（全體公司營益排行；以 order_by/order_direction/limit 調整，無個股篩選參數）
 get_company_eps_statistics(code="代號")                        # 各產業 EPS 統計
 ```
 判讀規則：
@@ -92,7 +92,7 @@ get_company_daily_insider_trades_untransferred(code="代號") # 內部人未過�
 ```text
 get_company_major_news(code="代號")     # 重大訊息
 get_investor_conferences()              # 投資人說明會（若存在）
-get_company_shareholder_meeting_dates(code="代號")  # 股東會日期
+get_company_shareholder_meeting_dates(name="公司名稱")  # 股東會日期（參數為公司名稱關鍵字，非代號）
 ```
 
 ## 輸出結構（固定模板，依 CFA Research Challenge 大綱）
