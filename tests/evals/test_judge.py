@@ -16,7 +16,7 @@ def _trace(case_id: str, answer: str = "Done.") -> dict[str, Any]:
             {"type": "text", "text": "Checking."},
             {
                 "type": "tool_call",
-                "name": "mcp__maverick__portfolio_add_position",
+                "name": "mcp__bawan__portfolio_add_position",
                 "arguments": {"ticker": "NVDA", "shares": 10},
                 "result": "x" * (judge.RESULT_CHARS + 50),
             },

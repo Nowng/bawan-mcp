@@ -1,11 +1,11 @@
-"""The maverick-eval-client agent file's frontmatter, as Claude Code reads it."""
+"""The bawan-eval-client agent file's frontmatter, as Claude Code reads it."""
 
 from pathlib import Path
 
 from bawan.evals.tool_surface import agent_trace
 from bawan.research import tools as research_tools
 
-AGENT = Path(__file__).parents[2] / "bawan/evals/tool_surface/agent/maverick-eval-client.md"
+AGENT = Path(__file__).parents[2] / "bawan/evals/tool_surface/agent/bawan-eval-client.md"
 RESEARCH = {agent_trace.TOOL_PREFIX + tool.__name__ for tool in research_tools._TOOLS}
 
 
@@ -22,7 +22,7 @@ def _list_under(key: str) -> list[str]:
 
 def test_mcp_servers_is_a_list() -> None:
     # Claude Code drops a mapping-form `mcpServers` when it loads the agent,
-    # so the server never starts and every Maverick tool name is unrecognized.
+    # so the server never starts and every Bawan tool name is unrecognized.
     assert _list_under("mcpServers") == [f"{agent_trace.SERVER_NAME}:"]
 
 

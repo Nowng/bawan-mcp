@@ -1,6 +1,6 @@
 # Tool-surface traces
 
-This harness records how Claude uses the Maverick MCP tools, for error
+This harness records how Claude uses the Bawan MCP tools, for error
 analysis only. A person reads the traces and describes the failures in their
 own words. There are no judges, no scores, and no CI gate.
 
@@ -60,12 +60,12 @@ subscription login it runs within the plan limits and costs nothing beyond
 the session. Nothing in this workflow can check which login the session
 uses, so confirm it with `/status` before a run: a session on an API key
 would bill that key. Each trace records `apiKeySource` as `unverified`. The
-subagent is defined in `agent/maverick-eval-client.md`:
+subagent is defined in `agent/bawan-eval-client.md`:
 
-- It sees only the 50 Maverick tools (no built-ins, no `research_*` tools).
+- It sees only the 50 Bawan tools (no built-ins, no `research_*` tools).
 - It runs `claude-opus-5-5` with `maxTurns: 8` and `omitClaudeMd: true`, and
   its system prompt is one line.
-- Its own Maverick server (`agent_server.py`) starts when the subagent starts.
+- Its own Bawan server (`agent_server.py`) starts when the subagent starts.
   The server reads the case from `.agent_case.json`, seeds a fresh database for
   the case's data state under `$TMPDIR`, keeps only PATH and HOME, and stops
   when the subagent finishes.
@@ -76,7 +76,7 @@ Workflow, driven from a Claude Code session in this repo:
 uv sync --extra dev --extra backtesting --extra research  # the server registers only installed extras
 make eval-agent-install   # then restart Claude Code; a running session kept the old agent
 make eval-agent-case CASES=evals/tool_surface/cases_batch2.json CASE=b01
-# spawn the maverick-eval-client subagent with the case query, verbatim
+# spawn the bawan-eval-client subagent with the case query, verbatim
 uv run python -m evals.tool_surface.agent_trace --transcript <agent-*.jsonl> \
     --cases evals/tool_surface/cases_batch2.json --case-id b01 \
     --run evals/tool_surface/runs/<UTC timestamp>-claude-opus-5-5
@@ -86,7 +86,7 @@ Run one case at a time, because the pointer file names a single case. The
 subagent's transcript is under
 `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`. The
 converter refuses a transcript whose first request is not the case's query,
-and it exits non-zero when the subagent called a non-Maverick or `research_*`
+and it exits non-zero when the subagent called a non-Bawan or `research_*`
 tool.
 
 Claude Code still attaches some session context to a subagent (for example
@@ -99,7 +99,7 @@ output token counts run low.
 
 `failure_modes.md` groups the reviewer's notes into failure modes and says
 where each fix belongs. A mode gets a model judge only when the failure needs
-judgment; defects in Maverick or the fixtures are fixed instead and tracked
+judgment; defects in Bawan or the fixtures are fixed instead and tracked
 in `docs/exec-plans/tech-debt-tracker.md`.
 
 A judge runs in-session, like the traces. Render its inputs, have subagents

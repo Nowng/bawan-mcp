@@ -35,7 +35,7 @@ def _lines() -> list[dict[str, Any]]:
                     {
                         "type": "tool_use",
                         "id": "t1",
-                        "name": "mcp__maverick__market_data_get_quote",
+                        "name": "mcp__bawan__market_data_get_quote",
                         "input": {"ticker": "ZZQX"},
                     },
                 ],
@@ -83,10 +83,10 @@ def test_build_trace_pairs_calls_with_results_and_splits_the_final_answer() -> N
     assert trace["notional_cost_usd"] is None
 
 
-def test_unexpected_tools_flags_non_maverick_and_research_calls() -> None:
+def test_unexpected_tools_flags_non_bawan_and_research_calls() -> None:
     trace = agent_trace.build_trace(_lines(), CASE, "", "")
     assert agent_trace.unexpected_tools(trace) == []
-    research = "mcp__maverick__research_run_comprehensive"
+    research = "mcp__bawan__research_run_comprehensive"
     trace["messages"].append({"type": "tool_call", "name": "Bash"})
     trace["messages"].append({"type": "tool_call", "name": research})
     assert agent_trace.unexpected_tools(trace) == ["Bash", research]
@@ -164,7 +164,7 @@ def test_one_response_split_over_lines_is_one_turn() -> None:
         }
         for block in (
             {"type": "text", "text": "Checking."},
-            {"type": "tool_use", "id": "t1", "name": "mcp__maverick__x", "input": {}},
+            {"type": "tool_use", "id": "t1", "name": "mcp__bawan__x", "input": {}},
         )
     ]
     trace = agent_trace.build_trace(lines, CASE, "", "")

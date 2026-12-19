@@ -441,7 +441,7 @@ class ReviewApp:
 
 def make_handler(app: ReviewApp) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
-        server_version = "MaverickTraceReview/1"
+        server_version = "BawanTraceReview/1"
 
         def _local_names(self) -> set[str]:
             # make_server() always builds a TCP server: its address is (host, port).

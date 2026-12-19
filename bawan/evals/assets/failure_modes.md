@@ -6,13 +6,13 @@ each run's `annotations.json`. Each run's `patterns.json` holds this grouping by
 reference, so the review app's Progress view shows it.
 
 The modes are split by where the fix belongs: the assistant's behavior, the
-market data, or a Maverick tool.
+market data, or a Bawan tool.
 
 | Mode | Fails | Where the fix belongs | Evaluator |
 | --- | --- | --- | --- |
 | Acts on a guess instead of asking | q09, q14, b18, b20 | Assistant behavior, helped by tool design | Model judge (`judges/acts-on-a-guess.md`) |
 | Market data missing or unreliable | q04, q07, b06, b15 | Market data and the eval fixtures | None yet: fix the causes first |
-| Tool result misleading or unusable | q02, b05, q15 | Maverick tool code | None: each defect gets a unit test when fixed |
+| Tool result misleading or unusable | q02, b05, q15 | Bawan tool code | None: each defect gets a unit test when fixed |
 
 The known causes behind the second and third modes, and b18's missing
 `entry_date`, were fixed on 2026-09-27, apart from q04 (unconfirmed) and
@@ -53,12 +53,12 @@ cannot be answered.
   (`symbols_screened: 0`), so there is no bullish list to return.
 - b06: the seeded screening snapshot uses fixture closes (for example NVDA at
   181.20) that disagree with live quotes. This comes from `seed.py`, not from
-  Maverick.
+  Bawan.
 - b15: the portfolio backtests covered 2 of the 5 holdings.
 
 ## Tool result misleading or unusable
 
-A Maverick tool reports success for input it could not serve, rejects valid
+A Bawan tool reports success for input it could not serve, rejects valid
 input with a misleading error, or returns a result too large for the client to
 read.
 

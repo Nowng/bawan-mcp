@@ -52,7 +52,7 @@ def _trace(case_id: str, **overrides: Any) -> dict[str, Any]:
         "messages": [
             {
                 "type": "tool_call",
-                "name": "mcp__maverick__market_data_get_quote",
+                "name": "mcp__bawan__market_data_get_quote",
                 "arguments": {"ticker": "X"},
                 "result": '{"status": "success"}',
                 "is_error": False,
@@ -211,9 +211,7 @@ class TestReviewApp:
         assert app.annotations() == {"version": 1, "traces": {}}
 
         app.save_annotation({"trace_id": "q01", "annotation": _annotation()})
-        app.save_annotation(
-            {"trace_id": "q01", "annotation": _annotation(trace_note="second")}
-        )
+        app.save_annotation({"trace_id": "q01", "annotation": _annotation(trace_note="second")})
 
         assert app.annotations()["traces"]["q01"]["trace_note"] == "second"
         backup = json.loads((run / "annotations.json.bak").read_text())
@@ -239,9 +237,7 @@ class TestReviewApp:
         app = server.ReviewApp(_run_dir(tmp_path, [_trace("q02"), _trace("q01")]))
         samples = app.samples()["samples"]
         assert [s["id"] for s in samples] == ["q01", "q02"]
-        assert samples[0]["stats"]["max_tool_result_chars"] == len(
-            '{"status": "success"}'
-        )
+        assert samples[0]["stats"]["max_tool_result_chars"] == len('{"status": "success"}')
 
 
 class TestFeatures:
@@ -285,9 +281,7 @@ class TestProjection:
         assert np.allclose(np.linalg.norm(loadings, axis=1), 1)
 
     def test_constant_column_gives_finite_output(self) -> None:
-        matrix = np.array(
-            [[1.0, 5.0, 9.0], [2.0, 5.0, 1.0], [3.0, 5.0, 4.0], [8.0, 5.0, 2.0]]
-        )
+        matrix = np.array([[1.0, 5.0, 9.0], [2.0, 5.0, 1.0], [3.0, 5.0, 4.0], [8.0, 5.0, 2.0]])
         coords, explained, loadings = server.project_2d(matrix)
         assert np.isfinite(coords).all() and np.isfinite(explained).all()
         assert np.allclose(loadings[:, 1], 0)
@@ -335,10 +329,7 @@ class TestKmeans:
         ]
 
     def test_build_graph(self) -> None:
-        traces = [
-            _trace(f"q{i:02d}", num_turns=i, notional_cost_usd=0.01 * i)
-            for i in range(1, 9)
-        ]
+        traces = [_trace(f"q{i:02d}", num_turns=i, notional_cost_usd=0.01 * i) for i in range(1, 9)]
         graph = server.build_graph(traces)
         assert graph["features"] == list(server.FEATURE_NAMES)
         assert [p["id"] for p in graph["points"]] == [t["case"]["id"] for t in traces]
@@ -350,9 +341,7 @@ class TestKmeans:
 class TestContentLength:
     @pytest.mark.parametrize("value", ["abc", "-1"])
     def test_bad_content_length_gets_a_400(self, tmp_path: Path, value: str) -> None:
-        httpd = server.make_server(
-            server.ReviewApp(_run_dir(tmp_path, [_trace("q01")])), port=0
-        )
+        httpd = server.make_server(server.ReviewApp(_run_dir(tmp_path, [_trace("q01")])), port=0)
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
         try:

@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-SERVER_NAME = "maverick"
+SERVER_NAME = "bawan"
 TOOL_PREFIX = f"mcp__{SERVER_NAME}__"
 # The subagent never gets the research tools (they need live web search and an
 # LLM key), so a call to one means the agent file's setup leaked.
@@ -133,7 +133,7 @@ def build_trace(
         "notional_cost_usd": None,
         "duration_ms": duration_ms,
         "injected_context": sorted(set(attachments)),
-        "maverick_git_sha": sha,
+        "bawan_git_sha": sha,
         "timestamp": datetime.now(UTC).isoformat(),
     }
 
@@ -146,9 +146,7 @@ def unexpected_tools(trace: Mapping[str, Any]) -> list[str]:
         if message.get("type") == "tool_call"
     }
     excluded = TOOL_PREFIX + EXCLUDED_PREFIX
-    return sorted(
-        n for n in names if not n.startswith(TOOL_PREFIX) or n.startswith(excluded)
-    )
+    return sorted(n for n in names if not n.startswith(TOOL_PREFIX) or n.startswith(excluded))
 
 
 def first_prompt(lines: Iterable[Mapping[str, Any]]) -> str:
@@ -176,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    agent_file = HERE / "agent" / "maverick-eval-client.md"
+    agent_file = HERE / "agent" / "bawan-eval-client.md"
     system_prompt = agent_file.read_text().split("---", 2)[2].strip()
     sha = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False
