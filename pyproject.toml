@@ -187,6 +187,21 @@ type = "forbidden"
 source_modules = ["bawan.research.service", "bawan.research.service_support", "bawan.research.tools"]
 forbidden_modules = ["bawan.screening", "bawan.portfolio", "bawan.technical", "bawan.backtest"]
 
+[[tool.importlinter.contracts]]
+name = "Research-loop layers are forward-only"
+type = "layers"
+layers = [
+    "bawan.research_loop.tools",
+    "bawan.research_loop.service",
+    "bawan.research_loop.db",
+]
+
+[[tool.importlinter.contracts]]
+name = "Research-loop core never imports other domains"
+type = "forbidden"
+source_modules = ["bawan.research_loop.db"]
+forbidden_modules = ["bawan.market_data", "bawan.technical", "bawan.backtest", "bawan.portfolio", "bawan.screening"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

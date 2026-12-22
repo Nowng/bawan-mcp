@@ -72,6 +72,9 @@ SOURCE_TAGS: Dict[str, FrozenSet[str]] = {
     # §3D 排程器：行程內 cron infra——不讀任何外部資料源，空 tag 集合即為声明；
     # 無 tag 的工具不受 source visibility 過濾（registry.py:167 空 tags 不傳 kwarg）。
     "bawan.scheduler": frozenset(),
+    # RD-Agent B1：實驗ledger網域——只讀寫本地 bawan.db，不讀任何外部資料源；
+    # 空 tag 集合即為聲明（scheduler 先例 :72-74）。
+    "bawan.research_loop": frozenset(),
 }
 
 
