@@ -17,12 +17,13 @@ clear warning log if it's missing -- the base install must boot with no tracebac
 sites (see `service.py`'s module docstring), so none of these tools mutate server-side state --
 they only fetch market data and compute. `backtesting_generate_report` (the A4 port) additionally
 writes one caller-requested HTML report file under `out_dir` -- an artifact the caller asked for,
-not server state.
+not server state. `backtesting_export_signals` (the RD-Agent B2 port) computes signal records
+only -- no backtest, no artifact.
 
 Tool functions 8-11 (the ML-strategy tools) live in `tools_ml.py`, split out to keep this file
-under the repo's 500-line-per-file cap; `_READ_ONLY_TOOLS` below still registers all 13.
+under the repo's 500-line-per-file cap; `_READ_ONLY_TOOLS` below still registers all 14.
 
-**Tool 12, `backtesting_parse_strategy`,** is unlike the other 12: it needs no
+**Tool 12, `backtesting_parse_strategy`,** is unlike the other 13: it needs no
 `BacktestingService`/`vectorbt` at all (`strategies.parser.StrategyParser` is pure-Python plus,
 optionally, `platform.llm`). It still registers only under this same `[backtesting]`-extra guard
 (not unconditionally) per the phase 7 decision log, for one registration surface consistent with
@@ -157,6 +158,50 @@ async def backtesting_generate_report(
             result, strategy=strategy, symbol=symbol, out_dir=out_dir,
         )
         return {"status": "success", **payload}
+    except Exception as exc:
+        return {"status": "error", "error": str(exc)}
+
+
+async def backtesting_export_signals(
+    symbol: str,
+    strategy: str = "sma_cross",
+    start_date: str | None = None,
+    end_date: str | None = None,
+    fast_period: int | None = None,
+    slow_period: int | None = None,
+    period: int | None = None,
+    oversold: float | None = None,
+    overbought: float | None = None,
+    signal_period: int | None = None,
+    std_dev: float | None = None,
+    lookback: int | None = None,
+    threshold: float | None = None,
+    z_score_threshold: float | None = None,
+    breakout_factor: float | None = None,
+) -> dict[str, Any]:
+    """Export the strategy's signal as flat factor records (RD-Agent B2 port): one
+    `{"ticker", "date", "value": 1.0|0.0}` record per bar, shaped for the factor
+    domain's IC/quantile/turnover tools. Runs no backtest and persists nothing."""
+    try:
+        service = _require_service()
+        records = await service.export_signals(
+            symbol,
+            strategy=strategy,
+            start_date=start_date,
+            end_date=end_date,
+            fast_period=fast_period,
+            slow_period=slow_period,
+            period=period,
+            oversold=oversold,
+            overbought=overbought,
+            signal_period=signal_period,
+            std_dev=std_dev,
+            lookback=lookback,
+            threshold=threshold,
+            z_score_threshold=z_score_threshold,
+            breakout_factor=breakout_factor,
+        )
+        return {"status": "success", "records": records, "record_count": len(records)}
     except Exception as exc:
         return {"status": "error", "error": str(exc)}
 
@@ -343,6 +388,7 @@ async def backtesting_parse_strategy(description: str) -> dict[str, Any]:
 _READ_ONLY_TOOLS = (
     backtesting_run_backtest,
     backtesting_generate_report,
+    backtesting_export_signals,
     backtesting_optimize_strategy,
     backtesting_walk_forward_analysis,
     backtesting_monte_carlo_simulation,
@@ -354,11 +400,11 @@ _READ_ONLY_TOOLS = (
     backtesting_analyze_market_regimes,
     backtesting_create_strategy_ensemble,
     backtesting_parse_strategy,
-)  # all 13: nothing persists server-side (see module docstring), so nothing is non-read-only.
+)  # all 14: nothing persists server-side (see module docstring), so nothing is non-read-only.
 
 
 def register(mcp: "ToolRegistrar") -> None:
-    """Register all 13 `backtesting_*` tools, or zero of them with one clear warning log if the
+    """Register all 14 `backtesting_*` tools, or zero of them with one clear warning log if the
     `[backtesting]` extra isn't installed -- the phase's availability contract. Never raises
     either way."""
     if not _backtesting_extra_available():

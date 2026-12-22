@@ -12,7 +12,7 @@ from fastmcp import FastMCP
 from bawan.platform import prompts
 
 
-async def test_register_attaches_all_three_when_extra_available(monkeypatch):
+async def test_register_attaches_all_four_when_extra_available(monkeypatch):
     monkeypatch.setattr(prompts, "_backtesting_extra_available", lambda: True)
     mcp = FastMCP("test")
 
@@ -20,7 +20,12 @@ async def test_register_attaches_all_three_when_extra_available(monkeypatch):
 
     registered = await mcp.list_prompts()
     names = {p.name for p in registered}
-    assert names == {"analyze_stock", "review_portfolio", "run_backtest_workflow"}
+    assert names == {
+        "analyze_stock",
+        "review_portfolio",
+        "run_backtest_workflow",
+        "run_research_loop",
+    }
 
 
 async def test_register_skips_backtest_workflow_when_extra_unavailable(monkeypatch):

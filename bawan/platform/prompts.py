@@ -89,10 +89,47 @@ data, not a guarantee of future performance or financial advice.
 """
 
 
+async def run_research_loop(ticker: str, hypothesis: str = "") -> str:
+    """Quant research loop (RD-Agent port; registered only with the `[backtesting]`
+    extra)."""
+    ticker = ticker.upper()
+    focus = f" Research focus: {hypothesis}" if hypothesis else ""
+    return f"""Run a structured quant research loop on {ticker}.{focus}
+
+Work the loop in order, recording what you learn at each step:
+
+1. `research_loop_create_experiment(...)` to open an experiment for the
+   hypothesis (title, hypothesis text, and the tags that group it).
+2. `backtesting_list_strategies()` to see every available rule-based
+   strategy template (use `backtesting_parse_strategy(...)` first if the
+   hypothesis is a natural-language description).
+3. `backtesting_run_backtest(symbol={ticker!r}, ...)` for baseline
+   metrics on the default parameters.
+4. `backtesting_optimize_strategy(symbol={ticker!r}, ...)` to
+   grid-search parameters -- keep the best result and its parameters.
+5. `backtesting_export_signals(symbol={ticker!r}, strategy=..., ...)`
+   to export the winning strategy's signal as factor records, then
+   `factor_ic(...)`, `factor_quantile_returns(...)`, and
+   `factor_turnover(...)` to measure whether the signal actually carries
+   cross-sectional information and what turnover costs would drag.
+6. `backtesting_generate_report(symbol={ticker!r}, ...)` to write a
+   self-contained HTML report of the final result.
+7. `research_loop_record_finding(...)` for each durable insight, and
+   `research_loop_update_experiment(...)` to close the experiment with
+   the verdict (supported / refuted / inconclusive).
+
+Summarize: baseline vs. optimized metrics, the signal's IC and quantile
+spread, the turnover-cost drag, and whether the evidence supports the
+hypothesis. This is educational research on historical data, not
+financial advice.
+"""
+
+
 def register(mcp: FastMCP) -> None:
-    """Register the 2 always-available prompts, plus `run_backtest_workflow`
-    when the `[backtesting]` extra is installed (3 total)."""
+    """Register the 2 always-available prompts, plus `run_backtest_workflow` and
+    `run_research_loop` when the `[backtesting]` extra is installed (4 total)."""
     mcp.prompt(name="analyze_stock")(analyze_stock)
     mcp.prompt(name="review_portfolio")(review_portfolio)
     if _backtesting_extra_available():
         mcp.prompt(name="run_backtest_workflow")(run_backtest_workflow)
+        mcp.prompt(name="run_research_loop")(run_research_loop)

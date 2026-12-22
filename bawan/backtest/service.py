@@ -538,3 +538,57 @@ class BacktestingService(_ExtendedBacktestingMixin):
             )
 
         return await self._run(_impl())
+
+    # -- 8. export_signals (RD-Agent B2 port) --------------------------------
+
+    async def export_signals(
+        self,
+        symbol: str,
+        strategy: str = "sma_cross",
+        start_date: str | None = None,
+        end_date: str | None = None,
+        fast_period: int | None = None,
+        slow_period: int | None = None,
+        period: int | None = None,
+        oversold: float | None = None,
+        overbought: float | None = None,
+        signal_period: int | None = None,
+        std_dev: float | None = None,
+        lookback: int | None = None,
+        threshold: float | None = None,
+        z_score_threshold: float | None = None,
+        breakout_factor: float | None = None,
+    ) -> list[dict[str, Any]]:
+        """Stateless signal->factor bridge (RD-Agent B2 port): run the strategy's entries
+        signal over the symbol's frame and emit one record per bar --
+        `{"ticker": symbol, "date": "YYYY-MM-DD", "value": 1.0|0.0}` -- shaped for the
+        factor domain's consumers (`factor_ic`, `factor_quantile_returns`,
+        `factor_turnover`). `value` comes from the entries signal as-is (1.0 on entry
+        bars, 0.0 otherwise); warmup NaN coerces to 0.0 so downstream consumers never
+        see NaN. Runs no backtest and persists nothing."""
+
+        async def _impl() -> list[dict[str, Any]]:
+            start, end = resolve_dates(start_date, end_date, default_days=365)
+            overrides = {
+                "fast_period": fast_period,
+                "slow_period": slow_period,
+                "period": period,
+                "oversold": oversold,
+                "overbought": overbought,
+                "signal_period": signal_period,
+                "std_dev": std_dev,
+                "lookback": lookback,
+                "threshold": threshold,
+                "z_score_threshold": z_score_threshold,
+                "breakout_factor": breakout_factor,
+            }
+            parameters = merge_parameters(strategy, overrides)
+            frame = await self._fetch_frame(symbol, start, end)
+            entries, _exits = signal_dispatch.generate_signals(frame, strategy, parameters)
+            values = pd.to_numeric(entries, errors="coerce").fillna(0.0).astype(float)
+            return [
+                {"ticker": symbol, "date": idx.strftime("%Y-%m-%d"), "value": float(v)}
+                for idx, v in zip(frame.index, values)
+            ]
+
+        return await self._run(_impl())
