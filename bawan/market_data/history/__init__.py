@@ -6,7 +6,8 @@ aggregates, the whole-market daily close snapshot, and ex-right results / index-
 history.
 
 Phase 1b adds the cached price-history tools (``market_data_get_price_history`` and
-``market_data_get_price_history_batch``) from :mod:`.price_history`.
+``market_data_get_price_history_batch``) from :mod:`.price_history`. The rtk A1 port
+adds ``market_data_list_symbols`` from :mod:`.symbols` (same lazy Phase 1b seam).
 """
 
 from typing import TYPE_CHECKING, Optional
@@ -35,7 +36,7 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     from ...platform.db import create_engine_from_settings
     from ...technical.price_adapter import PriceHistoryAdapter
     from ..services.price_history import PriceHistoryService
-    from . import price_history
+    from . import price_history, symbols
 
     api_client = client or TWSEAPIClient.get_instance()
     settings = get_platform_settings()
@@ -48,3 +49,7 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
         )
     )
     price_history.register_tools(registrar)
+
+    # rtk A1: symbols enumeration tool (md_stocks ⋈ md_price_bars aggregate).
+    symbols.configure(engine)
+    symbols.register_tools(registrar)

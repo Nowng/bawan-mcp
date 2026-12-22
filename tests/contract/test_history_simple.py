@@ -58,6 +58,8 @@ HISTORY_GROUP_TOOLS = SIMPLE_TOOLS | {
     # nodes bawan.market_data.price-history / price-history-batch).
     "market_data_get_price_history",
     "market_data_get_price_history_batch",
+    # rtk A1 port: symbols enumeration over md_stocks ⋈ md_price_bars.
+    "market_data_list_symbols",
 }
 
 
