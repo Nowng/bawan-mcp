@@ -202,11 +202,16 @@ async def backtesting_compare_strategies(
         return {"status": "error", "error": str(exc)}
 
 
-async def backtesting_list_strategies() -> dict[str, Any]:
-    """List every available rule-based strategy template with its default parameters."""
+async def backtesting_list_strategies(
+    strategy_name: str | None = None,
+) -> dict[str, Any]:
+    """List available rule-based strategy templates with their default parameters.
+
+    Pass `strategy_name` to filter the catalog down to a single strategy.
+    """
     try:
         service = _require_service()
-        result = await service.list_strategies()
+        result = await service.list_strategies(strategy_name=strategy_name)
         return success_payload(result)
     except Exception as exc:
         return {"status": "error", "error": str(exc)}

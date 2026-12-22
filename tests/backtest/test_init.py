@@ -111,7 +111,7 @@ def test_import_strategy_catalog_from_package():
         list_available_strategies,
     )
 
-    assert len(STRATEGY_TEMPLATES) == 12
+    assert len(STRATEGY_TEMPLATES) == 14
     assert isinstance(Strategy, type)
     assert callable(get_strategy_info)
     assert callable(get_strategy_template)
@@ -266,7 +266,7 @@ def test_import_succeeds_and_base_layer_accessible_with_extra_simulated_absent(
     monkeypatch.setattr(backtesting, "backtesting_extra_available", lambda: False)
 
     assert backtesting.STRATEGY_TEMPLATES is not None
-    assert len(backtesting.STRATEGY_TEMPLATES) == 12
+    assert len(backtesting.STRATEGY_TEMPLATES) == 14
     settings = backtesting.get_backtesting_settings()
     assert settings.initial_capital == 10000.0
     assert callable(backtesting.configure)

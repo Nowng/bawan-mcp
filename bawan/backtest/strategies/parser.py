@@ -65,6 +65,11 @@ class StrategyParser:
             return self._parse_rsi_strategy(description)
         elif "macd" in description_lower:
             return self._parse_macd_strategy(description)
+        elif "bbands" in description_lower:
+            # Before the "band" match below -- "bbands" contains "band".
+            return self._parse_bbands_strategy(description)
+        elif "stochastic" in description_lower:
+            return self._parse_stochastic_strategy(description)
         elif "bollinger" in description_lower or "band" in description_lower:
             return self._parse_bollinger_strategy(description)
         elif "momentum" in description_lower:
@@ -135,6 +140,41 @@ class StrategyParser:
 
         return {
             "strategy_type": "macd",
+            "parameters": params,
+        }
+
+    def _parse_bbands_strategy(self, description: str) -> dict[str, Any]:
+        """Parse Bollinger breakout strategy from description."""
+        numbers = re.findall(r"\d+\.?\d*", description)
+
+        params = dict(self.templates["bbands_breakout"]["parameters"])
+        for num in numbers:
+            num_val = float(num)
+            # Window is typically 5-50
+            if num_val == int(num_val) and 5 <= num_val <= 50:
+                params["window"] = int(num_val)
+            # Alpha is typically 0.5-4.0
+            elif 0.5 <= num_val <= 4.0:
+                params["alpha"] = num_val
+
+        return {
+            "strategy_type": "bbands_breakout",
+            "parameters": params,
+        }
+
+    def _parse_stochastic_strategy(self, description: str) -> dict[str, Any]:
+        """Parse stochastic cross strategy from description."""
+        numbers = re.findall(r"\d+", description)
+
+        params = dict(self.templates["stochastic_cross"]["parameters"])
+        if len(numbers) >= 2:
+            params["k_window"] = int(numbers[0])
+            params["d_window"] = int(numbers[1])
+        elif len(numbers) == 1:
+            params["k_window"] = int(numbers[0])
+
+        return {
+            "strategy_type": "stochastic_cross",
             "parameters": params,
         }
 

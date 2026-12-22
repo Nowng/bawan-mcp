@@ -228,6 +228,51 @@ entries = close > upper_channel.shift(1)
 exits = close < lower_channel.shift(1)
 """,
     },
+    "stochastic_cross": {
+        "name": "Stochastic Cross",
+        "description": "Buy when %K crosses above %D in the oversold zone, sell when %K crosses below %D in the overbought zone",
+        "parameters": {
+            "k_window": 14,
+            "d_window": 3,
+            "oversold": 20.0,
+            "overbought": 80.0,
+        },
+        "optimization_ranges": {
+            "k_window": [5, 9, 14, 21],
+            "d_window": [3, 5],
+            "oversold": [10, 20, 30],
+            "overbought": [70, 80, 90],
+        },
+        "code": """
+# Stochastic Cross Strategy
+roll_min = low.rolling({k_window}, min_periods={k_window}).min()
+roll_max = high.rolling({k_window}, min_periods={k_window}).max()
+percent_k = 100 * (close - roll_min) / (roll_max - roll_min)
+percent_d = percent_k.rolling({d_window}, min_periods={d_window}).mean()
+
+entries = _crossed_above(percent_k, percent_d) & (percent_k < {oversold})
+exits = _crossed_below(percent_k, percent_d) & (percent_k > {overbought})
+""",
+    },
+    "bbands_breakout": {
+        "name": "Bollinger Breakout",
+        "description": "Buy when close breaks above the upper Bollinger band, sell when close falls back below the middle band",
+        "parameters": {
+            "window": 20,
+            "alpha": 2.0,
+        },
+        "optimization_ranges": {
+            "window": [10, 15, 20, 30],
+            "alpha": [1.5, 2.0, 2.5, 3.0],
+        },
+        "code": """
+# Bollinger Breakout Strategy
+bands = BBANDS(close, window={window}, alpha={alpha})
+
+entries = close > bands.upper
+exits = close < bands.middle
+""",
+    },
     "volume_momentum": {
         "name": "Volume-Weighted Momentum",
         "description": "Momentum strategy filtered by volume surge",

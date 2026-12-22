@@ -284,13 +284,13 @@ async def test_gather_bounded_returns_failures_with_reasons_in_input_order():
 # ---------------------------------------------------------------------------
 
 
-async def test_list_strategies_returns_all_12_templates(ohlcv):
+async def test_list_strategies_returns_all_14_templates(ohlcv):
     service = _service(StubMarketData(ohlcv))
 
     result = await service.list_strategies()
 
     assert isinstance(result, StrategyCatalog)
-    assert result.total_count == 12
+    assert result.total_count == 14
     assert "sma_cross" in result.available_strategies
 
 

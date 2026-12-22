@@ -323,18 +323,42 @@ class BacktestingService(_ExtendedBacktestingMixin):
 
     # -- 6. list_strategies ------------------------------------------------
 
-    async def list_strategies(self) -> StrategyCatalog:
+    async def list_strategies(
+        self, strategy_name: str | None = None
+    ) -> StrategyCatalog:
+        """List the strategy catalog, optionally filtered to one strategy.
+
+        Args:
+            strategy_name: Exact strategy type to filter by; `None` returns
+                the full catalog. Raises `ValueError` for unknown names.
+        """
         async def _impl() -> StrategyCatalog:
+            available_types = templates.list_available_strategies()
+            if strategy_name is not None:
+                if strategy_name not in available_types:
+                    raise ValueError(f"Unknown strategy: {strategy_name}")
+                available_types = [strategy_name]
             strategy_infos = {
                 t: templates.get_strategy_info(t)
-                for t in templates.list_available_strategies()
+                for t in available_types
             }
             return StrategyCatalog(
                 available_strategies=strategy_infos,
                 total_count=len(strategy_infos),
                 categories={
-                    "trend_following": ["sma_cross", "ema_cross", "macd", "breakout"],
-                    "mean_reversion": ["rsi", "bollinger", "mean_reversion"],
+                    "trend_following": [
+                        "sma_cross",
+                        "ema_cross",
+                        "macd",
+                        "breakout",
+                        "bbands_breakout",
+                    ],
+                    "mean_reversion": [
+                        "rsi",
+                        "bollinger",
+                        "mean_reversion",
+                        "stochastic_cross",
+                    ],
                     "momentum": ["momentum", "volume_momentum"],
                 },
             )

@@ -17,9 +17,10 @@ Golden numeric assertions below were recorded by actually running
 brief -- a change to `signals.py`'s math should change these numbers and
 fail the test.
 
-Catalog count note: `STRATEGY_TEMPLATES` has 12 entries, not the 13
-described in the task brief -- see `templates.py`'s module docstring for
-the recount.
+Catalog count note: `STRATEGY_TEMPLATES` had 12 entries at the P3a port;
+the parallel-rtk integration (design `2026-12-22-bawan-rtk-integration-design.md`
+§Task 2) added `bbands_breakout` and `stochastic_cross` for 14 -- see
+`templates.py`'s module docstring for the recount.
 """
 # P3a port: verbatim from maverick-mcp/tests/backtesting/test_templates.py
 # (spec node bawan.p3.backtest-strategy).
@@ -82,6 +83,8 @@ EXPECTED_STRATEGY_TYPES = [
     "ema_cross",
     "mean_reversion",
     "breakout",
+    "stochastic_cross",
+    "bbands_breakout",
     "volume_momentum",
     "online_learning",
     "regime_aware",
@@ -89,9 +92,9 @@ EXPECTED_STRATEGY_TYPES = [
 ]
 
 
-def test_catalog_has_exactly_12_pinned_strategy_types():
+def test_catalog_has_exactly_14_pinned_strategy_types():
     assert list_available_strategies() == EXPECTED_STRATEGY_TYPES
-    assert len(STRATEGY_TEMPLATES) == 12
+    assert len(STRATEGY_TEMPLATES) == 14
 
 
 @pytest.mark.parametrize("strategy_type", EXPECTED_STRATEGY_TYPES)
@@ -203,6 +206,8 @@ GOLDEN_RUNS = {
     "ema_cross": (4, 5, -0.1695965272899284, 4),
     "mean_reversion": (86, 108, 0.026922494684228696, 9),
     "breakout": (29, 48, -0.17410249459351454, 6),
+    "bbands_breakout": (5, 5, -0.1117662059368029, 5),
+    "stochastic_cross": (1, 0, -0.02640636026402135, 1),
     "volume_momentum": (8, 146, -0.04928367992395524, 7),
     "online_learning": (125, 135, -0.20602085098792777, 19),
     "regime_aware": (85, 128, -0.2762088516928612, 12),

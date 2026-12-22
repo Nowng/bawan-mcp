@@ -297,8 +297,8 @@ class StubService:
     async def compare_strategies(self, symbol, **kwargs):
         return await self._call("compare_strategies", (symbol, kwargs))
 
-    async def list_strategies(self):
-        return await self._call("list_strategies", ())
+    async def list_strategies(self, strategy_name=None):
+        return await self._call("list_strategies", (strategy_name,))
 
     async def backtest_portfolio(self, symbols, **kwargs):
         return await self._call("backtest_portfolio", (symbols, kwargs))

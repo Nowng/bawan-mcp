@@ -13,7 +13,7 @@ takes already-computed `entries`/`exits`, and `optimize_parameters` takes a
 below has exactly that shape, so `partial(generate_signals, strategy_type=...)`
 (or an equivalent closure) is a valid `signal_fn` for Task 7's service layer.
 
-Every one of the 12 `STRATEGY_TEMPLATES` catalog entries (`templates.py`)
+Every one of the 14 `STRATEGY_TEMPLATES` catalog entries (`templates.py`)
 has a real, executable branch here -- including `online_learning`,
 `regime_aware`, and `ensemble`, whose catalog `code` field is a descriptive
 comment (see `templates.py`'s module docstring). Their *catalog* entries
@@ -71,7 +71,7 @@ def generate_signals(
 
     Raises:
         ValueError: `frame` has no `close` column, or `strategy_type` is
-            not one of the 12 known types.
+            not one of the known types.
     """
     if "close" not in frame.columns:
         raise ValueError(
@@ -103,6 +103,10 @@ def generate_signals(
         return _regime_aware_signals(frame, params)
     elif strategy_type == "ensemble":
         return _ensemble_signals(frame, params)
+    elif strategy_type == "bbands_breakout":
+        return _bbands_breakout_signals(close, params)
+    elif strategy_type == "stochastic_cross":
+        return _stochastic_cross_signals(frame, params)
     else:
         raise ValueError(f"Unknown strategy type: {strategy_type}")
 
@@ -400,3 +404,112 @@ def _ensemble_signals(
     exits = exits.fillna(False)
 
     return entries, exits
+
+
+# ---------------------------------------------------------------------------
+# parallel-rtk ports (Task 2): helpers + two new strategies
+# ---------------------------------------------------------------------------
+
+
+def _crossed_above(a: pd.Series, b: pd.Series) -> pd.Series:
+    """Strict upward cross (parallel-rtk `strategies._crossed_above`).
+
+    ``a > b`` now and ``a <= b`` on the previous bar. NaN comparisons yield
+    False, so warmup bars never emit an event.
+    """
+    return (a > b) & (a.shift(1) <= b.shift(1))
+
+
+def _crossed_below(a: pd.Series, b: pd.Series) -> pd.Series:
+    """Strict downward cross (parallel-rtk `strategies._crossed_below`).
+
+    ``a < b`` now and ``a >= b`` on the previous bar.
+    """
+    return (a < b) & (a.shift(1) >= b.shift(1))
+
+
+def _hold_state(entry: pd.Series, exit_: pd.Series) -> pd.Series:
+    """Event -> held boolean state (parallel-rtk `strategies._hold_state`).
+
+    Starts flat; ``entry`` events set long, ``exit_`` events set flat, values
+    in between hold the previous state. If both fire on the same bar the
+    exit wins (conservative flat). Output has no NaN.
+    """
+    e = entry.fillna(False).to_numpy()
+    x = exit_.fillna(False).to_numpy()
+    vals = np.where(x, 0.0, np.where(e, 1.0, np.nan))
+    state = pd.Series(vals, index=entry.index).ffill().fillna(0.0)
+    return state.astype(bool)
+
+
+def _state_transitions(state: pd.Series) -> tuple[pd.Series, pd.Series]:
+    """Held-state Series -> bawan's `(entries, exits)` transition pair.
+
+    `entries` fire on flat->long transitions, `exits` on long->flat; a
+    strategy already in the target state emits nothing (no re-firing within
+    one phase).
+    """
+    prev = state.shift(1, fill_value=False)
+    return state & ~prev, ~state & prev
+
+
+def _bbands_breakout_signals(
+    close: pd.Series, params: dict[str, Any]
+) -> tuple[pd.Series, pd.Series]:
+    """Port of parallel-rtk `strategies.bbands_breakout` (S3).
+
+    Close above the upper band -> long; close back below the middle band ->
+    flat (hold in between). Bands via `vbt.BBANDS.run` -- the same call as
+    `_bollinger_bands_signals`; its rolling std is ddof=0, matching rtk's
+    `indicators.bollinger`.
+    """
+    window = params.get("window", 20)
+    alpha = params.get("alpha", 2.0)
+    if not alpha > 0:
+        raise ValueError(f"bbands_breakout: alpha must be > 0, got {alpha}")
+
+    bb: Any = vbt.BBANDS.run(close, window=window, alpha=alpha)
+    upper = bb.upper.squeeze()
+    middle = bb.middle.squeeze()
+
+    state = _hold_state(close > upper, close < middle)
+    return _state_transitions(state)
+
+
+def _stochastic_cross_signals(
+    data: pd.DataFrame, params: dict[str, Any]
+) -> tuple[pd.Series, pd.Series]:
+    """Port of parallel-rtk `strategies.stochastic_cross` (S7).
+
+    %K crosses above %D while %K is in the oversold zone -> long; %K crosses
+    below %D while %K is in the overbought zone -> flat (hold in between).
+    bawan has no stochastic indicator, so the M4-031 formula from rtk's
+    `indicators.stochastic` is inlined: %K = 100 * (close - roll_min(low)) /
+    (roll_max(high) - roll_min(low)) with rolling min/max at
+    min_periods=window; %D = MA(%K, d_window).
+    """
+    k_window = params.get("k_window", 14)
+    d_window = params.get("d_window", 3)
+    oversold = params.get("oversold", 20.0)
+    overbought = params.get("overbought", 80.0)
+    if not oversold < overbought:
+        raise ValueError(
+            f"stochastic_cross: oversold ({oversold}) must be < overbought ({overbought})"
+        )
+
+    for column in ("high", "low"):
+        if column not in data.columns:
+            raise ValueError(
+                f"Missing '{column}' column in price data. Available columns: {list(data.columns)}"
+            )
+
+    close = data["close"]
+    roll_min = data["low"].rolling(k_window, min_periods=k_window).min()
+    roll_max = data["high"].rolling(k_window, min_periods=k_window).max()
+    percent_k = 100.0 * (close - roll_min) / (roll_max - roll_min)
+    percent_d = percent_k.rolling(d_window, min_periods=d_window).mean()
+
+    entry = _crossed_above(percent_k, percent_d) & (percent_k < oversold)
+    exit_ = _crossed_below(percent_k, percent_d) & (percent_k > overbought)
+    state = _hold_state(entry, exit_)
+    return _state_transitions(state)
