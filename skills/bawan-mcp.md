@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **254 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **261 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -31,7 +31,7 @@ bawan 是台股股市 MCP 伺服器，提供 **254 支**工具，涵蓋行情、
 | # | 分類 | 支數 | 內容 |
 |---|------|-----|------|
 | 1 | 指數與市場總覽 | 15 | 大盤指數、成交熱絡度、總經（匯率、PMI）、景氣燈號 |
-| 2 | 個股行情與交易 | 21 | 日行情、日K/月K/年K、即時報價、盤後零股、上櫃行情、交易日感知價格歷史快取 |
+| 2 | 個股行情與交易 | 22 | 日行情、日K/月K/年K、即時報價、盤後零股、上櫃行情、交易標的清單 `market_data_list_symbols`、交易日感知價格歷史快取 |
 | 3 | 風險標示與交易限制 | 13 | 注意股、處置股、暫停交易、當沖限制（交易前風掃） |
 | 4 | 籌碼面與法人動向 | 20 | 三大法人買賣超、股權分散、券資轉、內部人、大宗交易 |
 | 5 | 公司資料與治理 | 40 | 公司概況、董監事、股東會、治理、違規罰則、重大訊息 |
@@ -41,11 +41,12 @@ bawan 是台股股市 MCP 伺服器，提供 **254 支**工具，涵蓋行情、
 | 9 | 期貨與選擇權 | 20 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks |
 | 10 | 選股與技術分析 | 15 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
 | 11 | 投資組合管理 | 22 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra） |
-| 12 | 回測引擎 | 12 | `backtesting_` 前綴：策略回測與績效 |
+| 12 | 回測引擎 | 14 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals` |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
 | 15 | 因子分析 | 3 | `factor_` 前綴：因子 IC、分數量化報酬、turnover（alphalens 逆向移植、零執行期依賴） |
 | 16 | 排程 | 4 | `scheduler_` 前綴：行程內 cron 排程（APScheduler，選裝 extra）：add/list/remove/run_now |
+| 17 | 研究循環 | 4 | `research_loop_` 前綴：實驗 ledger（建案/列表/狀態推進/發現記錄；sha256 簽名 dedup、寫入本地 bawan.db） |
 
 ## 常用操作範例
 
@@ -140,7 +141,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（254 支，依分類）
+# 工具型錄（261 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1888,9 +1889,9 @@ Remove a ticker symbol from a watchlist.
 - `watchlist_id`（int，必填）
 - `symbol`（str，必填）
 
-## 12. 回測引擎（12 支）
+## 12. 回測引擎（14 支）
 
-策略回測：執行回測、績效指標、交易明細、參數調整（12 支，前綴 backtesting_）。`backtesting_backtest_portfolio` 預設 `mode="combined"` 聯合現金池模擬（向後不相容於舊版逐檔獨立回測）。
+策略回測：執行回測、績效指標、交易明細、參數調整（14 支，前綴 backtesting_；含 HTML 圖表報告與信號表匯出）。`backtesting_backtest_portfolio` 預設 `mode="combined"` 聯合現金池模擬（向後不相容於舊版逐檔獨立回測）。
 
 
 ### backtesting_analyze_market_regimes
@@ -1938,6 +1939,26 @@ Create and backtest a weighted ensemble of base strategies across multiple symbo
 - `start_date`（?）
 - `end_date`（?）
 - `initial_capital`（float，預設 10000.0）
+
+### backtesting_export_signals
+
+匯出策略信號時間序列（RD-Agent B2 移植）：每 bar 一筆 `{"ticker", "date", "value": 1.0|0.0}` record，供 `factor_ic`／`factor_quantile_returns`／`factor_turnover` 橋接評估。不執行回測、不寫入任何資料。
+
+- `symbol`（str，必填）
+- `strategy`（str，預設 'sma_cross'）
+- `start_date`（?）、`end_date`（?）
+- `fast_period`／`slow_period`／`period`／`oversold`／`overbought`／`signal_period`／`std_dev`／`lookback`／`threshold`／`z_score_threshold`／`breakout_factor`（?，依策略）
+
+回傳 `{"status": "success", "records": [...], "record_count": N}`；`date` 格式 `YYYY-MM-DD`（帶連字號）；warmup 窗內 `value`＝0.0（float，非 NaN）；未知策略回 error dict。
+
+### backtesting_generate_report
+
+執行回測並寫入自包含 HTML 圖表報告（rtk A4 移植；plotly＋jinja2 模板，圖表資料不離開模組），回傳精簡統計＋路徑。
+
+- 參數與 `backtesting_run_backtest` 完全相同（symbol 必填、strategy 預設 'sma_cross'、start/end/initial_capital 與各策略參數）
+- `out_dir`（str，預設 "reports"）：報告輸出目錄；檔名含 timestamp＋策略＋symbol
+
+回傳 `{"status": "success", "path": ..., "strategy": ..., "symbol": ..., "timestamp": ..., "stats": {...}}`；失敗回 error dict。
 
 ### backtesting_list_strategies
 
@@ -2255,3 +2276,48 @@ Run comprehensive web-search-backed research on a financial topic.
 - `name`（str，必填）：job 名稱
 
 回傳成功 `{"status": "success", "job": name, "result": ...}`；task 例外或 job 不存在 `{"status": "error", "error": "..."}`。
+
+## 17. 研究循環（4 支）
+
+RD-Agent 式研究循環的實驗 ledger（B1 移植）：假說登記→證據記錄→狀態推進。只讀寫本地 SQLite `bawan.db`，不讀任何外部資料源；always registered（無 extra gate）。
+
+### research_loop_create_experiment
+
+登記研究實驗。dedup 簽名＝`sha256(hypothesis|strategy|symbol|start|end|sorted params JSON)`；撞簽名回 `{"duplicate": true, "existing_id"}` 且不插入。
+
+- `hypothesis`（str，必填）
+- `strategy`（str，必填）
+- `symbol`（str，必填）
+- `start_date`／`end_date`（str，選填，預設空字串）
+- `parameters`（dict，選填）
+
+### research_loop_list_experiments
+
+列出 ledger 實驗（最新優先），可依狀態與 symbol 過濾。
+
+- `status`（str，選填）：proposed｜running｜completed｜abandoned
+- `symbol`（str，選填）
+- `limit`（int，預設 20）
+
+回傳 `{"status": "success", "experiments": [...], "count": N}`。
+
+### research_loop_update_experiment
+
+推進實驗狀態生命週期；`notes` 給定時整體取代舊值。
+
+- `experiment_id`（int，必填）
+- `status`（str，必填）
+- `notes`（str，選填）
+
+實驗不存在回 `{"status": "error", "error": "experiment not found: N"}`。
+
+### research_loop_record_finding
+
+挂發現到實驗。
+
+- `experiment_id`（int，必填）
+- `kind`（str，必填）：hypothesis_test｜metric_observation｜factor_evaluation｜other
+- `content`（str，必填）
+- `metrics`（dict，選填）：結構化載荷（如 `{"ic": 0.03}`）
+
+循環走法與 factor 橋配方見 `skills/bawan-research-loop.md`。
