@@ -35,7 +35,8 @@ dev = ["pytest", "pytest-asyncio>=1.3.0", "import-linter>=2.13", "ruff==0.17.1",
 # P3a: backtest engine + ML strategies (maverick pins, see maverick-mcp/pyproject.toml).
 # Optional by design: bawan.backtest.tools keeps maverick's availability contract —
 # zero backtesting tools registered (with one clear warning) when this extra is absent.
-backtesting = ["vectorbt>=1.1.0", "scikit-learn>=1.9.0"]
+backtesting = ["vectorbt>=1.1.0", "scikit-learn>=1.9.0", "jinja2>=3.1"]
+# A4 (rtk report port): jinja2 renders report.html.j2; plotly arrives via vectorbt.
 # P4a R4: research domain extra (maverick pins, see maverick-mcp/pyproject.toml:56-61).
 # Optional by design: bawan.research.tools keeps maverick's availability contract —
 # zero research tools registered (with one clear warning) when this extra is absent.
@@ -94,7 +95,7 @@ type = "layers"
 layers = [
     "bawan.backtest.tools : bawan.backtest.tools_ml : bawan.backtest.tools_support",
     "bawan.backtest.service : bawan.backtest.service_ml : bawan.backtest.service_walk_forward : bawan.backtest.service_support",
-    "bawan.backtest.engine | bawan.backtest.optimization | bawan.backtest.analysis | bawan.backtest.strategies",
+    "bawan.backtest.engine | bawan.backtest.optimization | bawan.backtest.analysis | bawan.backtest.strategies | bawan.backtest.reporting",
     "bawan.backtest.config",
     "bawan.backtest.types",
 ]
@@ -102,13 +103,13 @@ layers = [
 [[tool.importlinter.contracts]]
 name = "Bawan backtest core never imports other domains"
 type = "forbidden"
-source_modules = ["bawan.backtest.engine", "bawan.backtest.optimization", "bawan.backtest.analysis", "bawan.backtest.strategies", "bawan.backtest.config", "bawan.backtest.types"]
+source_modules = ["bawan.backtest.engine", "bawan.backtest.optimization", "bawan.backtest.analysis", "bawan.backtest.strategies", "bawan.backtest.reporting", "bawan.backtest.config", "bawan.backtest.types"]
 forbidden_modules = ["bawan.market_data"]
 
 [[tool.importlinter.contracts]]
 name = "Bawan backtest service and tools never import other domains"
 type = "forbidden"
-source_modules = ["bawan.backtest.service", "bawan.backtest.service_ml", "bawan.backtest.service_walk_forward", "bawan.backtest.service_support", "bawan.backtest.tools", "bawan.backtest.tools_ml", "bawan.backtest.tools_support"]
+source_modules = ["bawan.backtest.service", "bawan.backtest.service_ml", "bawan.backtest.service_walk_forward", "bawan.backtest.service_support", "bawan.backtest.tools", "bawan.backtest.tools_ml", "bawan.backtest.tools_support", "bawan.backtest.reporting"]
 forbidden_modules = []
 
 [[tool.importlinter.contracts]]

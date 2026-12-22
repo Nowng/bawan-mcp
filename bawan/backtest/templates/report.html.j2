@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>{{ strategy }} · {{ symbol }} — bawan backtest report</title>
+  <style>
+    body { font-family: system-ui, "Noto Sans TC", sans-serif; margin: 2rem auto;
+           max-width: 1080px; color: #222; padding: 0 1rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+    h2 { font-size: 1.05rem; color: #444; }
+    header p { color: #777; margin-top: 0; }
+    section { margin-bottom: 2.2rem; }
+    table.stats { border-collapse: collapse; }
+    .stats th, .stats td { border: 1px solid #ccc; padding: 4px 14px;
+                           text-align: right; }
+    .stats th { text-align: left; font-weight: 500; background: #fafafa; }
+    footer { color: #888; font-size: 0.8rem; border-top: 1px solid #ddd;
+             padding-top: 8px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>{{ strategy }} · {{ symbol }}</h1>
+  <p>generated {{ timestamp }} · bawan</p>
+</header>
+
+<section id="stats">
+  <h2>Stats</h2>
+  <table class="stats">
+    <tbody>
+    {%- for label, value in stats_rows %}
+    <tr><th>{{ label }}</th><td>{{ value }}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section id="equity">
+  <h2>Equity curve</h2>
+  {{ equity_div | safe }}
+</section>
+
+<section id="drawdown">
+  <h2>Drawdown</h2>
+  {{ drawdown_div | safe }}
+</section>
+
+<section id="heatmap">
+  <h2>Monthly returns</h2>
+  {{ heatmap_div | safe }}
+</section>
+
+<footer>
+  bawan — self-contained HTML backtest report (plotly.js embedded inline;
+  ported from the parallel-rtk report module). No external assets required.
+</footer>
+</body>
+</html>
