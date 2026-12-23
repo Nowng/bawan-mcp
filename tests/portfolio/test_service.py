@@ -1074,9 +1074,7 @@ def _risk_service(tmp_path, market_data=None) -> PortfolioService:
     settings = DatabaseSettings(url=f"sqlite:///{tmp_path}/risk.db", use_pooling=True)
     engine = create_engine_from_settings(settings)
     ensure_schema(engine, METADATA)
-    return PortfolioService(
-        engine, market_data if market_data is not None else StubMarketData()
-    )
+    return PortfolioService(engine, market_data if market_data is not None else StubMarketData())
 
 
 async def test_save_risk_snapshot_persists_row(tmp_path):
@@ -1153,9 +1151,7 @@ async def test_get_alert_history_via_service(tmp_path):
     assert by_severity.alert_count == 1
 
     today = date.today()
-    in_range = await service.get_alert_history(
-        "default", "default", date_from=today, date_to=today
-    )
+    in_range = await service.get_alert_history("default", "default", date_from=today, date_to=today)
     assert in_range.alert_count == 2
     out_of_range = await service.get_alert_history(
         "default", "default", date_from=today + timedelta(days=1)

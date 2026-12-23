@@ -39,12 +39,17 @@ from bawan.portfolio import analysis, service_optimizer, service_risk, service_w
 from bawan.portfolio.config import PortfolioSettings, get_portfolio_settings
 from bawan.portfolio.data import (
     METADATA,
+    acknowledge_alert,
     clear_positions,
     delete_position,
     find_portfolio_id,
+    get_or_create_portfolio,
+    insert_risk_snapshot,
+    list_alert_history,
     lock_portfolio,
     read_positions,
     upsert_position,
+    upsert_risk_alerts,
 )
 from bawan.portfolio.ledger import (
     add_shares,
@@ -54,6 +59,7 @@ from bawan.portfolio.ledger import (
 )
 from bawan.portfolio.ledger import remove_shares as ledger_remove_shares
 from bawan.portfolio.types import (
+    AlertHistoryResult,
     ComparisonResult,
     CorrelationResult,
     PortfolioSnapshot,
@@ -61,9 +67,11 @@ from bawan.portfolio.types import (
     PositionRiskCheck,
     RegimeAdjustedSizing,
     RemoveResult,
+    RiskAlertRecord,
     RiskAlertsResult,
     RiskAnalysis,
     RiskDashboard,
+    RiskSnapshotSaved,
 )
 
 if TYPE_CHECKING:
@@ -457,3 +465,80 @@ class PortfolioService(
         positions = await self._read_positions(user_id, portfolio_name)
         prices = await self._fetch_quote_prices([p.ticker for p in positions])
         return service_risk.get_risk_alerts(positions, prices, self._settings)
+
+    async def save_risk_snapshot(self, user_id: str, portfolio_name: str) -> RiskSnapshotSaved:
+        """Capture current risk state: append snapshot + upsert today's alerts."""
+        await self._ensure_schema()
+        positions = await self._read_positions(user_id, portfolio_name)
+        prices = await self._fetch_quote_prices([p.ticker for p in positions])
+        dashboard = service_risk.get_risk_dashboard(positions, prices, self._settings)
+        alerts_result = service_risk.get_risk_alerts(positions, prices, self._settings)
+        alert_date = date.today()
+
+        def _write() -> RiskSnapshotSaved:
+            with session_scope(self._session_factory, sqlite_immediate=True) as session:
+                portfolio_id = lock_portfolio(session, user_id, portfolio_name)
+                snapshot_id = insert_risk_snapshot(session, portfolio_id, dashboard)
+                upserted, deduped = upsert_risk_alerts(
+                    session, portfolio_id, alerts_result.alerts, alert_date
+                )
+            return RiskSnapshotSaved(
+                snapshot_id=str(snapshot_id),
+                captured_at=datetime.now(UTC).isoformat(),
+                total_value=dashboard.total_value,
+                max_sector_pct=dashboard.max_sector_pct,
+                portfolio_var_95=dashboard.portfolio_var_95,
+                portfolio_var_99=dashboard.portfolio_var_99,
+                total_pnl=dashboard.total_pnl,
+                position_count=dashboard.position_count,
+                alerts_upserted=upserted,
+                alerts_deduped=deduped,
+            )
+
+        return await asyncio.to_thread(_write)
+
+    async def get_alert_history(
+        self,
+        user_id: str,
+        portfolio_name: str,
+        alert_type: str | None = None,
+        severity: str | None = None,
+        date_from: date | None = None,
+        date_to: date | None = None,
+        unacked_only: bool = False,
+        limit: int = 50,
+    ) -> AlertHistoryResult:
+        """Query persisted risk alert history."""
+        await self._ensure_schema()
+
+        def _read() -> AlertHistoryResult:
+            with read_only_session_scope(self._session_factory) as session:
+                portfolio_id = get_or_create_portfolio(session, user_id, portfolio_name)
+                records = list_alert_history(
+                    session,
+                    portfolio_id,
+                    alert_type=alert_type,
+                    severity=severity,
+                    date_from=date_from,
+                    date_to=date_to,
+                    unacked_only=unacked_only,
+                    limit=limit,
+                )
+            return AlertHistoryResult(alert_count=len(records), alerts=records)
+
+        return await asyncio.to_thread(_read)
+
+    async def acknowledge_risk_alert(
+        self, user_id: str, portfolio_name: str, alert_id: str, acknowledged_by: str
+    ) -> RiskAlertRecord | None:
+        """Acknowledge one persisted alert row."""
+        await self._ensure_schema()
+
+        def _write() -> RiskAlertRecord | None:
+            import uuid as _uuid
+
+            with session_scope(self._session_factory, sqlite_immediate=True) as session:
+                lock_portfolio(session, user_id, portfolio_name)
+                return acknowledge_alert(session, _uuid.UUID(alert_id), acknowledged_by)
+
+        return await asyncio.to_thread(_write)
