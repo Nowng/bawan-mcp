@@ -13,7 +13,9 @@ Import adaptations per `bawan/p3b-porting-contract.md` §1; all other lines iden
 
 from datetime import date, timedelta
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
+
+import pandas as pd
 
 from bawan.platform.telemetry import get_logger
 from bawan.portfolio import risk
@@ -142,3 +144,141 @@ def get_risk_alerts(
     exposures = positions_to_exposures(positions, prices)
     alerts = risk.generate_alerts(exposures, settings)
     return RiskAlertsResult(alert_count=len(alerts), alerts=alerts, position_count=len(exposures))
+
+
+async def get_historical_var(
+    market_data: "PortfolioMarketDataSource",
+    positions: list[PositionPayload],
+    window_days: int = 30,
+    confidence: float = 0.95,
+) -> float:
+    """Compute Historical VaR from portfolio positions.
+
+    Args:
+        market_data: market data source for fetching price history
+        positions: list of position payloads
+        window_days: lookback window for price history (default 30 days)
+        confidence: confidence level (0.95 = 95%)
+
+    Returns:
+        VaR as positive float (loss amount)
+    """
+    if not positions:
+        return 0.0
+
+    # Compute portfolio value weights
+    total_value = sum(
+        float(pos.shares) * float(pos.average_cost_basis) for pos in positions
+    )
+    if total_value == 0:
+        return 0.0
+
+    weights = {
+        pos.ticker: float(pos.shares) * float(pos.average_cost_basis) / total_value
+        for pos in positions
+    }
+
+    # Fetch price history for each position
+    position_returns: dict[str, pd.Series] = {}
+    end_date = date.today()
+    start_date = end_date - timedelta(days=window_days)
+
+    for pos in positions:
+        history = await market_data.get_price_history(
+            pos.ticker, start_date, end_date
+        )
+        if history is None or len(history) < 10:
+            continue  # skip if insufficient data
+
+        # Compute daily returns
+        returns = history["Close"].pct_change().dropna()
+        if len(returns) > 0:
+            position_returns[pos.ticker] = returns
+
+    if not position_returns:
+        return 0.0
+
+    # Align returns and compute VaR
+    return risk.compute_historical_var(position_returns, weights, confidence)
+
+
+async def get_beta_exposure(
+    market_data: "PortfolioMarketDataSource",
+    positions: list[PositionPayload],
+) -> dict[str, Any]:
+    """Compute beta-weighted delta for portfolio.
+
+    Returns:
+        dict with keys:
+        - portfolio_beta: float, weighted average beta
+        - position_betas: dict[str, float], beta per position
+        - market_symbol: str, the market benchmark symbol used
+    """
+    if not positions:
+        return {
+            "portfolio_beta": 0.0,
+            "position_betas": {},
+            "market_symbol": "SPY",
+        }
+
+    # Compute portfolio value weights
+    total_value = sum(
+        float(pos.shares) * float(pos.average_cost_basis) for pos in positions
+    )
+    if total_value == 0:
+        return {
+            "portfolio_beta": 0.0,
+            "position_betas": {},
+            "market_symbol": "SPY",
+        }
+
+    weights = {
+        pos.ticker: float(pos.shares) * float(pos.average_cost_basis) / total_value
+        for pos in positions
+    }
+
+    # Fetch market (SPY) history - 90 days for beta calculation
+    end_date = date.today()
+    start_date = end_date - timedelta(days=90)
+
+    market_history = await market_data.get_price_history(
+        "SPY", start_date, end_date
+    )
+    if market_history is None or len(market_history) < 10:
+        return {
+            "portfolio_beta": 0.0,
+            "position_betas": {},
+            "market_symbol": "SPY",
+        }
+
+    market_returns = market_history["Close"].pct_change().dropna()
+
+    # Fetch position histories and compute betas
+    position_returns: dict[str, pd.Series] = {}
+    for pos in positions:
+        history = await market_data.get_price_history(
+            pos.ticker, start_date, end_date
+        )
+        if history is None or len(history) < 10:
+            continue
+
+        returns = history["Close"].pct_change().dropna()
+        if len(returns) > 0:
+            position_returns[pos.ticker] = returns
+
+    if not position_returns:
+        return {
+            "portfolio_beta": 0.0,
+            "position_betas": {},
+            "market_symbol": "SPY",
+        }
+
+    # Compute betas
+    betas = risk.compute_beta_weights(position_returns, market_returns)
+    portfolio_beta = risk.compute_portfolio_beta(betas, weights)
+
+    return {
+        "portfolio_beta": portfolio_beta,
+        "position_betas": betas,
+        "market_symbol": "SPY",
+    }
