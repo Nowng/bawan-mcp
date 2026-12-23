@@ -1035,7 +1035,7 @@ def register(register) -> None:
 ```
    (tools_risk.register 已由 tools.register 呼叫,所以 wiring 只需 configure。)
 
-3. `pyproject.toml` :82-85 layers 契約第一列:
+3. `pyproject.toml` "Bawan portfolio layers are forward-only" 契約 layers 第一列(依契約名稱定位,非行號;現為 :119):
 ```
 "bawan.portfolio.tools : bawan.portfolio.tools_journal : bawan.portfolio.tools_risk"
 ```
