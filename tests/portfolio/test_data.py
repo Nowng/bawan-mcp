@@ -6,7 +6,7 @@ SQLite database per test (via `platform.db.create_engine_from_settings` +
 """
 
 import uuid
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
@@ -35,7 +35,13 @@ from bawan.portfolio.data import (  # noqa: F401
     upsert_position,
 )
 from bawan.portfolio.ledger import add_shares, remove_shares
-from bawan.portfolio.types import COST_SCALE, SHARES_SCALE, PositionPayload
+from bawan.portfolio.types import (
+    COST_SCALE,
+    SHARES_SCALE,
+    PositionPayload,
+    RiskAlert,
+    RiskDashboard,
+)
 
 
 @pytest.fixture
@@ -534,3 +540,130 @@ def test_pf_risk_snapshots_columns(factory):
         "sector_concentration",
     }
     assert expected == cols
+
+
+# -- risk CRUD helpers (Task 3) ------------------------------------------------
+
+
+def _create_portfolio(session) -> uuid.UUID:
+    return get_or_create_portfolio(session, "default", "test")
+
+
+def _snapshot(**overrides):
+    base = {
+        "total_value": 10000.0,
+        "sector_concentration": {"Technology": 0.5, "Finance": 0.5},
+        "max_sector_pct": 0.5,
+        "portfolio_var_95": 100.0,
+        "portfolio_var_99": 180.0,
+        "total_pnl": 250.0,
+        "position_count": 2,
+    }
+    base.update(overrides)
+    return RiskDashboard(**base)
+
+
+def _alert(alert_type="concentration", severity="warning", target="Technology", **details):
+    return RiskAlert(
+        alert_type=alert_type,
+        severity=severity,
+        message=f"msg {target} {severity}",
+        details=details or {"sector": target},
+    )
+
+
+def test_insert_risk_snapshot_roundtrip(factory):
+    from bawan.portfolio.data import insert_risk_snapshot
+
+    with factory() as session:
+        pid = _create_portfolio(session)  # 用既有 helper 建 portfolio,取 id
+        snap_id = insert_risk_snapshot(session, pid, _snapshot())
+        session.commit()
+        row = session.execute(select(PF_RISK_SNAPSHOTS)).mappings().one()
+    assert str(row["id"]) == str(snap_id)
+    assert float(row["total_value"]) == 10000.0
+    assert row["sector_concentration"] == {"Technology": 0.5, "Finance": 0.5}
+    assert row["position_count"] == 2
+
+
+def test_upsert_risk_alerts_insert_then_update(factory):
+    from bawan.portfolio.data import upsert_risk_alerts
+
+    with factory() as session:
+        pid = _create_portfolio(session)
+        day = date(2026, 12, 23)
+        upserted, deduped = upsert_risk_alerts(session, pid, [_alert(severity="warning")], day)
+        session.commit()
+        assert upserted == 1 and deduped == 0
+        # 同日同 key 再 upsert → 更新不新增
+        upserted2, deduped2 = upsert_risk_alerts(session, pid, [_alert(severity="critical")], day)
+        session.commit()
+        assert upserted2 == 0 and deduped2 == 1
+        rows = session.execute(select(PF_RISK_ALERTS)).mappings().all()
+        assert len(rows) == 1
+        assert rows[0]["severity"] == "critical"
+
+
+def test_upsert_risk_alerts_ack_reset_only_on_escalation(factory):
+    from bawan.portfolio.data import upsert_risk_alerts
+
+    with factory() as session:
+        pid = _create_portfolio(session)
+        day = date(2026, 12, 23)
+        upsert_risk_alerts(session, pid, [_alert(severity="warning")], day)
+        # 手動 ack
+        from bawan.portfolio.data import acknowledge_alert
+
+        row_id = session.execute(select(PF_RISK_ALERTS.c.id)).scalar_one()
+        acknowledge_alert(session, row_id, "reviewer")
+        session.commit()
+        # warning→warning 再 upsert:ack 保持
+        upsert_risk_alerts(session, pid, [_alert(severity="warning")], day)
+        session.commit()
+        rec = session.execute(select(PF_RISK_ALERTS)).mappings().one()
+        assert rec["acknowledged_at"] is not None
+        # warning→critical 升級:ack 重置為 NULL
+        upsert_risk_alerts(session, pid, [_alert(severity="critical")], day)
+        session.commit()
+        rec = session.execute(select(PF_RISK_ALERTS)).mappings().one()
+        assert rec["acknowledged_at"] is None
+        assert rec["acknowledged_by"] is None
+
+
+def test_list_alert_history_filters(factory):
+    from bawan.portfolio.data import list_alert_history, upsert_risk_alerts
+
+    with factory() as session:
+        pid = _create_portfolio(session)
+        upsert_risk_alerts(session, pid, [_alert(alert_type="concentration")], date(2026, 12, 23))
+        upsert_risk_alerts(
+            session,
+            pid,
+            [_alert(alert_type="drawdown", target="AAPL", ticker="AAPL")],
+            date(2026, 12, 22),
+        )
+        session.commit()
+        all_rows = list_alert_history(session, portfolio_id=pid)
+        assert len(all_rows) == 2
+        only_23 = list_alert_history(session, portfolio_id=pid, date_from=date(2026, 12, 23))
+        assert len(only_23) == 1
+        only_conc = list_alert_history(session, portfolio_id=pid, alert_type="concentration")
+        assert len(only_conc) == 1
+
+
+def test_acknowledge_alert_sets_fields(factory):
+    from bawan.portfolio.data import acknowledge_alert, upsert_risk_alerts
+
+    with factory() as session:
+        pid = _create_portfolio(session)
+        upsert_risk_alerts(session, pid, [_alert()], date(2026, 12, 23))
+        row_id = session.execute(select(PF_RISK_ALERTS.c.id)).scalar_one()
+        rec = acknowledge_alert(session, row_id, "reviewer")
+        session.commit()
+        assert rec is not None
+        assert rec.acknowledged_by == "reviewer"
+        assert rec.acknowledged_at is not None
+        # 不存在的 id → None
+        import uuid as _uuid
+
+        assert acknowledge_alert(session, _uuid.uuid4(), "x") is None

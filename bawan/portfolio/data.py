@@ -30,7 +30,7 @@ Import adaptations per `bawan/p3b-porting-contract.md` §1; all other lines iden
 """
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import cast
 
@@ -59,7 +59,14 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from bawan.portfolio.types import COST_SCALE, SHARES_SCALE, PositionPayload
+from bawan.portfolio.types import (
+    COST_SCALE,
+    SHARES_SCALE,
+    PositionPayload,
+    RiskAlert,
+    RiskAlertRecord,
+    RiskDashboard,
+)
 
 METADATA = MetaData()
 
@@ -292,3 +299,157 @@ def clear_positions(session: Session, portfolio_id: uuid.UUID) -> int:
         session.execute(delete(PF_POSITIONS).where(PF_POSITIONS.c.portfolio_id == portfolio_id)),
     )
     return result.rowcount
+
+
+def _extract_target_key(details: dict) -> str:
+    """Derive a dedup target key from alert details; fall back to 'portfolio'."""
+    for key in ("ticker", "sector", "position_id"):
+        value = details.get(key)
+        if value:
+            return str(value)
+    return "portfolio"
+
+
+def insert_risk_snapshot(
+    session: Session, portfolio_id: uuid.UUID, snapshot: RiskDashboard
+) -> uuid.UUID:
+    snapshot_id = uuid.uuid4()
+    now = datetime.now(UTC)
+    session.execute(
+        insert(PF_RISK_SNAPSHOTS).values(
+            id=snapshot_id,
+            portfolio_id=portfolio_id,
+            captured_at=now,
+            total_value=snapshot.total_value,
+            max_sector_pct=snapshot.max_sector_pct,
+            portfolio_var_95=snapshot.portfolio_var_95,
+            portfolio_var_99=snapshot.portfolio_var_99,
+            total_pnl=snapshot.total_pnl,
+            position_count=snapshot.position_count,
+            sector_concentration=snapshot.sector_concentration,
+        )
+    )
+    return snapshot_id
+
+
+def upsert_risk_alerts(
+    session: Session,
+    portfolio_id: uuid.UUID,
+    alerts: list[RiskAlert],
+    alert_date: date,
+) -> tuple[int, int]:
+    """Returns (upserted, deduped) counts. Ack is reset only on warning→critical."""
+    now = datetime.now(UTC)
+    upserted = 0
+    deduped = 0
+    for alert in alerts:
+        target_key = _extract_target_key(alert.details)[:100]
+        existing = (
+            session.execute(
+                select(PF_RISK_ALERTS).where(
+                    PF_RISK_ALERTS.c.portfolio_id == portfolio_id,
+                    PF_RISK_ALERTS.c.alert_type == alert.alert_type,
+                    PF_RISK_ALERTS.c.target_key == target_key,
+                    PF_RISK_ALERTS.c.alert_date == alert_date,
+                )
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if existing is None:
+            session.execute(
+                insert(PF_RISK_ALERTS).values(
+                    id=uuid.uuid4(),
+                    portfolio_id=portfolio_id,
+                    alert_type=alert.alert_type,
+                    target_key=target_key,
+                    alert_date=alert_date,
+                    severity=alert.severity,
+                    message=alert.message,
+                    details=alert.details,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+            upserted += 1
+        else:
+            ack_reset = (
+                existing["acknowledged_at"] is not None
+                and existing["severity"] == "warning"
+                and alert.severity == "critical"
+            )
+            values = {
+                "severity": alert.severity,
+                "message": alert.message,
+                "details": alert.details,
+                "updated_at": now,
+            }
+            if ack_reset:
+                values["acknowledged_at"] = None
+                values["acknowledged_by"] = None
+            session.execute(
+                update(PF_RISK_ALERTS).where(PF_RISK_ALERTS.c.id == existing["id"]).values(**values)
+            )
+            deduped += 1
+    return upserted, deduped
+
+
+def _row_to_alert_record(row) -> RiskAlertRecord:
+    return RiskAlertRecord(
+        id=str(row["id"]),
+        portfolio_id=str(row["portfolio_id"]),
+        alert_type=row["alert_type"],
+        target_key=row["target_key"],
+        alert_date=row["alert_date"].isoformat(),
+        severity=row["severity"],
+        message=row["message"],
+        details=row["details"],
+        created_at=row["created_at"].isoformat(),
+        updated_at=row["updated_at"].isoformat(),
+        acknowledged_at=row["acknowledged_at"].isoformat() if row["acknowledged_at"] else None,
+        acknowledged_by=row["acknowledged_by"],
+    )
+
+
+def list_alert_history(
+    session: Session,
+    portfolio_id: uuid.UUID,
+    alert_type: str | None = None,
+    severity: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    unacked_only: bool = False,
+    limit: int = 50,
+) -> list[RiskAlertRecord]:
+    stmt = select(PF_RISK_ALERTS).where(PF_RISK_ALERTS.c.portfolio_id == portfolio_id)
+    if alert_type is not None:
+        stmt = stmt.where(PF_RISK_ALERTS.c.alert_type == alert_type)
+    if severity is not None:
+        stmt = stmt.where(PF_RISK_ALERTS.c.severity == severity)
+    if date_from is not None:
+        stmt = stmt.where(PF_RISK_ALERTS.c.alert_date >= date_from)
+    if date_to is not None:
+        stmt = stmt.where(PF_RISK_ALERTS.c.alert_date <= date_to)
+    if unacked_only:
+        stmt = stmt.where(PF_RISK_ALERTS.c.acknowledged_at.is_(None))
+    stmt = stmt.order_by(PF_RISK_ALERTS.c.alert_date.desc()).limit(limit)
+    return [_row_to_alert_record(row) for row in session.execute(stmt).mappings().all()]
+
+
+def acknowledge_alert(
+    session: Session, alert_id: uuid.UUID, acknowledged_by: str
+) -> RiskAlertRecord | None:
+    now = datetime.now(UTC)
+    result = session.execute(
+        update(PF_RISK_ALERTS)
+        .where(PF_RISK_ALERTS.c.id == alert_id)
+        .values(acknowledged_at=now, acknowledged_by=acknowledged_by, updated_at=now)
+    )
+    if result.rowcount == 0:
+        return None
+    row = (
+        session.execute(select(PF_RISK_ALERTS).where(PF_RISK_ALERTS.c.id == alert_id))
+        .mappings()
+        .one()
+    )
+    return _row_to_alert_record(row)
