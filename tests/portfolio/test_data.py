@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
-from sqlalchemy import Numeric, func, insert, select
+from sqlalchemy import Numeric, func, insert, inspect, select
 from sqlalchemy import delete as sa_delete
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
@@ -22,10 +22,12 @@ from bawan.platform.db import (
     ensure_schema,
     session_scope,
 )
-from bawan.portfolio.data import (
+from bawan.portfolio.data import (  # noqa: F401
     METADATA,
     PF_PORTFOLIOS,
     PF_POSITIONS,
+    PF_RISK_ALERTS,
+    PF_RISK_SNAPSHOTS,
     clear_positions,
     delete_position,
     get_or_create_portfolio,
@@ -498,3 +500,37 @@ def test_first_portfolio_creation_rolls_back_with_outer_transaction(factory):
             raise ValueError("abort")
     with session_scope(factory) as session:
         assert session.execute(select(PF_PORTFOLIOS)).all() == []
+
+
+# -- risk tables (Task 2) ------------------------------------------------------
+
+
+def test_risk_tables_registered(factory):
+    inspector = inspect(factory.kw["bind"])
+    tables = set(inspector.get_table_names())
+    assert "pf_risk_snapshots" in tables
+    assert "pf_risk_alerts" in tables
+
+
+def test_pf_risk_alerts_unique_constraint(factory):
+    inspector = inspect(factory.kw["bind"])
+    uniques = {tuple(u["column_names"]) for u in inspector.get_unique_constraints("pf_risk_alerts")}
+    assert ("portfolio_id", "alert_type", "target_key", "alert_date") in uniques
+
+
+def test_pf_risk_snapshots_columns(factory):
+    inspector = inspect(factory.kw["bind"])
+    cols = {c["name"] for c in inspector.get_columns("pf_risk_snapshots")}
+    expected = {
+        "id",
+        "portfolio_id",
+        "captured_at",
+        "total_value",
+        "max_sector_pct",
+        "portfolio_var_95",
+        "portfolio_var_99",
+        "total_pnl",
+        "position_count",
+        "sector_concentration",
+    }
+    assert expected == cols

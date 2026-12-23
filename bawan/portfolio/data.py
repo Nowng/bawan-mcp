@@ -35,10 +35,13 @@ from decimal import Decimal
 from typing import cast
 
 from sqlalchemy import (
+    JSON,
     Column,
     CursorResult,
+    Date,
     DateTime,
     ForeignKey,
+    Integer,
     MetaData,
     Numeric,
     String,
@@ -88,6 +91,57 @@ PF_POSITIONS = Table(
     Column("notes", Text, nullable=True),
     Column("sector", String(100), nullable=True),
     UniqueConstraint("portfolio_id", "ticker", name="pf_positions_portfolio_ticker_unique"),
+)
+
+PF_RISK_SNAPSHOTS = Table(
+    "pf_risk_snapshots",
+    METADATA,
+    Column("id", Uuid, primary_key=True, default=uuid.uuid4),
+    Column(
+        "portfolio_id",
+        Uuid,
+        ForeignKey("pf_portfolios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column("captured_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("total_value", Numeric(20, 4), nullable=False),
+    Column("max_sector_pct", Numeric(8, 4), nullable=False),
+    Column("portfolio_var_95", Numeric(20, 4), nullable=False),
+    Column("portfolio_var_99", Numeric(20, 4), nullable=False),
+    Column("total_pnl", Numeric(20, 4), nullable=False),
+    Column("position_count", Integer, nullable=False),
+    Column("sector_concentration", JSON, nullable=False),
+)
+
+PF_RISK_ALERTS = Table(
+    "pf_risk_alerts",
+    METADATA,
+    Column("id", Uuid, primary_key=True, default=uuid.uuid4),
+    Column(
+        "portfolio_id",
+        Uuid,
+        ForeignKey("pf_portfolios.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column("alert_type", String(50), nullable=False),
+    Column("target_key", String(100), nullable=False, server_default="portfolio"),
+    Column("alert_date", Date, nullable=False),
+    Column("severity", String(20), nullable=False),
+    Column("message", Text, nullable=False),
+    Column("details", JSON, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    Column("acknowledged_at", DateTime(timezone=True), nullable=True),
+    Column("acknowledged_by", String(100), nullable=True),
+    UniqueConstraint(
+        "portfolio_id",
+        "alert_type",
+        "target_key",
+        "alert_date",
+        name="uq_pf_risk_alerts_daily",
+    ),
 )
 
 
