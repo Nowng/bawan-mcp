@@ -306,6 +306,66 @@ async def portfolio_get_risk_alerts(
         return {"status": "error", "error": str(exc)}
 
 
+async def portfolio_get_historical_var(
+    user_id: str = "default",
+    portfolio_name: str = "My Portfolio",
+    window_days: int = 30,
+    confidence: float = 0.95,
+) -> dict[str, Any]:
+    """Compute Historical VaR for portfolio positions using price history.
+
+    Returns the Value at Risk (VaR) as a positive float representing potential loss.
+    """
+    try:
+        service = _require_service()
+        positions = await service.get_portfolio(user_id, portfolio_name)
+        if not positions:
+            return {
+                "status": "empty",
+                "message": f"No positions found in portfolio '{portfolio_name}'",
+                "portfolio_name": portfolio_name,
+            }
+
+        var = await service.get_historical_var(
+            positions, window_days, confidence
+        )
+        return {
+            "status": "success",
+            "portfolio_name": portfolio_name,
+            "historical_var": var,
+            "window_days": window_days,
+            "confidence": confidence,
+        }
+    except Exception as exc:
+        return {"status": "error", "error": str(exc)}
+
+
+async def portfolio_get_beta_exposure(
+    user_id: str = "default",
+    portfolio_name: str = "My Portfolio",
+) -> dict[str, Any]:
+    """Compute beta-weighted delta for portfolio positions against SPY benchmark.
+
+    Returns portfolio beta (weighted average) and per-position betas.
+    """
+    try:
+        service = _require_service()
+        positions = await service.get_portfolio(user_id, portfolio_name)
+        if not positions:
+            return {
+                "status": "empty",
+                "message": f"No positions found in portfolio '{portfolio_name}'",
+                "portfolio_name": portfolio_name,
+            }
+
+        result = await service.get_beta_exposure(positions)
+        result["status"] = "success"
+        result["portfolio_name"] = portfolio_name
+        return result
+    except Exception as exc:
+        return {"status": "error", "error": str(exc)}
+
+
 async def portfolio_watchlist_list() -> dict[str, Any]:
     """List saved watchlist IDs, names, and descriptions in creation order."""
     try:
@@ -477,6 +537,12 @@ def register(registrar: "ToolRegistrar") -> None:
         )
     for fn in _READ_ONLY_TOOLS:
         registrar.tool(name=fn.__name__, annotations=_READ_ONLY_ANNOTATIONS)(fn)
+    registrar.tool(name=portfolio_get_historical_var.__name__, annotations=_READ_ONLY_ANNOTATIONS)(
+        portfolio_get_historical_var
+    )
+    registrar.tool(name=portfolio_get_beta_exposure.__name__, annotations=_READ_ONLY_ANNOTATIONS)(
+        portfolio_get_beta_exposure
+    )
     registrar.tool(name=portfolio_add_position.__name__, annotations=_ADD_ANNOTATIONS)(
         portfolio_add_position
     )
