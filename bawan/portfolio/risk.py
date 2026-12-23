@@ -445,3 +445,109 @@ def classify_regime(
             "breadth": breadth_vote,
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# Historical VaR and Beta-weighted delta computation
+# ---------------------------------------------------------------------------
+
+
+def compute_historical_var(
+    position_returns: dict[str, pd.Series],
+    weights: dict[str, float],
+    confidence: float = 0.95,
+) -> float:
+    """Compute historical VaR from portfolio returns.
+
+    Args:
+        position_returns: symbol -> daily returns Series
+        weights: symbol -> portfolio weight (normalized to sum=1)
+        confidence: confidence level (0.95 = 95%)
+
+    Returns:
+        VaR as positive float (loss amount)
+    """
+    if not position_returns or not weights:
+        return 0.0
+
+    # Align all return series to common index
+    aligned = pd.DataFrame(position_returns)
+
+    # Compute weighted portfolio returns
+    portfolio_returns = sum(aligned[symbol] * weight for symbol, weight in weights.items())
+
+    # Historical VaR: (1 - confidence) percentile of returns
+    var_pct = portfolio_returns.quantile(1 - confidence)
+
+    # Return as positive loss (negate the percentile)
+    return abs(var_pct)
+
+
+def compute_beta_weights(
+    position_returns: dict[str, pd.Series],
+    market_returns: pd.Series,
+) -> dict[str, float]:
+    """Compute beta for each position relative to market.
+
+    Beta = Cov(stock, market) / Var(market)
+
+    Args:
+        position_returns: symbol -> daily returns Series
+        market_returns: market (SPY) daily returns Series
+
+    Returns:
+        {symbol: beta}, beta=None if insufficient data
+    """
+    if not position_returns:
+        return {}
+
+    market_var = market_returns.var()
+    if market_var == 0:
+        return dict.fromkeys(position_returns)
+
+    betas = {}
+    for symbol, returns in position_returns.items():
+        # Align series (inner join on common dates)
+        aligned = pd.concat([returns, market_returns], axis=1).dropna()
+
+        if len(aligned) < 10:  # minimum data requirement
+            betas[symbol] = None
+            continue
+
+        cov = aligned.cov().iloc[0, 1]
+        beta = cov / aligned.iloc[:, 1].var()
+        betas[symbol] = beta
+
+    return betas
+
+
+def compute_portfolio_beta(
+    betas: dict[str, float],
+    weights: dict[str, float],
+) -> float:
+    """Compute weighted average of position betas.
+
+    Args:
+        betas: {symbol: beta}, may contain None values
+        weights: {symbol: weight}
+
+    Returns:
+        Portfolio beta (weighted average, excluding None betas)
+    """
+    if not betas or not weights:
+        return 0.0
+
+    total_weight = 0.0
+    weighted_beta_sum = 0.0
+
+    for symbol, beta in betas.items():
+        if beta is None or symbol not in weights:
+            continue
+        weight = weights[symbol]
+        weighted_beta_sum += weight * beta
+        total_weight += weight
+
+    if total_weight == 0:
+        return 0.0
+
+    return weighted_beta_sum / total_weight
