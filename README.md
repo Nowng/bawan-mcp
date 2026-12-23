@@ -11,7 +11,7 @@
 本專案以**規格驅動（spec-driven）**方式開發：自兩個 MIT 授權上游專案（[TWSEMCPServer](https://github.com/twjackysu/TWStockMCPServer)、[maverick-mcp](https://github.com/wshobson/maverick-mcp)）以 wagui 規格 store 提取、確認規格後逐階段移植，並通過契約測試與雜湊驗證保持與參照行為等價（詳見 [§5 開發過程](#5-開發過程簡述wagui-規格驅動)）。
 
 - 版本：0.1.0｜執行環境：Python ≥ 3.12｜框架：FastMCP 4.1.3
-- 規模：**261 個 MCP 工具**、**13 個 prompt 範本**（9 個工具使用範本＋4 個工作流程 prompt；其中 `run_backtest_workflow`、`run_research_loop` 需 `[backtesting]` 選裝，未安裝時為 11 個）
+- 規模：**266 個 MCP 工具**、**13 個 prompt 範本**（9 個工具使用範本＋4 個工作流程 prompt；其中 `run_backtest_workflow`、`run_research_loop` 需 `[backtesting]` 選裝，未安裝時為 11 個）
 - 傳輸：stdio（預設）或 streamable HTTP（預設 `127.0.0.1:8003`，路徑 `/mcp`）
 
 ## 目錄
@@ -137,7 +137,7 @@ uv run python -m bawan.platform.app
 uv run python -m bawan.platform.app --transport http --port 8003 &
 curl http://127.0.0.1:8003/health        # → ok
 
-# 工具註冊探針（應列出 261 tools，無 warning）
+# 工具註冊探針（應列出 266 tools，無 warning）
 uv run python -c "from bawan.platform.server import build_server; \
 m = build_server(); print('ok', m.name)"
 ```
@@ -169,12 +169,12 @@ m = build_server(); print('ok', m.name)"
 
 ## 4. MCP 工具簡介
 
-### 分類總覽（261 個工具）
+### 分類總覽（266 個工具）
 
 | 分類 | 數量 | 內容與示例提問 |
 |---|---|---|
 | **市場資料** `market_data` | 146 | 上市/上櫃日收盤與歷史行情、個股日K/月K/年K、估值、融資融券、當沖統計、除權息、公司基本資料與董監、ESG、財務報表（MOPS 綜合損益/資產負債/現金流量）、月營收、股利分派、重大訊息、法說會、ETF（基本資料/月統計/成分股/淨值折溢價）、類股指數、權證、總體（景氣燈號、PMI、匯率）、盤中即時報價、**交易標的清單**（`market_data_list_symbols`：上市/上櫃可交易代碼）、**交易日感知價格歷史快取**（`market_data_get_price_history`/`_batch`：以 TWSE 交易日曆為基準、CAS 併發安全、SQLite 本地快取）。*"分析台積電最近走勢" / "鴻海近五年配息穩定嗎？" / "0050 現在溢價多少？"* |
-| **投資組合** `portfolio` | 22 | 自選股管理、交易日誌、風險分析、**組合優化**（選裝 extra `[portfolio-opt]`：`portfolio_optimize` — PyPortfolioOpt 最大 Sharif/最小波動/前沿/階層風險parity HRPOpt）。*"把我的持倉加進自選股" / "這五檔怎麼配權重最優？"* |
+| **投資組合** `portfolio` | 27 | 自選股管理、交易日誌、風險分析、**組合優化**（選裝 extra `[portfolio-opt]`：`portfolio_optimize` — PyPortfolioOpt 最大 Sharif/最小波動/前沿/階層風險parity HRPOpt）、**風險持久化**（快照儲存、警報歷史、確認機制）、**風險指標**（Historical VaR、Beta 暴露度）。*"把我的持倉加進自選股" / "這五檔怎麼配權重最優？" / "計算組合的 Historical VaR"* |
 | **期貨與選擇權** `derivatives` | 21 | 期交所期貨/選擇權每日行情、三大法人期權部位、大額交易人未沖銷部位、Put/Call Ratio、保證金統計；可回溯查詢；**選擇權 IV/Greeks**（Black-76 純 numpy pricer、無 scipy：`options_implied_volatility` 反解隱含波動率／`options_greeks` delta·gamma·vega·theta／`options_iv_surface` 單日全履約價 IV 曲面／`options_iv_surface_live` live-fetch 自動抓價）。*"台指期籌碼現在偏多還是偏空？" / "這口 TXO 選擇權的隱含波動率和 delta 多少？"* |
 | **籌碼面** `chips` | 12 | 上市/上櫃三大法人買賣超、融資融券、當沖、集保股權分散（大戶/散戶持股比例）、內部人持股異動。*"外資今天買超哪些股票？"* |
 | **選股** `screening` | 8 | 價值型/成長型篩選、同業比較。*"幫我找被低估的價值股"* |
@@ -224,7 +224,7 @@ bawan 不是手寫的重複實作，而是以 wagui spec store 為核心的**逆
 
 ### 階段史
 
-P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）→ twei 總經合併（同作者 MIT 專案 twei 的 15 支總經工具與同步堆疊移植為 `bawan/macro`，live 同步等價比對後凍存歸檔 twei repo）→ parallel-rtk 整合（2026-12-22：A1–A5 工具整合＋B1–B4 RD-Agent 研究循環；254→261 tools、12→13 prompts；ledger `../bawan/2026-12-22-bawan-rtk-integration-ledger.md`）。
+P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）→ twei 總經合併（同作者 MIT 專案 twei 的 15 支總經工具與同步堆疊移植為 `bawan/macro`，live 同步等價比對後凍存歸檔 twei repo）→ parallel-rtk 整合（2026-12-22：A1–A5 工具整合＋B1–B4 RD-Agent 研究循環；254→261 tools、12→13 prompts；ledger `../bawan/2026-12-22-bawan-rtk-integration-ledger.md`）→ portfolio risk persistence（2026-12-23：快照儲存、警報歷史、確認機制；261→264 tools）→ risk metrics enhancement（2026-12-23：Historical VaR、Beta 暴露度計算；264→266 tools）。
 
 ### 變更管理（範例）
 

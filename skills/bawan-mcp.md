@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **261 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **266 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析與排程。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -40,7 +40,7 @@ bawan 是台股股市 MCP 伺服器，提供 **261 支**工具，涵蓋行情、
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 20 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks |
 | 10 | 選股與技術分析 | 15 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
-| 11 | 投資組合管理 | 22 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra） |
+| 11 | 投資組合管理 | 27 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度） |
 | 12 | 回測引擎 | 14 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals` |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
@@ -141,7 +141,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（261 支，依分類）
+# 工具型錄（266 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1698,7 +1698,7 @@ TA-Lib 函數名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"
 
 回傳 `{"status": "success", "symbol", "freq", "count", "bars": [{date, open, high, low, close, volume}, ...]}`（`symbol` 會轉大寫）；失敗回傳 `{"status": "error", "error": "..."}`。
 
-## 11. 投資組合管理（22 支）
+## 11. 投資組合管理（27 支）
 
 建立與管理投資組合：持倉、損益、再平衡、交易記錄（22 支，前綴 portfolio_）。
 
@@ -1854,6 +1854,70 @@ ATR-based position sizing/stop/target for `ticker`, plus an existing-position bl
 - `risk_level`（float，預設 50.0）
 - `user_id`（str，預設 'default'）
 - `portfolio_name`（str，預設 'My Portfolio'）
+
+### portfolio_risk_snapshot_save
+
+Save a risk dashboard snapshot for a portfolio. Records current risk metrics (VaR, sector concentration, etc.) to local SQLite for historical tracking.
+
+- `portfolio_id`（str，必填）：Portfolio identifier
+- `dashboard`（RiskDashboard，必填）：Risk dashboard object from `portfolio_get_risk_dashboard`
+
+回傳 UUID of the saved snapshot.
+
+### portfolio_risk_alerts_list
+
+List historical risk alerts for a portfolio. Alerts are generated when risk thresholds are exceeded (e.g., sector concentration > 30%).
+
+- `portfolio_id`（str，必填）：Portfolio identifier
+- `alert_type`（?）：Filter by alert type (e.g., "sector_concentration", "var_exceeded")
+- `severity`（?）：Filter by severity ("warning" or "critical")
+- `date_from`（?）：Start date filter (YYYY-MM-DD)
+- `date_to`（?）：End date filter (YYYY-MM-DD)
+- `unacked_only`（bool，預設 False）：Only return unacknowledged alerts
+- `limit`（int，預設 50）：Maximum number of alerts to return
+
+回傳 list of `RiskAlertRecord` objects with alert details and timestamps.
+
+### portfolio_risk_alert_acknowledge
+
+Acknowledge a specific risk alert. Acknowledged alerts are excluded from `unacked_only` filters.
+
+- `alert_id`（uuid，必填）：Alert UUID to acknowledge
+- `acknowledged_by`（str，必填）：Name/ID of the person acknowledging the alert
+
+回傳 acknowledged `RiskAlertRecord` or None if alert not found.
+
+### portfolio_get_historical_var
+
+計算投資組合的歷史 VaR (Value at Risk)。使用百分位數法從實際報酬分布計算，支援自訂時間窗口（日/週/月）。
+
+- `market_data`（PortfolioMarketDataSource，必填）：市場數據來源
+- `positions`（list[PositionPayload]，必填）：持倉清單
+- `window`（str，預設 'month'）：計算窗口 'day'（1日）/'week'（5日）/'month'（21日）
+- `confidence`（float，預設 0.95）：信心水平（0.95 = 95% VaR）
+
+回傳 dict 包含：
+- `var_amount`：VaR 金額（相對於組合總價值）
+- `var_pct`：VaR 百分比
+- `confidence`：使用的信心水平
+- `window`：計算窗口
+- `portfolio_value`：組合總價值
+
+### portfolio_get_beta_exposure
+
+計算投資組合中每檔股票的 Beta 值和 Beta 暴露度。Beta 衡量相對於市場基準（TAIEX 或 SPY）的波動敏感度。
+
+- `market_data`（PortfolioMarketDataSource，必填）：市場數據來源
+- `positions`（list[PositionPayload]，必填）：持倉清單
+- `benchmark`（str，預設 'TAIEX'）：基準指數 'TAIEX'（內建，免費）或 'SPY'（需 yfinance）
+
+回傳 dict 包含：
+- `portfolio_beta`：加權平均組合 Beta
+- `exposures`：每檔股票的 Beta 暴露度清單，包含 ticker、beta、exposure_pct、weight
+- `benchmark`：使用的基準指數
+- `calculation_date`：計算日期
+
+**注意**：SPY 基準需要安裝 yfinance 依賴（`uv sync --extra market_data`）；TAIEX 為預設且內建支援。
 
 ### portfolio_watchlist_add
 
