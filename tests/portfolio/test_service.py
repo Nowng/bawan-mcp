@@ -8,12 +8,13 @@ partial-failure paths.
 
 import logging
 import math
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import numpy as np
 import pandas as pd
 import pytest
+from sqlalchemy import select
 
 from bawan.market_data.types import (
     CompanyInfo,
@@ -23,10 +24,12 @@ from bawan.market_data.types import (
     TradingStats,
 )
 from bawan.platform.config import DatabaseSettings
-from bawan.platform.db import create_engine_from_settings
+from bawan.platform.db import create_engine_from_settings, ensure_schema
 from bawan.portfolio.config import PortfolioSettings
+from bawan.portfolio.data import METADATA, PF_RISK_ALERTS, PF_RISK_SNAPSHOTS
 from bawan.portfolio.ledger import position_value
 from bawan.portfolio.service import PortfolioService
+from bawan.portfolio.types import AlertHistoryResult
 
 
 def _engine(tmp_path):
@@ -1059,6 +1062,147 @@ async def test_get_risk_alerts_empty_portfolio_reports_zero_position_count(tmp_p
     assert result.position_count == 0
     assert result.alert_count == 0
     assert result.alerts == []
+
+
+# ---------------------------------------------------------------------------
+# risk persistence: save_risk_snapshot / get_alert_history /
+# acknowledge_risk_alert
+# ---------------------------------------------------------------------------
+
+
+def _risk_service(tmp_path, market_data=None) -> PortfolioService:
+    settings = DatabaseSettings(url=f"sqlite:///{tmp_path}/risk.db", use_pooling=True)
+    engine = create_engine_from_settings(settings)
+    ensure_schema(engine, METADATA)
+    return PortfolioService(
+        engine, market_data if market_data is not None else StubMarketData()
+    )
+
+
+async def test_save_risk_snapshot_persists_row(tmp_path):
+    service = _risk_service(tmp_path, market_data=StubMarketData(quotes={"AAPL": 150.0}))
+    await service.add_position(
+        user_id="default",
+        portfolio_name="default",
+        ticker="AAPL",
+        shares=Decimal("10"),
+        price=Decimal("100"),
+    )
+
+    result = await service.save_risk_snapshot(user_id="default", portfolio_name="default")
+
+    assert result.position_count == 1
+    assert result.snapshot_id
+    with service._session_factory() as session:
+        rows = session.execute(select(PF_RISK_SNAPSHOTS)).mappings().all()
+    assert len(rows) == 1
+
+
+async def test_save_risk_snapshot_appends_but_alerts_dedupe(tmp_path):
+    """同日兩筆 snapshot 各自 append(append-only);同 alert 同日去重。"""
+    service = _risk_service(
+        tmp_path,
+        market_data=StubMarketData(quotes={"AAPL": 150.0}, sectors={"AAPL": "Technology"}),
+    )
+    await service.add_position(
+        user_id="default",
+        portfolio_name="default",
+        ticker="AAPL",
+        shares=Decimal("10"),
+        price=Decimal("100"),
+    )
+
+    first = await service.save_risk_snapshot(user_id="default", portfolio_name="default")
+    second = await service.save_risk_snapshot(user_id="default", portfolio_name="default")
+
+    assert first.alerts_upserted == 2  # concentration + sizing
+    assert first.alerts_deduped == 0
+    assert second.alerts_upserted == 0
+    assert second.alerts_deduped >= first.alerts_upserted
+
+    with service._session_factory() as session:
+        snapshots = session.execute(select(PF_RISK_SNAPSHOTS)).mappings().all()
+        alerts = session.execute(select(PF_RISK_ALERTS)).mappings().all()
+    assert len(snapshots) == 2
+    assert len(alerts) == 2  # unique per (alert_type, target_key, alert_date)
+
+
+async def test_get_alert_history_via_service(tmp_path):
+    service = _risk_service(
+        tmp_path,
+        market_data=StubMarketData(quotes={"AAPL": 150.0}, sectors={"AAPL": "Technology"}),
+    )
+    await service.add_position(
+        user_id="default",
+        portfolio_name="default",
+        ticker="AAPL",
+        shares=Decimal("10"),
+        price=Decimal("100"),
+    )
+    await service.save_risk_snapshot(user_id="default", portfolio_name="default")
+
+    result = await service.get_alert_history("default", "default")
+    assert isinstance(result, AlertHistoryResult)
+    assert result.alert_count == len(result.alerts) == 2
+
+    by_type = await service.get_alert_history("default", "default", alert_type="concentration")
+    assert by_type.alert_count == 1
+    assert by_type.alerts[0].alert_type == "concentration"
+
+    by_severity = await service.get_alert_history("default", "default", severity="critical")
+    assert by_severity.alert_count == 1
+
+    today = date.today()
+    in_range = await service.get_alert_history(
+        "default", "default", date_from=today, date_to=today
+    )
+    assert in_range.alert_count == 2
+    out_of_range = await service.get_alert_history(
+        "default", "default", date_from=today + timedelta(days=1)
+    )
+    assert out_of_range.alert_count == 0
+
+    limited = await service.get_alert_history("default", "default", limit=1)
+    assert limited.alert_count == 1
+
+    unacked = await service.get_alert_history("default", "default", unacked_only=True)
+    assert unacked.alert_count == 2
+
+
+async def test_acknowledge_risk_alert_via_service(tmp_path):
+    import uuid
+
+    service = _risk_service(
+        tmp_path,
+        market_data=StubMarketData(quotes={"AAPL": 150.0}, sectors={"AAPL": "Technology"}),
+    )
+    await service.add_position(
+        user_id="default",
+        portfolio_name="default",
+        ticker="AAPL",
+        shares=Decimal("10"),
+        price=Decimal("100"),
+    )
+    await service.save_risk_snapshot(user_id="default", portfolio_name="default")
+
+    history = await service.get_alert_history("default", "default")
+    assert history.alert_count == 2
+    first_id = history.alerts[0].id
+
+    rec = await service.acknowledge_risk_alert("default", "default", first_id, "reviewer")
+    assert rec is not None
+    assert rec.id == first_id
+    assert rec.acknowledged_by == "reviewer"
+    assert rec.acknowledged_at is not None
+
+    unacked = await service.get_alert_history("default", "default", unacked_only=True)
+    assert unacked.alert_count == 1
+    assert all(a.id != first_id for a in unacked.alerts)
+
+    missing = await service.acknowledge_risk_alert(
+        "default", "default", str(uuid.uuid4()), "reviewer"
+    )
+    assert missing is None
 
 
 # ---------------------------------------------------------------------------
