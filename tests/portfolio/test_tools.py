@@ -1405,6 +1405,8 @@ _EXPECTED_TOOL_NAMES = {
     "portfolio_risk_snapshot_save",
     "portfolio_risk_alerts_list",
     "portfolio_risk_alert_acknowledge",
+    "portfolio_get_historical_var",
+    "portfolio_get_beta_exposure",
 }
 
 _READ_ONLY_NAMES = {
@@ -1423,6 +1425,8 @@ _READ_ONLY_NAMES = {
     "portfolio_journal_review",
     "portfolio_get_strategy_performance",
     "portfolio_risk_alerts_list",
+    "portfolio_get_historical_var",
+    "portfolio_get_beta_exposure",
 }
 
 

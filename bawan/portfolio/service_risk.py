@@ -3,9 +3,10 @@ package's 500-line file-size cap (`tests/structure/test_harness_rules.py`).
 
 Same layer as `service.py` in the layers contract (`service : service_risk`
 -- non-independent, each may import the other) and follows the same shape:
-this module owns the risk-specific I/O sequencing (SPY history for regime
-detection) while `PortfolioService` does its own position/price reads and
-passes the results in here, so `risk.py` stays pure either way.
+this module owns the risk-specific I/O sequencing (market index history for
+regime detection and beta calculation) while `PortfolioService` does its own
+position/price reads and passes the results in here, so `risk.py` stays pure
+either way.
 
 Ports `maverick/portfolio/service_risk.py` verbatim (spec node `bawan.portfolio.service-risk`).
 Import adaptations per `bawan/p3b-porting-contract.md` §1; all other lines identical.
@@ -13,7 +14,7 @@ Import adaptations per `bawan/p3b-porting-contract.md` §1; all other lines iden
 
 from datetime import date, timedelta
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import pandas as pd
 
@@ -205,20 +206,26 @@ async def get_historical_var(
 async def get_beta_exposure(
     market_data: "PortfolioMarketDataSource",
     positions: list[PositionPayload],
+    benchmark: Literal["TAIEX", "SPY"] = "TAIEX",
 ) -> dict[str, Any]:
     """Compute beta-weighted delta for portfolio.
+
+    Args:
+        market_data: market data source for fetching price history
+        positions: list of position payloads
+        benchmark: "TAIEX" (default, 台股加權指數) or "SPY" (美股 S&P 500)
 
     Returns:
         dict with keys:
         - portfolio_beta: float, weighted average beta
         - position_betas: dict[str, float], beta per position
-        - market_symbol: str, the market benchmark symbol used
+        - benchmark: str, the benchmark symbol used ("TAIEX" or "SPY")
     """
     if not positions:
         return {
             "portfolio_beta": 0.0,
             "position_betas": {},
-            "market_symbol": "SPY",
+            "benchmark": benchmark,
         }
 
     # Compute portfolio value weights
@@ -229,7 +236,7 @@ async def get_beta_exposure(
         return {
             "portfolio_beta": 0.0,
             "position_betas": {},
-            "market_symbol": "SPY",
+            "benchmark": benchmark,
         }
 
     weights = {
@@ -237,18 +244,21 @@ async def get_beta_exposure(
         for pos in positions
     }
 
-    # Fetch market (SPY) history - 90 days for beta calculation
+    # Fetch benchmark history
     end_date = date.today()
     start_date = end_date - timedelta(days=90)
 
-    market_history = await market_data.get_price_history(
-        "SPY", start_date, end_date
-    )
+    if benchmark == "TAIEX":
+        market_history = await _fetch_taiex_history(start_date, end_date)
+    else:
+        # SPY via yfinance or market_data source
+        market_history = await _fetch_spy_history(market_data, start_date, end_date)
+
     if market_history is None or len(market_history) < 10:
         return {
             "portfolio_beta": 0.0,
             "position_betas": {},
-            "market_symbol": "SPY",
+            "benchmark": benchmark,
         }
 
     market_returns = market_history["Close"].pct_change().dropna()
@@ -270,7 +280,7 @@ async def get_beta_exposure(
         return {
             "portfolio_beta": 0.0,
             "position_betas": {},
-            "market_symbol": "SPY",
+            "benchmark": benchmark,
         }
 
     # Compute betas
@@ -280,5 +290,83 @@ async def get_beta_exposure(
     return {
         "portfolio_beta": portfolio_beta,
         "position_betas": betas,
-        "market_symbol": "SPY",
+        "benchmark": benchmark,
     }
+
+
+async def _fetch_taiex_history(start_date: date, end_date: date) -> pd.DataFrame | None:
+    """Fetch TAIEX (加權指數) history and convert to DataFrame.
+    
+    Returns DataFrame with columns: Open, High, Low, Close and DatetimeIndex.
+    """
+    try:
+        from bawan.sources.twse.mi_5mins_hist import taiex_history
+        from bawan.platform.api_client import TWSEAPIClient
+        
+        client = TWSEAPIClient.get_instance()
+        
+        # Fetch history for each month in the range
+        all_days = []
+        current = start_date
+        while current <= end_date:
+            date_str = current.strftime("%Y%m%d") + "01"  # First day of month
+            month_data = taiex_history(client, date_str)
+            if month_data and month_data.days:
+                for day in month_data.days:
+                    if start_date <= day.day <= end_date:
+                        all_days.append({
+                            "date": day.day,
+                            "open": float(day.open) if day.open else None,
+                            "high": float(day.high) if day.high else None,
+                            "low": float(day.low) if day.low else None,
+                            "close": float(day.close) if day.close else None,
+                        })
+            # Move to next month
+            if current.month == 12:
+                current = current.replace(year=current.year + 1, month=1)
+            else:
+                current = current.replace(month=current.month + 1)
+        
+        if not all_days:
+            return None
+        
+        # Convert to DataFrame
+        df = pd.DataFrame(all_days)
+        df["date"] = pd.to_datetime(df["date"])
+        df.set_index("date", inplace=True)
+        df.sort_index(inplace=True)
+        
+        return df
+    except Exception as e:
+        logger.warning("portfolio: failed to fetch TAIEX history: %s", e)
+        return None
+
+
+async def _fetch_spy_history(
+    market_data: "PortfolioMarketDataSource", start_date: date, end_date: date
+) -> pd.DataFrame | None:
+    """Fetch SPY history via yfinance.
+    
+    Returns DataFrame with columns: Open, High, Low, Close and DatetimeIndex.
+    """
+    try:
+        import yfinance as yf
+        
+        # Convert dates to string format for yfinance
+        start_str = start_date.strftime("%Y-%m-%d")
+        end_str = (end_date + timedelta(days=1)).strftime("%Y-%m-%d")  # yfinance end is exclusive
+        
+        # Fetch SPY data
+        spy = yf.Ticker("SPY")
+        df = spy.history(start=start_str, end=end_str)
+        
+        if df.empty:
+            return None
+        
+        # Standardize column names to match expected format
+        df.columns = [col.title() for col in df.columns]
+        
+        return df
+    except Exception as e:
+        logger.warning("portfolio: failed to fetch SPY history via yfinance: %s", e)
+        return None

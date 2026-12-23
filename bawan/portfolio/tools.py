@@ -343,8 +343,14 @@ async def portfolio_get_historical_var(
 async def portfolio_get_beta_exposure(
     user_id: str = "default",
     portfolio_name: str = "My Portfolio",
+    benchmark: str = "TAIEX",
 ) -> dict[str, Any]:
-    """Compute beta-weighted delta for portfolio positions against SPY benchmark.
+    """Compute beta-weighted delta for portfolio positions.
+
+    Args:
+        user_id: user identifier
+        portfolio_name: portfolio name
+        benchmark: "TAIEX" (default, 台股加權指數) or "SPY" (美股 S&P 500)
 
     Returns portfolio beta (weighted average) and per-position betas.
     """
@@ -358,7 +364,7 @@ async def portfolio_get_beta_exposure(
                 "portfolio_name": portfolio_name,
             }
 
-        result = await service.get_beta_exposure(positions)
+        result = await service.get_beta_exposure(positions, benchmark)
         result["status"] = "success"
         result["portfolio_name"] = portfolio_name
         return result

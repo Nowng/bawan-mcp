@@ -48,6 +48,7 @@ indicators = ["TA-Lib>=0.8.4"]
 # Phase 2b: PyPortfolioOpt portfolio optimization (bawan.portfolio.optimizer,
 # plan §2B). Optional by design: portfolio.tools keeps the availability
 # contract — zero optimizer tools registered (with one clear warning) when
+market_data = ["yfinance>=0.2.63"]
 # this extra is absent.
 # scipy<1.18: pypfopt 1.6.0（含 GitHub master 0186e70）的 HRP 使用
 # scipy.cluster.hierarchy._LINKAGE_METHODS 私有常數，scipy 1.18 已移除；
