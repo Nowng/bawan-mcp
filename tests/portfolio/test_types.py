@@ -830,3 +830,49 @@ def test_strategy_performance_payload_allows_infinite_profit_factor():
         profit_factor=float("inf"),
     )
     assert perf.profit_factor == float("inf")
+
+
+def test_risk_snapshot_saved_defaults():
+    from bawan.portfolio.types import RiskSnapshotSaved
+
+    snap = RiskSnapshotSaved(
+        snapshot_id="uuid-1",
+        captured_at="2026-12-23T15:00:00+00:00",
+        total_value=1000.0,
+        max_sector_pct=0.35,
+        portfolio_var_95=12.5,
+        portfolio_var_99=20.0,
+        total_pnl=50.0,
+        position_count=3,
+        alerts_upserted=2,
+        alerts_deduped=1,
+    )
+    assert snap.snapshot_id == "uuid-1"
+    assert snap.alerts_deduped == 1
+
+
+def test_risk_alert_record_optional_ack():
+    from bawan.portfolio.types import RiskAlertRecord
+
+    rec = RiskAlertRecord(
+        id="uuid-2",
+        portfolio_id="uuid-1",
+        alert_type="concentration",
+        target_key="Technology",
+        alert_date="2026-12-23",
+        severity="warning",
+        message="Sector 'Technology' represents 35.0% ...",
+        details={"sector": "Technology", "pct": 0.35},
+        created_at="2026-12-23T15:00:00+00:00",
+        updated_at="2026-12-23T15:00:00+00:00",
+    )
+    assert rec.acknowledged_at is None
+    assert rec.acknowledged_by is None
+
+
+def test_alert_history_result_carries_list():
+    from bawan.portfolio.types import AlertHistoryResult
+
+    result = AlertHistoryResult(alert_count=0, alerts=[])
+    assert result.alert_count == 0
+    assert result.alerts == []

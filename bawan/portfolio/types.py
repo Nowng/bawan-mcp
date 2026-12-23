@@ -174,6 +174,48 @@ class RiskAlertsResult(BaseModel):
     position_count: int
 
 
+# bawan addition: risk persistence models, not in upstream maverick
+
+
+class RiskSnapshotSaved(BaseModel):
+    """Result of persisting one risk snapshot (bawan addition)."""
+
+    snapshot_id: str
+    captured_at: str
+    total_value: float
+    max_sector_pct: float
+    portfolio_var_95: float
+    portfolio_var_99: float
+    total_pnl: float
+    position_count: int
+    alerts_upserted: int
+    alerts_deduped: int
+
+
+class RiskAlertRecord(BaseModel):
+    """One persisted pf_risk_alerts row (bawan addition)."""
+
+    id: str
+    portfolio_id: str
+    alert_type: str
+    target_key: str
+    alert_date: str
+    severity: str
+    message: str
+    details: dict[str, Any]
+    created_at: str
+    updated_at: str
+    acknowledged_at: str | None = None
+    acknowledged_by: str | None = None
+
+
+class AlertHistoryResult(BaseModel):
+    """Carrier for alert history queries (bawan addition)."""
+
+    alert_count: int
+    alerts: list[RiskAlertRecord]
+
+
 class WatchlistPayload(BaseModel):
     """A named watchlist row (`watchlists` table)."""
 
