@@ -41,7 +41,8 @@
 | `technical` | 技術指標（MA、KD、RSI、MACD、布林通道等，由還原權息價格序列計算） |
 | `screening` | 價值/成長選股、同業比較 |
 | `research` | 深度研究（deep research）agent：新聞／sentiment 聚合分析，需選裝 extra |
-| `backtest` | 回測引擎與策略（需選裝 extra） |
+| `research_loop` | RD-Agent 式研究循環：實驗 ledger 登記／狀態推進／發現記錄（本地 SQLite，4 支工具）；策略假說→回測／factor 評估→發現的封閉循環 |
+| `backtest` | 回測引擎與策略（含 HTML 圖表報告、信號表匯出；需選裝 extra） |
 | `portfolio` | 自選股、交易日誌、風險分析 |
 | `macro` | 總經資料（twei 合併）：7 官方來源本地 SQLite 快取（央行/國發會/內政部/關稅署…），景氣儀表板、出口動能、利率曲線、信用條件、市場估值/情緒、總經查詢（15 支工具） |
 | `platform` | 伺服器組裝、HTTP 用戶端、快取、分頁、錯誤處理、registry |
@@ -49,7 +50,7 @@
 ### 設計原則
 
 - **唯讀、冪等**：所有工具標註 MCP `ToolAnnotations`（read-only / non-destructive / idempotent / open-world），client 可安全平行呼叫。
-- **分層契約**：以 import-linter 強制領域分層（forward-only layers、領域間 forbidden imports），8 條契約全綠。
+- **分層契約**：以 import-linter 強制領域分層（forward-only layers、領域間 forbidden imports），13 條契約全綠。
 - **可選依賴降級**：`research`／`backtesting` 為選裝 extra；未安裝時對應工具以「零註冊＋一行 warning」降級，不影響其餘 200+ 工具。
 - **錯誤中文化**：參數錯誤回覆中文提示（沿自上游行為契約）。
 
@@ -90,6 +91,10 @@ client 設定指向 `http://127.0.0.1:8003/mcp`；健康檢查：`curl http://12
 
 > 上游專案的公開示範（VS Code Copilot、Gemini CLI）同樣適用：只要 client 支援 MCP 的 tools/prompts 即可。
 
+### 附隨 skills（agent playbooks）
+
+倉庫 `skills/` 附 8 份 playbook，讀者為小型語言模型：`bawan-mcp.md`（唯一工具界面型錄）＋7 份分析工作流程（個股技術面、大盤、總經、基本面、選擇權、市場情緒、研究循環）。接 LLM agent 時建議將 `bawan-mcp.md` 載入 system prompt，並依任務類型載入對應 playbook；研究循環流程見 `bawan-research-loop.md`（假說登記→回測→factor 評估→發現記錄）。
+
 ---
 
 ## 3. 安裝說明
@@ -107,7 +112,7 @@ cd bawan-mcp
 uv sync                      # 自動建立 .venv 並安裝全部依賴
 # 選裝領域（依需要）：
 uv sync --extra research     # 研究 agent（langchain/langgraph）
-uv sync --extra backtesting  # 回測（vectorbt/scikit-learn）
+uv sync --extra backtesting  # 回測（vectorbt/scikit-learn/jinja2 報告；plotly 經 vectorbt 引入）
 uv sync --extra dev          # 開發工具（pytest/ruff/import-linter）
 ```
 
@@ -214,12 +219,12 @@ bawan 不是手寫的重複實作，而是以 wagui spec store 為核心的**逆
 2. **規格提取（mine）**：由事實生成 EARS 格式的需求節點（event-when-system-then 語法）；每個節點**必須引用來源**：檔案路徑＋行號範圍＋內容 sha256 digest，無效引用將被驗證程序 reject。
 3. **人工確認門（confirm gate）**：規格節點經引用驗證（citations pass）後進入 review queue，由維護者逐項 confirm/reject；reject 的回到 rework pool。目前 store 共 266 個節點（258 requirement＋6 design-decision＋2 impl-note），全部 confirmed。
 4. **實作（implement）**：每個實作階段先寫 plan（任務分解）→ TDD（先紅後綠的契約測試）→ 移植；對「簡單工具」以工廠 spec 宣告式註冊，保持與上游逐字等價。
-5. **gates 驗證**：預設測試 suite（約 2900 項，排除 live API）、integration live sweep（實際介接上游 API，最近一次 213/213 全綠）、import-linter 分層契約（8 kept / 0 broken）、ruff lint（僅 changed 路徑）。
+5. **gates 驗證**：預設測試 suite（約 3400 項，排除 live API）、integration live sweep（實際介接上游 API，最近一次 213/213 全綠）、import-linter 分層契約（13 kept / 0 broken）、ruff lint（僅 changed 路徑）。
 6. **ledger 與報告**：每個階段的決策、偏離（deviation）與裁示（ruling）記錄於 ledger；完成後產出 verification report 與 FEATURE-MAP 更新，並以 conventional commit 入庫。
 
 ### 階段史
 
-P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）→ twei 總經合併（同作者 MIT 專案 twei 的 15 支總經工具與同步堆疊移植為 `bawan/macro`，live 同步等價比對後凍存歸檔 twei repo）。
+P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）→ twei 總經合併（同作者 MIT 專案 twei 的 15 支總經工具與同步堆疊移植為 `bawan/macro`，live 同步等價比對後凍存歸檔 twei repo）→ parallel-rtk 整合（2026-12-22：A1–A5 工具整合＋B1–B4 RD-Agent 研究循環；254→261 tools、12→13 prompts；ledger `../bawan/2026-12-22-bawan-rtk-integration-ledger.md`）。
 
 ### 變更管理（範例）
 
@@ -254,6 +259,7 @@ bawan 為獨立專案，但含自兩個 **MIT 授權**上游專案移植/改作�
 - **TWSEMCPServer（TWStockMCPServer）** — Copyright (c) 2024–2025 TWStockMCPServer Contributors — [MIT License](https://github.com/twjackysu/TWStockMCPServer)
 - **MaverickMCP（maverick-mcp）** — Copyright (c) 2024 — [MIT License](https://github.com/wshobson/maverick-mcp)
 - **twei** — Copyright (c) 2026 Nowng — [MIT License](https://github.com/nowng/twei)（總經 MCP server；以 copy＋attribution 方式合併為 `bawan/macro`，原 repo 凍存歸檔，git history 保留於工作區）
+- **parallel-rtk** — MIT License（pyproject 宣告；向量化回測工具鏈，clean-room 重實作、參照 vectorbt 語義）——2026-12-22 整合移植來源（A1–A5 工具＋B1–B4 研究循環設計參照；symbols SQL／signals helpers／report 模板 verbatim 或改作移植）
 
 ### 本專案授權
 
