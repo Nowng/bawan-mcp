@@ -1,6 +1,7 @@
 """Tests for maverick.portfolio.tools."""
 
 import json
+import uuid
 from decimal import Decimal
 from typing import Any
 
@@ -8,9 +9,10 @@ import pytest
 from fastmcp import Client, FastMCP
 
 from bawan.platform.registry import ToolRegistrar
-from bawan.portfolio import tools
+from bawan.portfolio import tools, tools_risk
 from bawan.portfolio.config import PortfolioSettings
 from bawan.portfolio.types import (
+    AlertHistoryResult,
     ComparisonResult,
     CorrelationResult,
     JournalEntryPayload,
@@ -24,9 +26,11 @@ from bawan.portfolio.types import (
     RegimeAdjustedSizing,
     RemoveResult,
     RiskAlert,
+    RiskAlertRecord,
     RiskAlertsResult,
     RiskAnalysis,
     RiskDashboard,
+    RiskSnapshotSaved,
     StrategyPerformancePayload,
     WatchlistBrief,
     WatchlistBriefItem,
@@ -48,6 +52,7 @@ def _reset_service_globals():
     """
     yield
     tools.configure(None)  # ty: ignore[invalid-argument-type]  # D6: reset to unconfigured
+    tools_risk.configure(None)  # ty: ignore[invalid-argument-type]  # D6: reset to unconfigured
 
 
 def _position_payload(ticker: str = "AAPL") -> PositionPayload:
@@ -271,6 +276,58 @@ def _strategy_performance_payload(**overrides) -> StrategyPerformancePayload:
     return StrategyPerformancePayload(**fields)
 
 
+def _risk_snapshot_saved() -> RiskSnapshotSaved:
+    return RiskSnapshotSaved(
+        snapshot_id="snap-1",
+        captured_at="2026-12-23T15:00:00+00:00",
+        total_value=1000.0,
+        max_sector_pct=0.35,
+        portfolio_var_95=12.5,
+        portfolio_var_99=20.0,
+        total_pnl=50.0,
+        position_count=3,
+        alerts_upserted=2,
+        alerts_deduped=1,
+    )
+
+
+def _risk_alert_record() -> RiskAlertRecord:
+    return RiskAlertRecord(
+        id="alert-1",
+        portfolio_id="pf-1",
+        alert_type="concentration",
+        target_key="Technology",
+        alert_date="2026-12-23",
+        severity="warning",
+        message="msg",
+        details={"sector": "Technology"},
+        created_at="2026-12-23T15:00:00+00:00",
+        updated_at="2026-12-23T15:00:00+00:00",
+        acknowledged_at="2026-12-23T16:00:00+00:00",
+        acknowledged_by="reviewer",
+    )
+
+
+def _alert_history_result() -> AlertHistoryResult:
+    return AlertHistoryResult(
+        alert_count=1,
+        alerts=[
+            RiskAlertRecord(
+                id="alert-1",
+                portfolio_id="pf-1",
+                alert_type="concentration",
+                target_key="Technology",
+                alert_date="2026-12-23",
+                severity="warning",
+                message="msg",
+                details={"sector": "Technology", "pct": 0.35},
+                created_at="2026-12-23T15:00:00+00:00",
+                updated_at="2026-12-23T15:00:00+00:00",
+            )
+        ],
+    )
+
+
 class StubJournalService:
     """Async fakes matching `JournalService`'s public surface."""
 
@@ -371,6 +428,9 @@ class StubService:
         self.add_watchlist_item_calls: list[tuple] = []
         self.remove_watchlist_item_calls: list[tuple] = []
         self.watchlist_brief_calls: list[int] = []
+        self.risk_snapshot_save_calls: list[tuple] = []
+        self.alert_history_calls: list[tuple] = []
+        self.acknowledge_risk_alert_calls: list[tuple] = []
 
         self.add_result = _position_payload()
         self.get_portfolio_result = _snapshot()
@@ -389,6 +449,9 @@ class StubService:
         self.add_watchlist_item_result = _watchlist_item_payload()
         self.remove_watchlist_item_result = _watchlist_remove_result()
         self.watchlist_brief_result = _watchlist_brief()
+        self.risk_snapshot_result = _risk_snapshot_saved()
+        self.alert_history_result = _alert_history_result()
+        self.acknowledge_risk_result = _risk_alert_record()
 
         self.raise_on_add: Exception | None = None
         self.raise_on_get_portfolio: Exception | None = None
@@ -405,6 +468,9 @@ class StubService:
         self.raise_on_add_watchlist_item: Exception | None = None
         self.raise_on_remove_watchlist_item: Exception | None = None
         self.raise_on_watchlist_brief: Exception | None = None
+        self.raise_on_save_risk_snapshot: Exception | None = None
+        self.raise_on_get_alert_history: Exception | None = None
+        self.raise_on_acknowledge_risk_alert: Exception | None = None
 
     async def add_position(
         self, user_id, portfolio_name, ticker, shares, price, purchase_date, notes
@@ -510,6 +576,31 @@ class StubService:
             raise self.raise_on_watchlist_brief
         return self.watchlist_brief_result
 
+    async def save_risk_snapshot(self, user_id, portfolio_name) -> RiskSnapshotSaved:
+        self.risk_snapshot_save_calls.append((user_id, portfolio_name))
+        if self.raise_on_save_risk_snapshot is not None:
+            raise self.raise_on_save_risk_snapshot
+        return self.risk_snapshot_result
+
+    async def get_alert_history(self, user_id, portfolio_name, **filters) -> AlertHistoryResult:
+        self.alert_history_calls.append((user_id, portfolio_name, filters))
+        if self.raise_on_get_alert_history is not None:
+            raise self.raise_on_get_alert_history
+        return self.alert_history_result
+
+    async def acknowledge_risk_alert(
+        self, user_id, portfolio_name, alert_id, acknowledged_by
+    ) -> RiskAlertRecord | None:
+        self.acknowledge_risk_alert_calls.append(
+            (user_id, portfolio_name, alert_id, acknowledged_by)
+        )
+        if self.raise_on_acknowledge_risk_alert is not None:
+            raise self.raise_on_acknowledge_risk_alert
+        # Mirror the service layer, which parses alert_id via uuid.UUID()
+        # inside its write session (ValueError on garbage ids propagates).
+        uuid.UUID(alert_id)
+        return self.acknowledge_risk_result
+
 
 @pytest.fixture
 def stub_service() -> Any:
@@ -523,6 +614,12 @@ def stub_journal_service(stub_service) -> Any:
     stub = StubJournalService()
     tools.configure(stub_service, stub)  # ty: ignore[invalid-argument-type]  # duck-typed stub
     yield stub
+
+
+@pytest.fixture
+def stub_risk_service(stub_service) -> Any:
+    tools_risk.configure(stub_service)  # ty: ignore[invalid-argument-type]  # duck-typed stub
+    yield stub_service
 
 
 # ---------------------------------------------------------------------------
@@ -1229,7 +1326,56 @@ async def test_get_strategy_performance_service_exception_returns_error_payload(
 
 
 # ---------------------------------------------------------------------------
-# register: twenty-two tools + resource, honest annotations
+# portfolio_risk_snapshot_save / portfolio_risk_alerts_list /
+# portfolio_risk_alert_acknowledge (functions live in tools_risk.py)
+# ---------------------------------------------------------------------------
+
+
+async def test_risk_snapshot_save_tool(stub_risk_service):
+    result = await tools_risk.portfolio_risk_snapshot_save(portfolio_name="default")
+
+    assert result["status"] == "success"
+    assert result["snapshot_id"] == "snap-1"
+    assert stub_risk_service.risk_snapshot_save_calls == [("default", "default")]
+
+
+async def test_risk_alerts_list_tool(stub_risk_service):
+    result = await tools_risk.portfolio_risk_alerts_list(unacked_only=True, limit=10)
+
+    assert result["status"] == "success"
+    assert result["alert_count"] == 1
+    user_id, portfolio_name, filters = stub_risk_service.alert_history_calls[0]
+    assert (user_id, portfolio_name) == ("default", "default")
+    assert filters["unacked_only"] is True
+    assert filters["limit"] == 10
+
+
+async def test_risk_alert_acknowledge_tool(stub_risk_service):
+    # A valid UUID: the stub (like the real service) parses alert_id via
+    # uuid.UUID(), so the success path must not use a garbage id.
+    alert_id = "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+
+    result = await tools_risk.portfolio_risk_alert_acknowledge(
+        alert_id=alert_id, acknowledged_by="rev"
+    )
+
+    assert result["status"] == "success"
+    assert result["acknowledged_by"] == "reviewer"
+    assert stub_risk_service.acknowledge_risk_alert_calls == [
+        ("default", "default", alert_id, "rev")
+    ]
+
+
+async def test_risk_alert_acknowledge_invalid_uuid(stub_risk_service):
+    result = await tools_risk.portfolio_risk_alert_acknowledge(
+        alert_id="not-a-uuid", acknowledged_by="rev"
+    )
+
+    assert result["status"] == "error"
+
+
+# ---------------------------------------------------------------------------
+# register: twenty-five tools + resource, honest annotations
 # ---------------------------------------------------------------------------
 
 
@@ -1256,6 +1402,9 @@ _EXPECTED_TOOL_NAMES = {
     "portfolio_journal_list_trades",
     "portfolio_journal_review",
     "portfolio_get_strategy_performance",
+    "portfolio_risk_snapshot_save",
+    "portfolio_risk_alerts_list",
+    "portfolio_risk_alert_acknowledge",
 }
 
 _READ_ONLY_NAMES = {
@@ -1273,10 +1422,11 @@ _READ_ONLY_NAMES = {
     "portfolio_journal_list_trades",
     "portfolio_journal_review",
     "portfolio_get_strategy_performance",
+    "portfolio_risk_alerts_list",
 }
 
 
-async def test_register_attaches_twenty_two_tools(stub_service):
+async def test_register_attaches_twenty_five_tools(stub_service):
     mcp = FastMCP("test")
     tools.register(ToolRegistrar(mcp))
 
@@ -1294,6 +1444,26 @@ async def test_register_marks_reads_read_only(stub_service):
         assert tool is not None
         assert tool.annotations is not None
         assert tool.annotations.read_only_hint is True
+
+
+async def test_risk_tools_annotations(stub_service):
+    mcp = FastMCP("test")
+    tools.register(ToolRegistrar(mcp))
+
+    save_tool = await mcp.get_tool("portfolio_risk_snapshot_save")
+    assert save_tool is not None
+    assert save_tool.annotations is not None
+    assert save_tool.annotations.read_only_hint is False
+
+    list_tool = await mcp.get_tool("portfolio_risk_alerts_list")
+    assert list_tool is not None
+    assert list_tool.annotations is not None
+    assert list_tool.annotations.read_only_hint is True
+
+    ack_tool = await mcp.get_tool("portfolio_risk_alert_acknowledge")
+    assert ack_tool is not None
+    assert ack_tool.annotations is not None
+    assert ack_tool.annotations.read_only_hint is False
 
 
 async def test_register_marks_add_honestly(stub_service):
