@@ -61,6 +61,7 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     from bawan.portfolio.service_journal import JournalService
 
     from . import tools as portfolio_tools
+    from . import tools_risk as portfolio_tools_risk
 
     if client is None:
         client = TWSEAPIClient.get_instance()
@@ -70,4 +71,5 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     portfolio = PortfolioService(engine, market_data)
     journal = JournalService(engine)
     portfolio_tools.configure(portfolio, journal_service=journal)
+    portfolio_tools_risk.configure(portfolio)
     portfolio_tools.register(registrar)

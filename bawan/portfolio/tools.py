@@ -10,7 +10,7 @@ import logging
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-from bawan.portfolio import optimizer, tools_journal
+from bawan.portfolio import optimizer, tools_journal, tools_risk
 from bawan.portfolio.service import PortfolioService
 from bawan.portfolio.service_journal import JournalService
 from bawan.portfolio.tools_journal import (
@@ -502,4 +502,5 @@ def register(registrar: "ToolRegistrar") -> None:
     registrar.tool(name=portfolio_journal_close_trade.__name__, annotations=_ADD_ANNOTATIONS)(
         portfolio_journal_close_trade
     )
+    tools_risk.register(registrar)
     registrar.resource("portfolio://my-holdings")(_my_holdings_resource)

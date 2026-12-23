@@ -116,7 +116,7 @@ forbidden_modules = []
 name = "Bawan portfolio layers are forward-only"
 type = "layers"
 layers = [
-    "bawan.portfolio.tools : bawan.portfolio.tools_journal",
+    "bawan.portfolio.tools : bawan.portfolio.tools_journal : bawan.portfolio.tools_risk",
     "bawan.portfolio.service : bawan.portfolio.service_risk : bawan.portfolio.service_watchlist : bawan.portfolio.service_journal",
     "bawan.portfolio.analysis | bawan.portfolio.risk",
     "bawan.portfolio.data | bawan.portfolio.ledger | bawan.portfolio.watchlist | bawan.portfolio.journal",
