@@ -1,0 +1,698 @@
+{
+ "bawan.marketdata.market-snapshot": {
+  "title": "Market Snapshot",
+  "body_ears": "WHEN an industry's members are requested, THE MARKET SNAPSHOT SERVICE SHALL return the industry name and the codes of all listed and OTC stocks in that two-digit industry group, both markets sharing the same industry-code system; WHEN a company's industry is requested, THE MARKET SNAPSHOT SERVICE SHALL return the two-digit industry code from the TWSE company profile endpoint, falling back to scanning the TPEx industry table by company code, or None if neither has it; WHEN the market snapshot service is invoked for listed and/or OTC markets, THE MARKET SNAPSHOT SERVICE SHALL return per-code snapshots and each market's data date for the latest day with valuation data, fetching prices for the date the valuation actually served to avoid mixing days.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.price-series": {
+  "title": "Price Series",
+  "body_ears": "WHEN a price series is backward-adjusted for ex-rights events, THE PRICE SERIES SERVICE SHALL multiply each bar before an event's day by that event's factor, leaving bars unaffected by any event unchanged and scaling open/high/low/close of the rest; WHEN a daily price series is requested for a stock over a list of months, THE PRICE SERIES SERVICE SHALL detect the market from the newest month with trades (listed first, then OTC), fetch all months via the detected market's fetcher, and return the market, name, and day-sorted bars, or empty market/name/bars when the stock trades on neither market; WHEN ex-rights events are requested for a stock between start and end, THE PRICE SERIES SERVICE SHALL return the stock's ex-right/ex-dividend results from the listed or OTC source according to market, keeping only rows with the stock's code and both close_before and reference prices, sorted by day.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.exchange-rates": {
+  "title": "Fetch the CBC daily exchange-rate table",
+  "body_ears": "WHEN a caller requests the central bank's daily exchange rates, THE BAWAN SERVER SHALL fetch the whole BP01D01 file over HTTP (cached for one hour) and RETURN the RateTable of every currency rate since 1993, or None when the file holds no currencies or days; a changed JSON shape, row width, date or rate value raises UpstreamFormatError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.column-normalization": {
+  "title": "Column Normalization",
+  "body_ears": "WHEN a gateway needs specific columns of a reply, THE BAWAN SERVER SHALL find each required column by its published name instead of its position, so added or reordered columns keep working and a rename fails loudly; IF a required column is missing, THEN it SHALL raise UpstreamFormatError listing the missing names; WHEN a TWSE reply lists grouped columns, THE BAWAN SERVER SHALL prefix each field name with its group title (e.g. \"融券/前日餘額\"), keeping the bare name for untitled groups, and SHALL raise UpstreamFormatError when the group spans do not cover every field.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.institutional-client": {
+  "title": "Parse a published share count",
+  "body_ears": "IF a published share-count cell (e.g. \"-1,234,000\") does not parse as an integer, THEN THE BAWAN SERVER SHALL raise UpstreamFormatError, because such a cell means the source layout changed; otherwise it returns the count as an int.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-financial-statements": {
+  "title": "Fetch a MOPS financial statement",
+  "body_ears": "WHEN a caller requests a company's income, balance-sheet or cash-flow statement for a ROC year and season (or the latest quarter), THE BAWAN SERVER SHALL POST the matching MOPS t164sb03/t164sb04/t164sb05 endpoint and RETURN the parsed statement — columns as the published flattened titles after 會計項目, one line per report row — or None when MOPS has none; a missing 會計項目 column or a row that does not match the titles raises UpstreamFormatError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.mops-insiders": {
+  "title": "MOPS Insiders",
+  "body_ears": "WHEN a caller requests a company's directors' and officers' holdings (MOPS stapap1) for the latest month or a ROC year-month, THE BAWAN SERVER SHALL POST the endpoint and RETURN the per-person holdings as published plus the category totals, note and reason, or None when MOPS has none; changed titles raise UpstreamFormatError; WHEN a caller requests a company's insiders' monthly holding changes (MOPS query6_1) for the latest month or a ROC year-month, THE BAWAN SERVER SHALL POST the endpoint and RETURN each insider's identity, share type, last- and this-month holdings, cumulative pledges and every 本月增加 / 本月減少 movement in the reply's order, or None when MOPS has none; missing required titles or change-group columns raise UpstreamFormatError; WHEN a MOPS table is read, THE BAWAN SERVER SHALL flatten its titles and return them with the data rows, and SHALL raise UpstreamFormatError when any row's width does not match the flattened titles.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-investor-conference": {
+  "title": "MOPS Investor Conference",
+  "body_ears": "WHEN a caller requests investor conferences of a market (sii / otc / rotc / pub) in a ROC year — optionally a month or a company — THE BAWAN SERVER SHALL POST the legacy ajax_t100sb02_1 page, flatten its two-row header and RETURN the conferences in MOPS's order, or an empty list when the page says 查無資料; a page without the table or a changed header raises UpstreamFormatError; WHEN a caller requests investor-conference (法說會) announcements for a market, year, optional month, and optional stock code, THE BAWAN SERVER SHALL validate the month is 1–12, fetch the matching conferences, sort them by conference date, apply limit/offset paging, and render each row with date, time, place, summary, briefing-file names, and website, or report that no data was found for the scope.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-legacy": {
+  "title": "Flatten two-row MOPS headers to names",
+  "body_ears": "WHEN a legacy MOPS table heads its columns with two rows, THE BAWAN SERVER SHALL produce one name per data cell — group columns become \"group/sub\" (e.g. 買回價格區間/最低), every other cell keeps its own name — and SHALL raise UpstreamFormatError when the second row no longer holds the groups' names in order.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-major-news": {
+  "title": "MOPS Major News",
+  "body_ears": "WHEN a MOPS news reply is read, THE BAWAN SERVER SHALL flatten its titles, locate the required columns by name and return the column map with the rows, raising UpstreamFormatError when a required column is missing or a row's width does not match the titles; WHEN a caller requests a company's announcements for a ROC year, THE BAWAN SERVER SHALL POST MOPS t05st01 and RETURN the CompanyNews — the company name and every announcement in MOPS's order — or None when MOPS has none; changed titles raise UpstreamFormatError; WHEN a caller requests every announcement MOPS lists for a day (YYYYMMDD), THE BAWAN SERVER SHALL split the date into ROC year, month and day, POST MOPS t05st02 and RETURN the announcements, or an empty list when there are none; WHEN a caller follows an announcement's full-text link, THE BAWAN SERVER SHALL POST the link's api name and parameters and RETURN the AnnouncementDetail — date, time, spokesperson and title, subject, clause, fact date and the 說明 text — or None when MOPS has none; changed titles raise UpstreamFormatError; WHEN a caller queries major information (重大訊息) with an optional company code, date, year, market filter, limit and offset, THE BAWAN SERVER SHALL list that company's yearly announcements newest-first with full text when a code is given, or the whole market's announcement subjects for a day when no code is given.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-monthly-revenue": {
+  "title": "Fetch a company's monthly revenue report",
+  "body_ears": "WHEN a caller requests a company's revenue report for a CE year-month (or the latest one), THE BAWAN SERVER SHALL POST MOPS t05st10_ifrs and RETURN the MonthlyRevenue — company name, the Gregorian period parsed from yymm, and every 項目 / 營業收入淨額 item in MOPS's order — or None when MOPS has none; a changed 項目 title or a row that does not match the titles raises UpstreamFormatError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-t35sc09": {
+  "title": "Fetch MOPS treasury buyback summary",
+  "body_ears": "WHEN a caller requests the buybacks a board resolved on within a CE date range for a market (sii / otc / rotc / pub), THE BAWAN SERVER SHALL POST the legacy ajax_t35sc09 page, flatten its repeated two-row headers and RETURN every buyback row in MOPS's order, or None when the page says 查無所需資料; a page without the table or a changed header raises UpstreamFormatError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.ndc-indicators": {
+  "title": "NDC Indicators",
+  "body_ears": "WHEN a caller requests one of the 國發會 business-cycle tables (signal, signal components, leading, coincident or lagging), THE BAWAN SERVER SHALL download the 6099 zip, read the matching UTF-8 CSV out of it and RETURN the monthly table, or None when its CSV has no rows; a download that is not a zip, a missing CSV or a changed layout raises UpstreamFormatError; WHEN an NDC monthly CSV is parsed, THE BAWAN SERVER SHALL return a MonthlyTable of year-month rows with one value per series column (None for \"-\" or empty), or None when the text has no data rows; a row width or a Date that is not YYYYMM raises UpstreamFormatError; WHEN a caller requests the 國發會 purchasing managers' indices, THE BAWAN SERVER SHALL download the 6100 CSV and RETURN its monthly Date, PMI and NMI table, or None when the CSV has no rows; a changed layout raises UpstreamFormatError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.taifex-daily-report": {
+  "title": "TAIFEX Daily Report",
+  "body_ears": "WHEN a caller requests every futures quote of a contract (or all contracts) between two dates, THE BAWAN SERVER SHALL POST the futDataDown page and RETURN one FuturesQuote per row — session, prices, change, volume, settlement, open interest and best bid/ask — or None when TAIFEX has none; changed columns raise UpstreamFormatError; WHEN a caller requests every option quote of a contract (or all contracts) between two dates, THE BAWAN SERVER SHALL POST the optDataDown page and RETURN one OptionQuote per row — strike, call/put side, prices, volume, settlement, open interest and best bid/ask — or None when TAIFEX has none; changed columns raise UpstreamFormatError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.taifex-download": {
+  "title": "Download and validate a TAIFEX CSV table",
+  "body_ears": "WHEN a gateway requests a TAIFEX download page for a date range, THE BAWAN SERVER SHALL POST the page's form, decode the cp950 CSV, locate every required column by its header name and RETURN the column map with the rows — or None when TAIFEX has no data for the range; a missing required column or a row too short to hold it raises UpstreamFormatError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.taifex-institutional": {
+  "title": "TAIFEX Institutional",
+  "body_ears": "WHEN a caller requests option 三大法人 positions split by call and put for a contract code (or every contract), THE BAWAN SERVER SHALL fetch callsAndPutsDateDown for the date range and RETURN the ContractPositions with CALL and PUT rows apart, or None when TAIFEX has none; WHEN a by-contract TAIFEX positions page is requested for a date range and an optional contract code (server-side filter), THE BAWAN SERVER SHALL POST the page with the commodityId and RETURN one ContractPositions per row — contract, identity, the twelve long-short figures in 千元, and the 買賣權別 when the page splits call/put — or None when TAIFEX has none; WHEN a caller requests futures 三大法人 positions for a contract code (e.g. TXF, MXF) or every contract, THE BAWAN SERVER SHALL fetch futContractsDateDown for the date range and RETURN the ContractPositions, or None when TAIFEX has none; WHEN a caller requests the 三大法人 positions split by market for a date range, THE BAWAN SERVER SHALL POST futAndOptDateDown and RETURN one SplitPositions per day and identity with futures and options side by side in 千元, or None when TAIFEX has none; WHEN a caller requests the 三大法人 positions for a date range, THE BAWAN SERVER SHALL POST totalTableDateDown and RETURN one IdentityPositions per day and identity (自營商 / 投信 / 外資及陸資) with futures-and-options-together amounts in 百萬元, or None when TAIFEX has none; WHEN a caller requests option 三大法人 positions for a contract code (e.g. TXO) or every contract, THE BAWAN SERVER SHALL fetch optContractsDateDown for the date range and RETURN the ContractPositions, or None when TAIFEX has none.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.taifex-large-traders": {
+  "title": "TAIFEX Large Traders",
+  "body_ears": "WHEN a caller requests large-trader open interest for every futures commodity between two dates, THE BAWAN SERVER SHALL fetch largeTraderFutDown and RETURN the positions, or None when TAIFEX has none; WHEN a caller requests large-trader open interest for every option commodity between two dates, THE BAWAN SERVER SHALL fetch largeTraderOptDown and RETURN the positions with their call/put side, or None when TAIFEX has none.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.taifex-put-call-ratio": {
+  "title": "Fetch Put/Call ratios for a date range",
+  "body_ears": "WHEN a caller requests the Put/Call Ratio data between two dates, THE PUT-CALL-RATIO SOURCE SHALL download TAIFEX's pcRatioDown table for the range and RETURN one record per trading day with put/call volumes, their ratio, open interest and its ratio, or None when TAIFEX has none for the range (including a range it rejects).",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.derivatives.taifex-ticks": {
+  "title": "TAIFEX Ticks",
+  "body_ears": "WHEN a caller asks which futures products traded on a trading day, THE TICKS SOURCE SHALL return every distinct product code in that day's tick file, sorted; WHEN a caller asks for one futures contract's trades on a trading day, THE TICKS SOURCE SHALL return that contract's single-month trades in file order (night session, then day session), leaving calendar spreads out, and raise UpstreamFormatError when the header changed or a row does not read as numbers; WHEN a caller asks which trading days have futures tick data, THE TICKS SOURCE SHALL fetch TAIFEX's download page, extract the per-day zip links and RETURN the YYYYMMDD days newest-first, raising UpstreamFormatError when the page links no files at all (a redesigned page).",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.tdcc-opendata": {
+  "title": "Fetch a stock's latest holding distribution",
+  "body_ears": "WHEN a caller asks for a security's holding-size distribution, THE OPENDATA SOURCE SHALL download TDCC's open-data 1-5 CSV (cached for an hour), parse the rows for that code and RETURN its date and holding levels, or None when the file has no rows for the code; it raises UpstreamFormatError on a changed header, a wrong-width row, or numbers or dates that no longer parse.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.tdcc-qry-stock": {
+  "title": "Query one week's distribution by code",
+  "body_ears": "WHEN a caller asks for a security's holding distribution in one of the query page's weeks, THE STOCK-QUERY SESSION SHALL POST that week with the one-time token the previous reply issued, RETURN the parsed distribution when the table carries a 合計 row, None when TDCC answers 查無此資料, and raise UpstreamFormatError when the reply carries neither; it reloads the page for a fresh token when the reply has none.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.tpex-daily-quotes": {
+  "title": "Fetch OTC daily quotes for a day",
+  "body_ears": "WHEN a caller requests the daily closing quotes of OTC securities (EW stocks and ETFs, AL everything, or an industry code) for a date, THE DAILY-QUOTES SOURCE SHALL fetch TPEx's afterTrading/otc reply, find columns by name and RETURN the day's quotes (close, published change string, OHLC, volume, value, transactions, last bid/ask) with the answered date and industry group, or None when TPEx has none (not a trading day). It raises UpstreamFormatError when the reply's shape or columns changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.tpex-etf": {
+  "title": "TPEx ETF Specifications",
+  "body_ears": "WHEN a caller asks for one ETF's detail, THE ETF SOURCE SHALL POST TPEx's ETF/detail endpoint and RETURN its specification tables in TPEx's order as (field, value) sections with HTML stripped, leaving out the PCF link table and empty tables; it raises UpstreamFormatError when a table is not a single row matching its fields; WHEN a caller lists the TPEx-listed ETFs of a type (domestic, foreign or bond), THE ETF SOURCE SHALL POST TPEx's ETF/list endpoint and RETURN the ETFs' codes, names and listing dates in TPEx's order ([] when no table is served).",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.tpex-ex-daily-q": {
+  "title": "Fetch OTC ex-rights/ex-dividend results",
+  "body_ears": "WHEN a caller requests ex-rights / ex-dividend results for a date range (both None = today and the next trading day), THE EX-DAILY-Q SOURCE SHALL fetch TPEx's bulletin/exDailyQ reply, find columns by name and RETURN every result's date, prices, rights/dividend values, limits, dividends and capital-increase fields with TPEx's stat and period, passing a non-ok stat through with empty results; it raises UpstreamFormatError when the reply's shape, columns or date format changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.tpex-insti-daily": {
+  "title": "Fetch OTC institutional flows for a day",
+  "body_ears": "WHEN a caller requests the three major institutional investors' flows for OTC securities (EW, EE, AL or an industry code) on a date, THE INSTI-DAILY SOURCE SHALL fetch TPEx's insti/dailyTrade reply, require the exact published field list and RETURN the day's per-security buy/sell/net shares per group, or None when TPEx has none.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.tpex-insti-summary": {
+  "title": "Fetch OTC institutional amounts for a period",
+  "body_ears": "WHEN a caller requests the OTC market's institutional buy / sell / net amounts for a Daily, Weekly or Monthly period containing a date (stocks or all securities), THE INSTI-SUMMARY SOURCE SHALL fetch TPEx's insti/summary reply, skip empty rows and RETURN each unit's amounts with the served date and subtitle ([] amounts for a period without data); it raises UpstreamFormatError when the reply's shape, columns or a row's width changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.tpex-margin-balance": {
+  "title": "Fetch OTC margin and short balances",
+  "body_ears": "WHEN a caller requests every OTC security's margin (融資) and short (融券) balances for a date, THE MARGIN-BALANCE SOURCE SHALL fetch TPEx's margin/balance reply, find columns by name and RETURN each security's both credit sides plus the market totals from the summary rows ([] when the day has no trading); it raises UpstreamFormatError when the reply's shape, columns or a row's width changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.tpex-pe-qry-date": {
+  "title": "Fetch OTC valuation ratios for a day",
+  "body_ears": "WHEN a caller requests every OTC stock's P/E, dividend yield and P/B for a date, THE PE-QRY-DATE SOURCE SHALL fetch TPEx's afterTrading/peQryDate reply, find columns by name (taking the optional 財報年/季 column only when present) and RETURN each stock's valuation with None for N/A values ([] on a day without trading); it raises UpstreamFormatError when the reply's shape, columns or a row's width changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.tpex-qfii": {
+  "title": "Fetch OTC foreign shareholding ranking",
+  "body_ears": "WHEN a caller requests every OTC stock's foreign (僑外資及陸資) shareholding for a date, THE QFII SOURCE SHALL fetch TPEx's insti/qfii reply, parse the percent-suffixed ratios and RETURN the ranked holdings with shares, ratios, legal limit and remark ([] on a day without trading); it raises UpstreamFormatError when the reply's shape, columns or a row's width changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.tpex-trading-stock": {
+  "title": "Fetch a stock's daily trading for a month",
+  "body_ears": "WHEN a caller requests one OTC security's daily trading for a calendar month, THE TRADING-STOCK SOURCE SHALL fetch TPEx's afterTrading/tradingStock reply, accept either volume column name (成交張數 from 2025-01, 成交仟股 before) and RETURN each day's lots, value in NT$ thousands, OHLC, published change and transaction count, or None when TPEx has none (not an OTC code, no trades that month). It raises UpstreamFormatError when the reply's shape, columns or date format changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.bfi82u": {
+  "title": "Fetch listed institutional amounts",
+  "body_ears": "WHEN a caller requests the listed market's institutional buy / sell / net amounts for a day, week or month at a date (\"\" = the latest day), THE BFI82U SOURCE SHALL fetch TWSE's BFI82U reply, find columns by name and RETURN the units' amounts with the served date and title, or None when TWSE has none (not a trading day, not the week's first trading day). It raises UpstreamFormatError when the reply is not a JSON object or the fields changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.bfiauu": {
+  "title": "Fetch listed block trades for a day",
+  "body_ears": "WHEN a caller requests every listed block trade (鉅額交易) on a date, THE BFIAUU SOURCE SHALL fetch TWSE's BFIAUU reply, find columns by name (including the 交割期別 column that only existed until 2011-12-16), skip the closing 總計 row and RETURN the trades with the served date and title, or None when TWSE has none (not a trading day, before 2005-04-04). It raises UpstreamFormatError when the reply is not a JSON object or the columns changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.bwibbu-source": {
+  "title": "Fetch daily valuation ratios for all stocks",
+  "body_ears": "WHEN a caller requests valuation ratios for a date (YYYYMMDD; empty for the latest day), THE VALUATION SOURCE SHALL fetch the BWIBBU_d report and return every listed stock's P/E, dividend yield and P/B as a ValuationReport. It returns an empty valuations list when stat is not OK or no data is served, and raises UpstreamFormatError when the reply is not a JSON object.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.fmnptk-source": {
+  "title": "Fetch yearly trading history for a stock",
+  "body_ears": "WHEN a caller requests yearly trading for a security code up to the year of a date, THE YEARLY-TRADING SOURCE SHALL fetch the FMNPTK report and return the per-year volume, value, transactions, high/low and average close oldest-first, or None when TWSE has no record (unlisted code). It raises UpstreamFormatError when the reply is malformed or the yearly table is missing.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.fmsrfk-source": {
+  "title": "Fetch monthly trading for a stock's year",
+  "body_ears": "WHEN a caller requests a security code's monthly trading for the year of a date (YYYYMMDD; empty for this year), THE MONTHLY-TRADING SOURCE SHALL fetch the FMSRFK report and return each month's high, low, weighted average price, transactions, value, volume and turnover rate as a MonthlyTradingYear, or None when TWSE has no record (unlisted code). It raises UpstreamFormatError when the reply is malformed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.fmtqik-source": {
+  "title": "Fetch monthly market turnover and TAIEX close",
+  "body_ears": "WHEN a caller requests market turnover for the month of a date (YYYYMMDD; empty for this month), THE MARKET-TURNOVER SOURCE SHALL fetch the FMTQIK report and return every trading day's volume, value, transactions, TAIEX close and signed change points as a MarketMonth, or None when TWSE answers with anything but OK. It raises UpstreamFormatError when the reply is malformed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.mi-5mins-source": {
+  "title": "Fetch monthly TAIEX OHLC history",
+  "body_ears": "WHEN a caller requests TAIEX history for the month of a date (YYYYMMDD; empty for this month), THE TAIEX-HISTORY SOURCE SHALL fetch the MI_5MINS_HIST report and return every trading day's open, high, low and close index as an IndexMonth, or None when TWSE answers with anything but OK. It raises UpstreamFormatError when the reply is malformed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.mi-index": {
+  "title": "Market Index Board",
+  "body_ears": "WHEN a caller requests the index board for a date (YYYYMMDD; empty for the latest day), THE INDEX-QUOTE SOURCE SHALL fetch MI_INDEX with type=IND and return every non-empty index table's quotes — name, close, direction, change points, change percent and special-treatment note — or None on a non-trading day; WHEN a caller requests the daily closing-quote table for a selection (ALLBUT0999 or an industry code) on a date (YYYYMMDD; empty for the latest day), THE STOCK-QUOTE SOURCE SHALL fetch MI_INDEX and return that table's per-stock quotes with HTML-stripped direction and the group named by the table title, or None when TWSE has none (non-trading day, no such group).",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.mi-margn": {
+  "title": "Fetch margin and short balances",
+  "body_ears": "WHEN a caller requests credit-trading data for a date (YYYYMMDD; empty for the latest trading day), THE MARGIN-BALANCE SOURCE SHALL fetch MI_MARGN and return the market's credit-trading totals plus every listed security's margin and short balances, resolving repeated column names through group-qualified fields, or None when TWSE has none for that day. It raises UpstreamFormatError when the tables are missing or malformed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.mi-qfiis": {
+  "title": "Fetch foreign shareholding statistics",
+  "body_ears": "WHEN a caller requests foreign shareholding for a date (YYYYMMDD; empty for the latest trading day), THE FOREIGN-HOLDING SOURCE SHALL fetch MI_QFIIS and return every listed security's foreign and mainland-investor holdings, resolving columns by the field names of the era (外資及陸資 since 2009-05-04, plain 外資 before), or None when TWSE answers with anything but OK. It raises UpstreamFormatError when the fields changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.stock-daily-avg-source": {
+  "title": "Fetch daily closes and monthly average",
+  "body_ears": "WHEN a caller requests a security's daily closes for the month of a date (YYYYMMDD; empty for this month), THE MONTHLY-CLOSES SOURCE SHALL fetch STOCK_DAY_AVG and return the per-day closes plus the separately labelled 月平均收盤價 row as the month's average, or None when TWSE has none (unlisted code, no trades that month). It raises UpstreamFormatError when the reply is malformed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.stock-daily-source": {
+  "title": "Fetch a stock's daily trading for a month",
+  "body_ears": "WHEN a caller requests a security's daily trading for a year and month, THE STOCK-DAY SOURCE SHALL fetch STOCK_DAY and return each trading day's volume, value, OHLC prices, published change string and transaction count, with the security name parsed from the title, or None when TWSE has none (unlisted code, no trades that month). It raises UpstreamFormatError when the columns changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.t86": {
+  "title": "Fetch institutional flow daily report",
+  "body_ears": "WHEN a caller requests the 三大法人 flows for a date (YYYYMMDD; empty for the latest day) and a selection type, THE INSTITUTIONAL-FLOW SOURCE SHALL fetch T86 and return every security's foreign, trust and dealer buy/sell/net shares, adapting to whichever published column layout the reply uses, or None when TWSE has none. It raises UpstreamFormatError when the reply is not a JSON object.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.twt49u-source": {
+  "title": "Fetch ex-rights and ex-dividend results",
+  "body_ears": "WHEN a caller requests ex-rights / ex-dividend results between a start and end date (inclusive), THE EX-RIGHTS SOURCE SHALL fetch TWT49U and return every result with its reference prices, price limits, opening reference and last filed NAV/EPS, passing TWSE's own stat through when there is nothing to report. It raises UpstreamFormatError when the reply is malformed or a date column changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.twt93u": {
+  "title": "Fetch short-sale and lending balances",
+  "body_ears": "WHEN a caller requests short-sale (融券) and securities-lending sale (借券賣出) balances for a date, THE SHORT-LENDING-BALANCE SOURCE SHALL fetch TWT93U and return every listed security's balances, resolving columns by group and name, honoring both the pre- and post-2012-03-19 lending layouts and skipping 合計 summary rows, or None when TWSE has none. It raises UpstreamFormatError when the columns changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.twtasu": {
+  "title": "Fetch short and lending sale volumes",
+  "body_ears": "WHEN a caller requests short-sale (融券賣出) and securities-lending sale (借券賣出) volumes for a date, THE SHORT-LENDING-SALES SOURCE SHALL fetch TWTASU and return every listed security's short and lending volume and value, splitting the combined code-and-name cell and dropping the 合計 summary row, or None when TWSE has none (non-trading day, before 2008-09-26). It raises UpstreamFormatError when the columns changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.chips.twtb4u": {
+  "title": "Fetch day-trading list and totals",
+  "body_ears": "WHEN a caller requests the day-trading list for a date (YYYYMMDD; empty for the latest trading day), THE DAY-TRADING SOURCE SHALL fetch TWTB4U and return the market summary plus each eligible security's day-trading volume and values — or the list alone with unpublished figures when TWSE has not yet published the day's numbers — or None when TWSE has none. It raises UpstreamFormatError when the tables' fields changed.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.technical.price-tools": {
+  "title": "Price Tools",
+  "body_ears": "WHEN asked for a stock's 還原權息 daily K-line, THE TOOL SHALL return the ex-rights/ex-dividend events and adjustment factors from the span's first day through today, plus adjusted OHLC bars with raw closes and volume, as both text and structured content — and IF the range has no listed trading data, THEN raise a ToolError saying so; WHEN asked for a stock's technical indicators, THE TOOL SHALL compute MA5/10/20/60, KD(9,3,3), RSI(14), MACD(12,26,9), Bollinger(20,2), and volume moving averages from about seven months of daily bars — using 還原權息 prices by default — and return the latest day's values with relative-position wording plus the most recent days (clamped to 1–60) as text and structured content; IF fewer than 30 valid trading days exist, THEN raise a ToolError; WHEN given start and end months as YYYYMM (end defaulting to start), THE MONTH-SPAN PARSER SHALL return the end month and the inclusive month count, defaulting to the last 3 months when start is empty; IF a month is malformed or impossible, the start is later than the end, or the span exceeds 12 months, THEN return the Chinese error message with 0 instead.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.company-basic-info": {
+  "title": "Company Basic Info",
+  "body_ears": "WHEN queried for 營業範圍重大變更, THE TOOL SHALL keep only rows with both 公司代號 and 公司名稱, apply the optional name filter, and return the paginated rows with year/quarter and a truncated change description — or the 查無 message when no row qualifies; WHEN queried for the 民國103年 CSR-report companies, THE TOOL SHALL return the rows with meaningful 公司代號/公司名稱; IF the TWSE-delisted static endpoint errors (302 to its 404) or returns nothing, THEN answer with a fixed notice that the source is gone and suggest recent ESG endpoints or company announcements instead of a generic failure — while other endpoints let exceptions propagate; WHEN queried for 獨立董監事兼任情形, THE TOOL SHALL list each company with such data once, sorted by code, with a header carrying the total and page span plus a more-rows hint — applying the optional name filter (答 with 查無符合 when nothing matches) and returning an out-of-range notice when the offset is past the end; WHEN queried for 董監事持股不足連續達3個月以上, THE TOOL SHALL list every non-empty duration bucket (連續不足達3個月 through 12個月 and 逾1年以上) with its company codes, or return the 查無 message when the source has no data; WHEN queried for 董監事持股不足法定成數, THE TOOL SHALL fetch the summary list, keep only companies whose director or supervisor shortfall is recorded, apply the optional company-name filter, and return the paginated rows — or the 查無 message when the source has no data; WHEN queried for 董監事質權設定占實際持有股數, THE TOOL SHALL group the companies under each 質權比例 bucket that has entries, or return the 查無 message when the source has no data; WHEN given a stock code, THE TOOL SHALL return that company's 股東會公告 with its meaningful fields; IF no row exists for the code, THEN answer 查無, and IF the row lacks meaningful fields, THEN say the announcement data is invalid or incomplete; WHEN queried for 股東會公告, THE TOOL SHALL keep only rows with meaningful 公司代號, 公司名稱, meeting date, and meeting type, apply the optional name filter, and return the paginated announcements — or a 查無有效 message when no row qualifies; WHEN queried for 股東會日期地點電子投票, THE TOOL SHALL keep only rows with meaningful meeting date, location, and e-voting flag, apply the optional name filter, and return the paginated rows — or a 查無有效 message when no row qualifies.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.company-esg": {
+  "title": "Company ESG Profiles",
+  "body_ears": "WHEN a caller requests listed companies that reported losses from anticompetitive litigation, THE BAWAN SERVER SHALL fetch the ESG disclosure dataset, filter out records with zero or N/A loss amounts, and RETURN a formatted list of the remaining companies or a message stating that no company reported such losses; WHEN a caller requests listed companies that reported inclusive finance activity, THE BAWAN SERVER SHALL fetch the ESG disclosure dataset, filter out records whose small-business/community loan counts, loan balances, and financial-education participant counts are zero or N/A, and RETURN a formatted report of the remaining companies or a no-data message; WHEN a caller requests listed companies that reported refineries located in populated areas, THE BAWAN SERVER SHALL fetch the ESG disclosure dataset, filter out records with zero or N/A refinery counts, and RETURN a formatted list of the remaining companies or a message stating that no company reported such refineries; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the company ESG tool suite (governance, climate, risk, supply chain, and other ESG disclosures) via the company tool factory and define the cross-company ESG query tools, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.company-financials": {
+  "title": "Company Financials",
+  "body_ears": "WHEN a caller requests the profitability analysis summary, THE BAWAN SERVER SHALL fetch the t187ap17_L dataset, sort it by the selected field and direction (numeric fields ranked with missing/N/A values treated as negative infinity), apply limit/offset pagination capped at 100 rows, and RETURN a formatted page of revenue, margin, and net-margin figures or an out-of-range message when the offset exceeds the data; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the company financials tool suite (earnings forecast achievement, audit variance, profitability analysis, supervisor acknowledgment) via the company tool factory and define the profitability analysis summary tool with sorting and pagination, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.company-listing": {
+  "title": "Company Listing",
+  "body_ears": "WHILE a /company/applylistingLocal row is served under shifted keys (its ApplicationDate holds a company name rather than a date), THE BAWAN SERVER SHALL remap the nine served columns to their true columns, blank the regulator-approval ListingDate column absent from this layout, and pass already-correct rows through unchanged; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the company listing tools (foreign and local listing applications, recently listed companies, suspended companies) via the list-tool factory.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.company-news": {
+  "title": "Company News",
+  "body_ears": "WHEN a caller requests TWSE event announcements with a top count (default 10, or 0 for all), THE BAWAN SERVER SHALL fetch the event list, truncate it to the requested count when positive, and RETURN the formatted records or an empty string; WHEN a caller requests TWSE news with optional Gregorian YYYYMMDD start and end dates, THE BAWAN SERVER SHALL default a missing date to the corresponding end of the month of the other date (both missing defaults to the current month, honoring leap years), convert the range to ROC dates, fetch the news list, filter items whose Date falls in the range, and RETURN the formatted records or an empty string; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the news and major-announcement tools (TWSE news lookup and TWSE events) with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.etf-daily-nav": {
+  "title": "ETF Daily NAV",
+  "body_ears": "WHEN a caller queries ETF daily NAV data with optional comma-separated codes, sort key, and limit (max 100), THE BAWAN SERVER SHALL fetch the MIS all-ETF feed with a 30-second cache, return formatted rows for the requested codes noting any not found, or otherwise return a ranked leaderboard (by scale, premium, discount, creation, or redemption) of up to limit ETFs; empty data yields a no-data message; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the ETF daily NAV / premium-discount tool with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.etf-holdings": {
+  "title": "ETF Holdings",
+  "body_ears": "WHEN a caller queries ETF holdings by code with an optional period and quarterly flag, THE BAWAN SERVER SHALL reject empty codes and periods outside the available months, resolve the ETF's SITCA fund name and class from the latest statement (or the period-appropriate name by fund ID for past periods, since funds get renamed), match the fund's holdings rows by exact normalized fund name, and RETURN ranked holdings with the total NAV percentage — or explanatory no-data messages for futures ETFs, foreign-currency class codes, and newly listed ETFs; a changed SITCA column layout raises a ValueError; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the ETF holdings (constituents) tool with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.etf-info": {
+  "title": "ETF Info",
+  "body_ears": "WHEN a caller queries ETF basic information with an optional code, issuer, category, keyword, limit, and offset, THE BAWAN SERVER SHALL return the full single-ETF report when a code is given, or otherwise build a list from SITCA records supplemented with TWSE t187ap47_L rows (covering futures-trust and foreign-currency codes SITCA lacks), filter it by the keyword matchers, sort by code, and RETURN the paginated list; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the ETF basic-info tool with the MCP instance and wire its SITCA, TWSE openapi, and TPEx source helpers, using an injected API client or a singleton API client; WHEN a single ETF code is looked up, THE BAWAN SERVER SHALL gather its records from SITCA (manager, inception, category, index, distribution), TWSE t187ap47_L (fund metadata minus the 出表日期 field), and TPEx (fees and trading rules), and RETURN a combined report or a not-found message when no source has the code.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.etf-monthly-stats": {
+  "title": "ETF Monthly Stats",
+  "body_ears": "WHEN a caller queries ETF monthly statistics with optional code, months (max 24), period, sort key, and limit (max 100), THE BAWAN SERVER SHALL validate the period against the available months (raising a ToolError otherwise), return the per-code monthly history when a code is given, or otherwise rank that month's funds by scale, holders, net flow, or regular-investment amount and RETURN the top-limit lines, or a no-data message when the month has no records; WHEN an ETF code's history is requested, THE BAWAN SERVER SHALL resolve the code to its 基金統編 in the newest month (older months lack 證券代號), walk back up to the requested number of months querying by fund ID, pick the row matching the code or its share class (stopping before the fund existed), and RETURN month-by-month formatted lines from newest to oldest — or not-found / not-yet-published messages; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the ETF monthly statistics tool (with its per-code history helper) with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.all-stocks-daily-close": {
+  "title": "All Stocks Daily Close",
+  "body_ears": "WHEN a caller queries daily closing quotes with an optional date (YYYYMMDD; empty means the latest trading day), optional stock code and name keyword, and pagination, THE BAWAN SERVER SHALL fetch the TWSE ALLBUT0999 closing table and return per-stock lines (code, name, OHLC, signed change, volume, value, transactions, P/E) with paging hints — or not-found messages for a missing trading day, unknown code, or no name match; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the whole-market daily close snapshot tool (get_stock_daily_trading) with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.block-trades-detail": {
+  "title": "Block Trades Detail",
+  "body_ears": "WHEN a caller queries block trade (鉅額交易) detail for a required trading date with optional stock code and name keyword filters and pagination, THE BAWAN SERVER SHALL fetch the BFIAUU per-transaction block trade table — filtering stock_no/name locally since the source does not support server-side filtering — and return one line per trade (code, name, trade kind with settlement period until 2011-12-16, price, volume, value) with paging hints, or not-found messages for a non-trading day or no matches; the gateway's closing 總計 totals row is excluded from results; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the block trade daily detail tool (get_block_trades_detail) with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.bwibbu-valuation": {
+  "title": "Market Valuation Ratios",
+  "body_ears": "WHEN a caller queries valuation ratios (P/E, dividend yield with dividend year, P/B with fiscal period) with an optional date (empty means the latest trading day), optional stock code and name keyword filters, and pagination, THE BAWAN SERVER SHALL fetch the whole-market valuation table and return per-stock lines with paging hints; when the source actually serves a different date than the one requested, it must REFUSE to relabel that data and instruct the caller to query the served date instead — also returning not-found messages for missing days, unknown codes, or no name matches; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the market valuation ratios tool (get_stock_valuation_ratios) with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.exright-day-trading-indices": {
+  "title": "Ex-Rights, Day-Trading & Index Board",
+  "body_ears": "WHEN a caller queries same-day margin day-trading (當日沖銷) targets and statistics for an optional date (empty means the latest trading day), optional code and name keyword filters, and pagination, THE BAWAN SERVER SHALL return the whole-market summary (day-traded volume and its share, buy/sell amounts and shares) plus per-stock lines with the sell-first-suspension flag — listing only eligible codes without values until the exchange publishes the day's quantities on the evening of the trading day — or a not-found message for non-trading days; WHEN a caller queries the ex-rights/ex-dividend calculation results for a required start and end date range (data since 1993/ROC 92) with an optional stock code, and pagination, THE BAWAN SERVER SHALL return one line per event (ROC year-month-day, code, name, ex-rights/dividend kind, close before, reference price, rights-and-dividend value, price limits, opening reference, ex-dividend reference, NAV and EPS per share) or a not-found message when the source has no data for the range; WHEN a caller queries TWSE index closing quotes for an optional date (empty means the latest trading day) with a category (major, sector, esg, leverage, return, thematic, dividend, or all; default major) and optional keyword, THE BAWAN SERVER SHALL group the matching indexes by their source table title, listing each with close, signed change points with direction, and change percentage — or a not-found message when the board or no matching index exists; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the ex-rights/dividend result history tool, the day-trading targets tool, and the market index board tool with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.foreign-holdings-history": {
+  "title": "Foreign Holdings History",
+  "body_ears": "WHEN a caller queries foreign and mainland-China shareholding ratios with an optional date (empty means the latest trading day), optional stock code and name keyword filters, sort key code or ratio, and pagination, THE BAWAN SERVER SHALL return one line per stock with held percentage, remaining investable percentage, investment limit percentage, held shares and issued shares; sorting by ratio places missing ratios last, and not-found messages are returned for non-trading days, unknown codes, or no name matches; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the foreign/mainland-China shareholding tool (get_foreign_holdings) with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.institutional-amounts": {
+  "title": "Institutional Amounts",
+  "body_ears": "WHEN a caller queries whole-market institutional (三大法人) buy/sell/net amounts for a day, week, or month with an optional date (empty means the latest trading day; weekly queries anchor on the first trading day of the week, falling forward up to five days when Monday is a holiday), THE BAWAN SERVER SHALL return per-group amounts (dealer self/hedge, trust, foreign ex-dealer, foreign proprietary, and the institutional total) in 億元 with the raw NTD net difference, or a not-found message when the BFI82U source has no data for the requested period; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the market-level institutional buy/sell amounts tool (get_market_institutional_amounts_history) with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.institutional": {
+  "title": "Institutional Investor Detail",
+  "body_ears": "WHEN a caller requests the full institutional trading detail for a listed stock code and optional date, THE BAWAN SERVER SHALL fetch the ALL-category T86 flows and RETURN the stock's per-group buy/sell/net shares — foreign ex-dealer and foreign proprietary separately when reported (since 2017-12-18), trust, and dealer split into self and hedge when available (since 2014-12-01) — plus the three-institution total, or a not-found message noting that OTC stocks belong to the OTC tool; WHEN a caller queries the per-stock three-institutional-investor net buy/sell ranking for an optional date (empty means the latest trading day), category (default excludes warrants/CBBCs; stock, etf, all, or an industry code), sort investor (total, foreign, trust, dealer), side (buy, sell, or absolute-value mixed, default), and pagination, THE BAWAN SERVER SHALL validate the category (raising a ToolError otherwise), fetch T86 flows, exclude 00-prefixed ETF codes when category is 'stock', rank by the chosen investor and side, and RETURN one line per stock with foreign, trust, dealer, and total net shares — or not-found messages for missing days or no ranked stocks; WHEN the BAWAN SERVER is initialized, THE BAWAN SERVER SHALL register the TWSE institutional (三大法人) summary and per-stock detail tools with the MCP instance, using an injected API client or a singleton API client.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.margin-balance": {
+  "title": "Query margin/short balance history by date",
+  "body_ears": "WHEN a caller queries listed-stock margin (融資) and short (融券) balances, optionally filtered by stock number, name keyword, limit and offset, THE BAWAN SERVER SHALL return the latest trading day when no date is given, or walk back up to 7 days to the nearest trading day with data for the requested date, include market-wide credit-trading totals when no stock filter is applied, and page the per-stock rows or report not-found conditions.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.market-turnover": {
+  "title": "Query monthly market turnover history",
+  "body_ears": "WHEN a caller queries market turnover with an optional YYYYMMDD date, THE BAWAN SERVER SHALL return the whole month's per-trading-day volume, turnover value, transaction count, and weighted index close and change (defaulting to the current month when no date is given), or a not-found message when the month has no data.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.short-sale-lending": {
+  "title": "Short Sale Lending",
+  "body_ears": "WHEN a caller queries the credit-quota balance table for a required trading date with optional stock-number, name, limit and offset filters, THE BAWAN SERVER SHALL return per-stock short-sale (融券) and securities-lending (借券) balances — using the legacy pre-2012-03-16 lending field layout when applicable — or a not-found message when the date is not a trading day or no rows match; WHEN a caller queries same-day short-sale and securities-lending sales for a required trading date with optional stock-number, name, limit and offset filters, THE BAWAN SERVER SHALL return per-stock short-sale and lending-sell traded volume and value, or a not-found message when the date is not a trading day or no rows match.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.stock-daily-avg": {
+  "title": "Query daily closes and monthly average",
+  "body_ears": "WHEN a caller queries a stock's daily closing prices and monthly average close with an optional YYYYMMDD month (defaulting to the current month), THE BAWAN SERVER SHALL return every trading day's close for that month plus the monthly average close, or a not-found message when no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.stock-daily": {
+  "title": "Query stock monthly daily OHLCV history",
+  "body_ears": "WHEN a caller requests historical daily OHLCV data for a stock number and a YYYYMMDD date, THE BAWAN SERVER SHALL return every trading day of that month — date, open, high, low, close, change, volume, turnover value, and trade count — or a not-found message when no data exists for the month.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.stock-monthly-yearly-history": {
+  "title": "Stock Monthly & Yearly History",
+  "body_ears": "WHEN a caller queries a stock's monthly trading information with a stock number and an optional date whose year selects the target year (defaulting to the current year), THE BAWAN SERVER SHALL return one row per month with high, low, weighted average price, volume, turnover value, trade count, and turnover rate, or a not-found message when no data exists; WHEN a caller queries a stock's yearly trading history, THE BAWAN SERVER SHALL return one row per year — highest and lowest prices with their dates, average close, volume, turnover value, and trade count — anchored at the current Taipei date so the latest year is never dropped, or a not-found message when no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.taiex-index-history": {
+  "title": "Query TAIEX daily OHLC history",
+  "body_ears": "WHEN a caller queries the weighted stock index (TAIEX) daily history with an optional YYYYMMDD date (defaulting to the current month), THE BAWAN SERVER SHALL return every trading day of that month with ROC-dated open, high, low, and close index values, or a not-found message when the month has no data.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.macro-exchange-rates": {
+  "title": "Query CBC daily inter-bank exchange rates",
+  "body_ears": "WHEN a caller queries central-bank daily inter-bank exchange rates with optional start/end dates and a comma-separated currency filter, THE BAWAN SERVER SHALL return the selected currencies' daily rates — defaulting to the last 10 days when no start date is given and capping any range at the last 120 trading days — or a not-found message when no data or no matching currencies exist.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.macro-ndc-indicators": {
+  "title": "Macro NDC Indicators",
+  "body_ears": "WHEN a caller queries the National Development Council business-cycle data with a month count (1–60, default 12) and a table selector (signal, signal_components, leading, coincident, lagging), THE BAWAN SERVER SHALL return the last N months of that table newest first, or a not-found message when no data is available; WHEN a caller queries the National Development Council purchasing managers' index with a month count (1–60, default 12), THE BAWAN SERVER SHALL return the last N months of manufacturing PMI and non-manufacturing NMI values newest first, or a not-found message when no data is available.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.market-foreign": {
+  "title": "Query foreign investment share by industry",
+  "body_ears": "WHEN a caller queries the latest-day foreign and mainland-China investment share by industry, THE BAWAN SERVER SHALL fetch the MI_QFIIS_cat dataset and return per-industry company counts, total shares issued, foreign-held shares, and holding ratios, or an empty response when no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.market-indices": {
+  "title": "Market Indices",
+  "body_ears": "WHEN a caller queries the Taipei 50 index, THE BAWAN SERVER SHALL fetch the latest 20 records from the TAI50I indicesReport endpoint and return them formatted; WHEN a caller queries the Formosan (寶島) stock index, THE BAWAN SERVER SHALL fetch the latest 20 records from the FRMSA indicesReport endpoint and return them formatted; WHEN a caller queries the market value-weighted total return index, THE BAWAN SERVER SHALL fetch the latest 20 records from the MFI94U indicesReport endpoint and return them formatted.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.market-statistics": {
+  "title": "Query 5-second order/trade statistics",
+  "body_ears": "WHEN a caller queries the 5-second order and trade statistics with an optional record limit (default 20), THE BAWAN SERVER SHALL return the newest records' cumulative bid/ask order counts and volumes, cumulative trade count, volume, and value — or a no-data message when the feed is empty.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-dividend": {
+  "title": "Query company dividend distribution history",
+  "body_ears": "WHEN a caller queries a company's dividend distribution from MOPS with a company code, optional ROC/AD start and end years (default last two resolutions, span capped at 10 years), and a year basis (dividend year or board-resolution year), THE BAWAN SERVER SHALL POST the t05st09_2 query and return per-distribution resolution progress, period, meeting dates, net profit, cash and stock dividends for common and special stock, or a not-found message when no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-financial-statements-tools": {
+  "title": "MOPS Financial Statements Tools",
+  "body_ears": "WHEN a caller queries a company's balance sheet with an optional AD/ROC year and season (1–4, default latest quarter), THE BAWAN SERVER SHALL return the MOPS balance sheet in the company's industry format with comparison dates, or a not-found message when unavailable; WHEN a caller queries a company's cash-flow statement with an optional AD/ROC year and season (1–4, default latest quarter), THE BAWAN SERVER SHALL return the MOPS year-to-date cash-flow statement in the company's industry format with prior-year comparison, or a not-found message when unavailable; WHEN a caller queries a company's consolidated income statement with an optional AD/ROC year and season (1–4, default latest quarter), THE BAWAN SERVER SHALL return the MOPS income statement in the company's industry format with comparison columns, or a not-found message when unavailable; WHEN a statement query is issued for a company code, THE BAWAN SERVER SHALL fetch the latest quarter when both year and season are empty, validate that year and season (1–4) are given together otherwise, and return the rendered statement or a not-found message.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.mops-insiders-tools": {
+  "title": "MOPS Insiders Tools",
+  "body_ears": "WHEN a caller queries a company's director, supervisor, manager, and major-shareholder holdings with an optional ROC/AD year and month (default latest month), THE BAWAN SERVER SHALL return per-insider title, name, shares at election and currently, pledged shares and ratio, plus per-category holding totals capped at 200 rows, or a not-found message when no report exists; WHEN a caller queries a company's insiders' monthly shareholding changes with an optional ROC/AD year and month and an only_changed flag (default true), THE BAWAN SERVER SHALL return each filer's identity, share type, last- and this-month holdings, and nonzero increases/decreases (market trades, other causes, private placements, trusts, pledges), listing only changed filers unless only_changed is false, capped at 200 rows, or a not-found message when no report exists; IF only one of year and month is given, THEN THE BAWAN SERVER SHALL raise a ToolError requiring both or neither; otherwise it SHALL return the (ROC year, month) pair to query — (None, None) for the latest month — validating that month is 1–12.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-monthly-revenue-tools": {
+  "title": "MOPS Monthly Revenue Tools",
+  "body_ears": "WHEN a caller queries a company's monthly revenue with a stock code and optional start/end months, THE BAWAN SERVER SHALL return the latest announced month by default, or a validated month range of at most 12 months, each rendered with MOPS revenue items, the month-over-month rate, and the prior-month comparison, marking unannounced months; WHEN given start and end months in YYYYMM form, THE MONTH-RANGE PARSER SHALL expand them into an inclusive list of (year, month) pairs, or return an error message when the format is invalid, the start is after the end, or the span exceeds the 12-month cap.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.mops-treasury-guarantees": {
+  "title": "MOPS Treasury Guarantees",
+  "body_ears": "WHEN a caller queries a company's endorsement-guarantee and fund-lending balances with a stock code and optional year and month, THE BAWAN SERVER SHALL require year and month together (or both empty for the latest month), POST the MOPS legacy page, and render the company's tables, or report no data or raise when the page is not the expected response; WHEN a caller queries treasury-stock (庫藏股) buybacks for a market over a board-resolution date range, optionally filtered by stock code, THE BAWAN SERVER SHALL default the range to the last 90 days and render each case with resolution date, purpose, amount cap, planned shares, price range, buyback period, completion status, and bought shares/amount when execution has begun.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.otc-daily-close": {
+  "title": "Query OTC daily closing quotes",
+  "body_ears": "WHEN a caller queries OTC daily closing quotes with an optional date, stock code, name keyword, limit and offset, THE BAWAN SERVER SHALL return the latest trading day's whole-market snapshot when no date is given, or a past date's stock-and-ETF quotes — expanding to all securities when a requested code is missing — noting that volume and value exclude fixed-price trades.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.otc-exright": {
+  "title": "Query OTC ex-rights and dividend results",
+  "body_ears": "WHEN a caller queries OTC ex-rights/ex-dividend (除權除息) results with an optional date range and stock code, THE BAWAN SERVER SHALL default to today and the next trading day, fetch the report, filter by stock code, and render each result with ROC date, code, name, type, pre-ex close, reference price with rights and dividend values, cash and stock dividends, limit prices, and any cash-capital increase.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.otc-history": {
+  "title": "OTC Daily History & Flows",
+  "body_ears": "WHEN a caller queries OTC three-major-institutional net buy/sell with an optional date, stock code, name, category, sort key, side, limit and offset, THE BAWAN SERVER SHALL fetch the flows for the latest or a past trading day, map the category to a security section, filter, rank by the chosen investor and side, and render foreign (excluding and separately the dealer), investment-trust, and dealer flows with the three-institution total; WHEN a caller queries OTC margin (融資) and short-selling (融券) balances with an optional date, stock code, name, limit and offset, THE BAWAN SERVER SHALL fetch the latest or a past trading day's balances, filter by code or name, render each stock's margin and short balances with usage rates and limits plus the offset figure, and append whole-market totals only when no per-stock filter is applied; WHEN a caller queries an OTC stock's daily trading information for a specified month with a stock code and a date in that month, THE BAWAN SERVER SHALL return every trading day of that month with open/high/low/close, change, volume in lots, value in thousands of NTD, and trade count, or report that no data exists for that code and month.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.otc-index": {
+  "title": "Query TPEx market index history",
+  "body_ears": "WHEN a caller queries the TPEx (櫃買) market index history with a limit and offset, THE BAWAN SERVER SHALL fetch the index series from the TPEx OpenAPI endpoint, page it, and render each row's date, open, high, low, close, and change, or report that no index data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.otc-institutional-summary": {
+  "title": "Query OTC institutional buy/sell amounts",
+  "body_ears": "WHEN a caller queries the OTC market's overall three-major-institutional buy/sell amounts with an optional date, a day/week/month period, and a stocks/all scope, THE BAWAN SERVER SHALL fetch the summary for the latest or a past period and render foreign-and-mainland (with its two parts), investment-trust, dealer (with self and hedge), and three-institution-total buy, sell, and net amounts in hundred-millions of NTD, or report that no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.otc-odd-lot": {
+  "title": "Query OTC odd-lot trading",
+  "body_ears": "WHEN a caller queries OTC odd-lot (零股) trading with an optional stock code, limit, and offset, THE BAWAN SERVER SHALL fetch the odd-lot quotes from the TPEx OpenAPI endpoint, filter by stock code when given, page the result, and render each security's odd-lot price, volume, and amount, or report that no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.otc-trading-halt": {
+  "title": "OTC Trading Halt",
+  "body_ears": "WHEN a caller queries OTC disposal (處置股票) stocks with an optional stock code, THE BAWAN SERVER SHALL fetch the disposal list from the TPEx OpenAPI endpoint, filter by code when given, and render each disposed stock's code, name, disposal period, and reasons, or report that the list is empty or the stock is not on it; WHEN a caller queries OTC trading-warning (注意股票) stocks with an optional stock code, THE BAWAN SERVER SHALL fetch the warning list from the TPEx OpenAPI endpoint, filter by code when given, and render each warned stock's code, name, close price, and warning reason, or report that the list is empty or the stock is not on it.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.otc-valuation-holdings": {
+  "title": "OTC Valuation & Foreign Holdings",
+  "body_ears": "WHEN a caller queries foreign investor holding ratios for OTC stocks with an optional date, stock code, name, limit, and offset, THE BAWAN SERVER SHALL fetch the holdings report for the latest or a past trading day, filter by code or name, sort by holding ratio descending, paginate, and render each stock's foreign holding ratio, remaining investable ratio, investment limit, and held/issued shares with any note, or report that no data exists; WHEN a caller queries OTC stocks' P/E ratio, dividend yield, and price-to-book ratio with an optional date, stock code, name, limit, and offset, THE BAWAN SERVER SHALL fetch the valuation report for the latest or a past trading day, filter by code or name, paginate, and render each stock's ratios with its dividend year and fiscal basis, or report that no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.other-tools": {
+  "title": "Other Market Data Tools",
+  "body_ears": "WHEN a caller requests the central-depository bond interest-redemption data, THE BAWAN SERVER SHALL fetch the BFI61U exchange report and return a list response with the standard name, code, and starting-date columns, or report that no data exists; WHEN a caller requests the market holiday schedule, THE BAWAN SERVER SHALL fetch the holiday schedule endpoint and render each entry as a date, weekday, name, and description line, defaulting missing fields, or report that no data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.realtime-quote": {
+  "title": "Query real-time quotes",
+  "body_ears": "WHEN a caller queries real-time quotes for a list of stock codes, THE BAWAN SERVER SHALL fetch the MIS quote API for the listed codes, retry unmatched codes with the OTC prefix, and render each found security with last price, open/high/low/previous close, volume, computed change and percent change, limit-up/down, best bid/ask ladder, and timestamp, or report that no quote data exists.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.daily-market-report": {
+  "title": "Daily Market Report",
+  "body_ears": "WHEN a caller queries the TAIFEX futures daily market report with an optional contract code, start/end date, and stock-futures resolution, THE BAWAN SERVER SHALL list available contracts when the contract is empty, resolve stock-futures codes to their contract set, fetch the report within the server's span limit, drop calendar spreads with no volume, cap output rows, and render per-day and per-month open/high/low/close, change, volume, settlement, open interest, and best bid/ask; WHEN a caller queries the TAIFEX options daily market report with an optional contract, expiry month, call/put filter, and limit, THE BAWAN SERVER SHALL list available contracts when the contract is empty, fetch the report within the server's span limit, filter by month and side, cap output rows or take each day's top rows by volume, and render per-contract open/high/low/close, volume, settlement, open interest, and best bid/ask.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.futures-position": {
+  "title": "Fetch institutional futures/options split positions",
+  "body_ears": "WHEN a caller requests the three major institutional investors' (dealers, investment trusts, foreign and mainland investors) futures and options split trading for a date or range, THE BAWAN SERVER SHALL fetch the period via the TAIFEX institutional-split source defaulting to the latest trading day, enforce a 92-day span cap and a 300-row output cap, and RETURN per-day, per-identity futures and options long/short/net lots, contract values, and open interest; IF the API fails it SHALL raise a ToolError, and IF no rows exist it SHALL report that the range may exceed the ~3-year retention.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.institutional-details": {
+  "title": "Institutional Details",
+  "body_ears": "WHEN a caller requests the three major institutional investors' trading and open interest per futures contract (optional contract code or Chinese name, defaulting to the latest trading day, span capped at 92 days), THE BAWAN SERVER SHALL fetch the futures contract positions and RETURN per-identity, per-contract trading lots, trading value in thousands of NTD, open-interest lots, and contract value; IF the API fails it SHALL raise a ToolError and IF a named contract matches nothing it SHALL reply listing the available contracts; WHEN a caller requests the three major institutional investors' trading and open interest per options contract with calls and puts combined (optional contract filter, defaulting to the latest trading day, span capped at 92 days), THE BAWAN SERVER SHALL fetch the options contract positions and RETURN per-identity, per-contract trading lots, trading value in thousands of NTD, open-interest lots, and contract value; IF the API fails it SHALL raise a ToolError and IF a named contract matches nothing it SHALL reply listing the available contracts; WHEN a caller requests the three major institutional investors' options positions split by CALL and PUT (optional contract and CALL/PUT filters, defaulting to the latest trading day, span capped at 92 days), THE BAWAN SERVER SHALL fetch the calls-and-puts positions and RETURN per-identity buy-side/sell-side trading lots, values in thousands of NTD, and open interest; IF the CALL/PUT filter yields no rows it SHALL report the empty result and IF the API fails it SHALL raise a ToolError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.institutional-general": {
+  "title": "Fetch combined futures+options institutional totals",
+  "body_ears": "WHEN a caller requests the three major institutional investors' combined futures-plus-options overall trading totals (defaulting to the latest trading day, range capped at 92 days within ~3-year retention), THE BAWAN SERVER SHALL fetch the TAIFEX total-table source and RETURN per-day, per-identity trading lots and value (long/short/net), open-interest lots, and contract value in millions of NTD, capped at 300 output rows; IF the API fails it SHALL raise a ToolError and IF no rows exist it SHALL report the range may exceed the retention.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.intraday": {
+  "title": "Futures Intraday Bars",
+  "body_ears": "WHEN chronologically ordered ticks are bucketed over an interval window, THE BAWAN SERVER SHALL build OHLCV bars aligned to the session start minute, updating high, low, close, and volume per bucket, and SHALL treat the closing call-auction print exactly at session end (13:45:00) as closing the last bar instead of opening a one-trade bar of its own; WHEN a caller requests a futures contract's intraday price action (default TX, any of the last 30 trading days, 1/5/15/30/60-minute bars, day/night/all session, optional expiry month), THE BAWAN SERVER SHALL aggregate TAIFEX per-trade tick data into per-session OHLCV bars and RETURN open/high/low/close with times, swing, VWAP, total contracts and trades, the three busiest bars, and every bar (capped at 300); IF the requested date is outside the 30-trading-day window it SHALL raise a ToolError, IF the contract is a stock/ETF code it SHALL resolve to the stock-futures contract with the most trades that day, and IF no expiry month is given it SHALL default to the highest-volume month; THE BAWAN SERVER SHALL classify a futures tick timestamp (HHMMSS) as the day session when its minute-of-day falls within 08:45–13:45 and as the night session otherwise.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.large-traders-oi": {
+  "title": "Large Traders OI",
+  "body_ears": "WHEN a caller requests top-5/top-10 large traders' net open interest for futures contracts (default TX, any date range up to one month, defaulting to the latest trading day), THE BAWAN SERVER SHALL fetch the TAIFEX large-traders futures page, filter locally by contract, and RETURN per-day, per-expiry-month top-5 and top-10 long/short positions split by trader type plus total market OI, capped at 300 rows; IF the contract argument is empty it SHALL list available contract codes and IF the API fails it SHALL raise a ToolError; WHEN a caller requests top-5/top-10 large traders' net open interest for options contracts (default TXO, any date range up to one month, optional 買權/賣權 filter, defaulting to the latest trading day), THE BAWAN SERVER SHALL fetch the TAIFEX large-traders options page, filter locally by contract and call/put side, and RETURN per-day, per-expiry-month positions split by trader type plus total market OI, capped at 300 rows; IF the contract argument is empty it SHALL list available contract codes and IF the API fails it SHALL raise a ToolError.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.margin": {
+  "title": "Futures & Options Margins",
+  "body_ears": "WHEN a caller requests index-class futures/options margin requirements, THE BAWAN SERVER SHALL fetch TAIFEX's IndexFuturesAndOptionsMargining feed and RETURN each product's clearing, maintenance, and initial margin amounts (NT dollars) under a dated header; IF a contract name is given it SHALL filter by substring and, when nothing matches, list the available product names; IF the feed is empty or not a list it SHALL return the no-data message; WHEN a caller requests stock futures margin requirements, THE BAWAN SERVER SHALL fetch TAIFEX's SingleStockFuturesMargining feed and RETURN each contract's group level and clearing/maintenance/initial margin rates under a dated, counted header; IF a stock code or contract code is given it SHALL match the underlying security code exactly or the contract code case-insensitively, and when nothing matches it SHALL say so; IF the feed is empty or not a list it SHALL return the no-data message.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.options-analytics": {
+  "title": "Options Analytics",
+  "body_ears": "WHEN a caller requests daily options Delta values (default contract TXO, optional expiry month/week and 買權/賣權 filter), THE BAWAN SERVER SHALL fetch TAIFEX DailyOptionsDelta data and RETURN each strike's Delta and settlement date; IF the contract argument is empty it SHALL list available contract codes, IF the expiry month is empty it SHALL list available months for that contract, and IF no Delta data exists it SHALL report that no data was found; WHEN a caller requests TXO open-interest change, THE BAWAN SERVER SHALL fetch TAIFEX daily data and RETURN today's date and open interest, the previous trading day's date and open interest, and the change marked with an up/down/flat arrow; IF the feed is empty or malformed it SHALL report that no data was found.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.put-call-ratio": {
+  "title": "Fetch options put/call ratio history",
+  "body_ears": "WHEN a caller requests the TAIFEX options put/call ratio (default the last 30 days, or any past range), THE BAWAN SERVER SHALL RETURN per trading day the volume PCR and open-interest PCR together with each side's put/call volume and OI; IF no dates are given it SHALL default to the trailing 30 days, IF the requested span exceeds 30 calendar days or the range is invalid it SHALL raise a ToolError, and IF no data exists for the window it SHALL report that no data was found.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.trading-statistics": {
+  "title": "Trading Statistics",
+  "body_ears": "WHEN a caller requests annual trading-volume statistics for futures products (optional contract filter, default all), THE BAWAN SERVER SHALL fetch TAIFEX annual data and RETURN per product the year, annual volume, number of trading days, and average daily volume; IF the contract is unknown it SHALL report that and list available codes, and IF the feed is empty it SHALL report that no statistics were found; WHEN a caller requests monthly trading statistics for the futures (default) or options market, THE BAWAN SERVER SHALL fetch TAIFEX monthly data and RETURN per product category and month the total volume, month-end open interest, and buy/sell volumes broken down by trader type (individual, proprietary, investment trust, foreign, and futures proprietary traders); IF the feed is empty it SHALL report that no statistics were found.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.shareholding-distribution": {
+  "title": "Fetch shareholding distribution or weekly trend",
+  "body_ears": "WHEN a caller queries a security's TDCC shareholding distribution (weeks=1 default, up to 13), THE BAWAN SERVER SHALL return the latest week's full 17-level table with people/shares/percent and big/small-holder summary, OR for weeks greater than 1 a newest-first weekly trend of 1000-張大戶, 400-張以上, and 10-張以下 holders with week-over-week changes; IF the security has no data it SHALL report that no distribution data was found.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.dividend-schedule": {
+  "title": "Fetch dividend and rights schedule",
+  "body_ears": "WHEN a caller requests the upcoming ex-dividend/ex-rights schedule, THE BAWAN SERVER SHALL fetch TWSE's TWT48U_ALL report and RETURN the ex-dividend and ex-rights dates with cash dividend and stock dividend rates; IF a stock code is given it SHALL return only that company's information, and IF no data is found it SHALL return an empty result.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.trading-etf": {
+  "title": "Fetch ETF regular-investment ranking",
+  "body_ears": "WHEN a caller requests the ETF regular-investment account-count ranking, THE BAWAN SERVER SHALL fetch the TWSE ETFRank monthly report and RETURN the ranking table; IF no data is found it SHALL return an empty result.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.trading-market": {
+  "title": "Trading Market Notices & Statistics",
+  "body_ears": "WHEN a caller requests securities flagged for abnormal accumulated announcement counts (optional name filter, limit/offset paging), THE BAWAN SERVER SHALL fetch the notetrans feed, drop records without a code, and RETURN each stock's name, code, and the attention criteria met; IF no valid records exist it SHALL return the no-data message; WHEN a caller requests after-hours (盤後定價) trading results, THE BAWAN SERVER SHALL fetch BFT41U and RETURN either a single stock's detail (trade price, volume/value/transaction when traded, 無成交 status otherwise, plus bid/ask volumes) or the paginated list of traded stocks with price, volume, and value; IF a given code has no record it SHALL say so, IF no stock traded it SHALL report no trades, and IF the feed is empty it SHALL return the no-data message; WHEN a caller requests today's lendable shares for short-selling (limit/offset paging), THE BAWAN SERVER SHALL fetch TWT96U and RETURN separate TWSE-listed and GREDAI-OTC sections listing each stock's available lending volume, sharing one offset across both markets and skipping a section when it has no rows; IF both markets are past their end it SHALL report out-of-range, and IF the feed is empty it SHALL return the no-data message; WHEN a caller requests the market gain/loss securities-count statistics, THE BAWAN SERVER SHALL fetch the twtazu_od dataset and RETURN per category and date the counts of rising (with limit-up), falling (with limit-down), unchanged, no-trade, and no-comparison securities; IF the feed is empty it SHALL return the no-data message; WHEN a caller requests securities announced as notice stocks today (optional name filter, limit/offset paging), THE BAWAN SERVER SHALL fetch the notice feed, drop records without a code, and RETURN each stock's number, name, code, announcement count, date, closing price, P/E ratio, and trading notes; IF no valid records exist it SHALL return the no-data message; WHEN a caller requests the TWSE daily top-20 most-traded securities (optional name filter, limit/offset paging), THE BAWAN SERVER SHALL fetch the MI_INDEX20 report and RETURN each rank's code, volume, trade count, closing price, and signed change with a dated total-count header; IF the feed is empty or no record matches the name filter it SHALL return the corresponding no-data/no-match message, and IF the offset runs past the end it SHALL report out-of-range.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.warrants": {
+  "title": "Warrant Data",
+  "body_ears": "WHEN a caller requests listed warrant basic information, THE BAWAN SERVER SHALL fetch t187ap37_L and RETURN either all fields for one warrant (when a code is given) or a paginated list of summary lines that omit the 備註 changelog column, because expanding all ~40,000 warrants would produce roughly 40 MB of output; IF no data is found the single-warrant mode SHALL return an empty result; WHEN a caller requests daily trading data for listed call/put warrants, THE BAWAN SERVER SHALL fetch t187ap42_L and RETURN either all fields for one warrant (when a code is given) or a paginated list of the daily records; IF no data is found the single-warrant mode SHALL return an empty result; WHEN a caller requests the listed warrant trader-count dataset, THE BAWAN SERVER SHALL fetch t187ap43_L and RETURN the records; IF no data is found it SHALL return an empty result; WHEN a caller requests yearly issuance statistics for listed call/put warrants (limit/offset paging), THE BAWAN SERVER SHALL fetch t187ap36_L and RETURN the paginated statistics records.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.technical.indicators": {
+  "title": "Technical Indicators",
+  "body_ears": "WHEN Bollinger bands are requested, THE INDICATOR SHALL return (upper, middle, lower) around the n-day (20) SMA, width 2 population standard deviations of the window, emitting None until the window is full; WHEN an exponential moving average is requested, THE INDICATOR SHALL seed it with the SMA of the first n values, emit None before that, and combine each later value with smoothing factor 2/(n+1); WHEN a KD indicator is requested, THE INDICATOR SHALL compute RSV over n days (9), smooth K and D with (k-1)/k recursions (defaults 3 and 3), seed both at 50, and emit None before the window is full; WHEN MACD is requested, THE INDICATOR SHALL return (DIF, signal line, OSC histogram): DIF is the fast (12) EMA minus the slow (26) EMA, the signal is a 9-period EMA of DIF from its first defined value, and OSC is their difference; WHEN an RSI is requested, THE INDICATOR SHALL compute it over n closing prices (14 by default) with Wilder's smoothing, emit None until n changes exist, and return 100 when the average loss is zero; THE SMA SHALL return a rolling n-day simple moving average of the input series as a list of the same length, with None for the first n-1 positions where the window is not yet full.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.chips.institutional-utils": {
+  "title": "Rank institutional-investor rows by side",
+  "body_ears": "WHEN institutional-investor rows are ranked, THE RANKING HELPER SHALL order them by largest net buy first, largest net sell first, or by absolute net value (dropping zeros), keeping only rows on the requested side so a buy ranking never shows sellers.",
+  "_auto": true,
+  "_review": false
+ },
+ "bawan.marketdata.mops-client": {
+  "title": "MOPS Client",
+  "body_ears": "WHEN a legacy ajax page is queried, THE MOPS CLIENT SHALL POST the form to the mopsov site with MOPS_LEGACY_HIDDEN_FIELDS merged in — without them the old site answers with an empty shell page — and return the body decoded as UTF-8; WHEN a MOPS API query is posted, THE MOPS CLIENT SHALL return the result payload on code 200, None on code 406 (no matching data), and RAISE MopsQueryError on any other non-200 code so the tool reports the upstream message; a non-dict response raises ValueError; WHEN a MOPS HTML page is parsed for a table id, THE MOPS PARSER SHALL return that table's rows — header rows included — as lists of whitespace-normalized text cells; WHEN a legacy MOPS page without table ids is parsed, THE MOPS PARSER SHALL return every top-level table as its own list of text-cell rows.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.marketdata.sitca-client": {
+  "title": "SITCA Fund Holdings Client",
+  "body_ears": "WHEN a SITCA ETF query page is read, THE SITCA CLIENT SHALL return the data months its ddlYM menu offers, and RAISE ValueError when the menu is missing because the page may have been redesigned; WHEN holdings for one SITCA class and period are requested, THE SITCA CLIENT SHALL first post the period select back (carrying the page's hidden __VIEWSTATE fields and __EVENTTARGET ddlQ_YM), then query by class code with BtnQuery, and return the parsed holdings — skipping the postback silently returns the wrong issuer's funds; WHEN a SITCA holdings page is read, THE SITCA CLIENT SHALL return its deduplicated YYYYMM periods newest first, and RAISE ValueError when the period menu is missing; WHEN a holdings result page is parsed, THE SITCA CLIENT SHALL return (header, {fund name: holding rows}) from the DTHeader table, assigning rows one cell short — the rowspan continuation of the fund name — to the fund above; WHEN a SITCA ETF result page is queried for a month, THE SITCA CLIENT SHALL return the grid's header row plus data rows (dropping the 合計 row), filtered by 證券代號 or 基金統編 when given, and return an empty list when the grid is missing or does not start with 序號.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.derivatives.taifex-client": {
+  "title": "TAIFEX Client",
+  "body_ears": "WHEN a TAIFEX download response body arrives, THE TAIFEX HELPER SHALL decode it as cp950 and return (header, data rows), returning None when the page is an HTML alert (rejected or out-of-range query, 'DateTime error') or holds no data rows, tolerating a one-column header/data length mismatch; WHEN TAIFEX data is requested for a period, THE TAIFEX HELPER SHALL run fetch for that range, or — with both dates empty — walk back from Taipei's today one day per request (up to LATEST_LOOKBACK_DAYS within LATEST_LOOKUP_BUDGET seconds) until a day has data, skipping days failing is_complete; it returns (data, period label, error or None); WHEN a download tool's start/end pair is checked, THE TAIFEX HELPER SHALL return the parsed dates when the start is not after the end and the span is within the tool's cap, otherwise RETURN the Chinese error message the tool should raise; WHEN stock-futures contracts for a stock code are requested, THE TAIFEX HELPER SHALL return the (contract, stock name) pairs from the SSFLists cache (six hours) whose StockCode matches, and RAISE ValueError when the list shape has changed.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.technical.analysis": {
+  "title": "Technical Analysis",
+  "body_ears": "WHEN a prepared frame carries Bollinger Band values, THE BOLLINGER RUBRIC SHALL label the price position relative to the bands (above upper as overbought, below lower as oversold, above middle as bullish, below middle as bearish) and SHALL read band width over five bars as contracting (potential breakout), expanding, or stable, returning a BollingerAnalysis or an 'unavailable' position when data is missing; WHEN a prepared frame carries MACD values, THE MACD RUBRIC SHALL label the indicator bullish, bearish, improving, weakening, or neutral from the MACD-vs-signal-line position and histogram sign, and SHALL report a bullish or bearish crossover when at least two rows of history show the lines crossing, returning a MACDAnalysis with rounded values or an 'unavailable' indicator when data is missing; WHEN a prepared frame carries RSI values, THE RSI RUBRIC SHALL label the current reading overbought above the configured threshold, oversold below the configured threshold, otherwise bullish above 50 and bearish at or below it, returning an RSIAnalysis with the rounded value, period, signal, and description, or an 'unavailable' signal when the data is missing; WHEN a prepared frame carries stochastic values, THE STOCHASTIC RUBRIC SHALL label %K/%D overbought or oversold when both readings exceed or fall below the configured thresholds, otherwise bullish or bearish by their relative position, and SHALL report a crossover when at least two rows of history show %K crossing %D, returning a StochasticAnalysis or an 'unavailable' signal when data is missing; WHEN a prepared frame carries trend inputs, THE TREND RUBRIC SHALL add one point each for close above the short SMA, close above the EMA, EMA above the short SMA, short SMA above the long SMA, RSI above 50, MACD above zero, and ADX above the configured trend threshold, each check contributing only when both operands are present, then bucket the 0-7 score into a direction and return a TrendAnalysis; a missing-data score of 0 deliberately reads as bearish; WHEN a prepared frame carries volume, THE VOLUME RUBRIC SHALL compare the current bar's volume against a 10-bar trailing average (or the whole frame's average when fewer than 10 bars exist) and SHALL label above-average volume as bullish or bearish by the last close's direction, below-average volume as weak conviction, and the middle band as neutral, returning a VolumeAnalysis with the ratio or an 'unavailable' signal when data is missing or the average is zero; WHEN trend, RSI, MACD, and stochastic analyses are supplied, THE OUTLOOK RUBRIC SHALL count weighted bullish and bearish signals — a trend score of 5 or more counts 2 bullish, 2 or fewer counts 2 bearish, and RSI, MACD (signal or crossover), and stochastic each contribute 1 — then return 'strongly bullish' or 'strongly bearish' at four or more signals, 'moderately' on a plain majority, and 'neutral' otherwise; WHEN a prepared frame carries High, Low, and Close columns, THE LEVELS RUBRIC SHALL take the observed minimum low and maximum high over the configured lookback window and return them as the single support and resistance levels with the bar count, raising ValueError when the window contains NaN or non-finite prices and returning empty levels for an empty frame or missing columns.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.technical.config": {
+  "title": "Technical Config",
+  "body_ears": "WHEN technical settings are requested, THE CONFIGURATION ACCESSOR SHALL return the process-wide cached TechnicalSettings singleton, constructing it from environment variables on first access via an lru_cache of size one; WHEN a test needs fresh technical settings, THE CONFIGURATION ACCESSOR SHALL clear the cached TechnicalSettings singleton so that the next access rebuilds it from the current environment.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.technical.indicators-ext": {
+  "title": "Extended Technical Indicators",
+  "body_ears": "WHEN high, low, and close series are supplied, THE ADX INDICATOR SHALL compute Wilder-smoothed +DM and -DM scaled by 100 over this module's own presma-seeded ATR to form +DI and -DI, then the Wilder-smoothed DX of 100 times the absolute +DI/-DI difference over their sum, returning an all-NaN series when history is shorter than length+1; the ATR reuse deliberately matches the TA-Lib-free pandas-ta golden recorded for this indicator; WHEN high, low, and close series are supplied, THE ATR INDICATOR SHALL compute the true range as the maximum of high-minus-low, high-minus-prior-close, and low-minus-prior-close magnitudes (high-low on the first row), seed the Wilder recursion with the mean of the first period true ranges, and return the ewm(alpha=1/period) smoothed result; IF the series is shorter than the period THEN IT SHALL return an all-NaN series; WHEN a close series is supplied with a length and std multiple, THE BOLLINGER INDICATOR SHALL return a DataFrame with mid (the length-period rolling mean), upper, and lower (mid plus/minus std times the rolling sample standard deviation with ddof=1), matching pandas-ta's bbands default; WHEN a close series and a period are supplied, THE EMA INDICATOR SHALL seed the first period-1 rows as NaN, set the period-th row to the simple average of the first period closes, and run the ewm(span=period, adjust=False) recursion from there; IF the series is shorter than the period THEN THE EMA INDICATOR SHALL return an all-NaN series; WHEN a close series is supplied with fast, slow, and signal periods, THE MACD INDICATOR SHALL swap the fast and slow periods when inverted, compute the macd line as the fast EMA minus the slow EMA built from this module's own seeded ema, the signal line as an EMA of the macd line starting at its first valid value, and the histogram as macd minus signal, returning a DataFrame with columns macd, signal, and histogram; WHEN a close series is supplied, THE RSI INDICATOR SHALL compute the relative strength index with Wilder smoothing (ewm alpha 1/period) on the gain and loss series; IF the average gain and average loss are both zero THEN THE RSI INDICATOR SHALL report 50.0 as the neutral reading instead of a 0/0 NaN; IF the series is shorter than the period THEN IT SHALL return an all-NaN series; WHEN a close series and a period are supplied, THE SMA INDICATOR SHALL return the simple moving average as a rolling mean with min_periods equal to the period, yielding NaN for the first period-1 rows, matching pandas-ta's non-TA-Lib formula; WHEN high, low, and close series are supplied, THE STOCHASTIC INDICATOR SHALL compute %K as the close's position within the k-period high/low range smoothed by smooth_k, and %D as a d-period SMA of %K, returning a DataFrame with columns k and d; IF the k-period range is ever exactly zero THEN IT SHALL add a machine-epsilon offset to the entire range series, mirroring pandas-ta's non_zero_range helper.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.technical.service": {
+  "title": "Technical Analysis Service",
+  "body_ears": "WHEN a Bollinger analysis is requested, THE TECHNICAL SERVICE SHALL apply optional period and std overrides to the settings, fetch the prepared frame under the analysis timeout, guard the Close and the three band columns (bb_mid, bb_upper, bb_lower), and return the BollingerAnalysis; WHEN a full technical analysis is requested, THE TECHNICAL SERVICE SHALL fetch the prepared frame under the analysis timeout, guard the Close and sma_long columns (which also guarantees Close is real before the non-optional current_price field is built), run every rubric (trend, RSI, MACD, stochastic, Bollinger, volume, levels, outlook), and return a FullTechnicalAnalysis carrying the upper-cased ticker, the rounded latest close, and analysis metadata; WHEN a MACD analysis is requested, THE TECHNICAL SERVICE SHALL apply optional fast, slow, and signal period overrides to the settings, fetch the prepared frame under the analysis timeout, guard the Close, macd, macd_signal, and macd_hist columns, and return the MACDAnalysis; WHEN an RSI analysis is requested for a ticker, THE TECHNICAL SERVICE SHALL apply the optional period override to the settings, fetch the indicator-prepared frame under the analysis timeout, guard the Close and rsi columns, and return the RSIAnalysis produced by the pure rubric; WHEN a stochastic analysis is requested, THE TECHNICAL SERVICE SHALL apply optional k, d, and smooth-k period overrides to the settings, fetch the prepared frame under the analysis timeout, guard the Close and the stoch_k and stoch_d columns, and return the StochasticAnalysis; WHEN support and resistance levels are requested, THE TECHNICAL SERVICE SHALL fetch the prepared frame under the analysis timeout and return the observed range levels computed over the caller's requested day range; WHEN a trend analysis is requested, THE TECHNICAL SERVICE SHALL fetch the prepared frame under the analysis timeout, guard the Close and sma_long columns so a resting 0 score built from missing data is never returned as if it were a real bearish reading, and return the TrendAnalysis; WHEN a volume analysis is requested, THE TECHNICAL SERVICE SHALL fetch the prepared frame under the analysis timeout, guard the Close and Volume columns, and return the VolumeAnalysis.",
+  "_auto": true,
+  "_review": true
+ },
+ "bawan.technical.tool-surface": {
+  "title": "Technical Tool Surface",
+  "body_ears": "WHEN the server assembly supplies a TechnicalService, THE TECHNICAL TOOLS MODULE SHALL store it in the module-level seam that every tool function calls through, keeping the tool functions themselves free of any service-construction concerns; WHEN the technical_get_full_technical_analysis tool is called, THE TECHNICAL SERVICE SHALL run get_full_analysis for the requested calendar days (levels default to 30 trailing bars; indicators fetch additional warm-up history) and return the full dumped analysis with status success; on any exception IT SHALL return an error status dict; WHEN the technical_get_macd_analysis tool is called, THE TECHNICAL SERVICE SHALL run get_macd with optional fast, slow, and signal period overrides (None falling back to TechnicalSettings defaults) and return the dumped analysis with an upper-cased ticker and status success; on any exception IT SHALL return an error status dict carrying the exception message; WHEN register is called with a FastMCP instance, THE TECHNICAL TOOLS MODULE SHALL register all four technical tools under their own function names, each carrying the honest read-only annotation; WHEN the technical_get_rsi_analysis tool is called, THE TECHNICAL SERVICE SHALL run the configured service's get_rsi with optional period and days overrides and return the dumped analysis with an upper-cased ticker and status success; on any exception IT SHALL return an error status dict carrying the exception message instead of raising; WHEN the technical_get_support_resistance tool is called, THE TECHNICAL SERVICE SHALL run get_support_resistance for the requested calendar days (None uses the sr_lookback default of 30 bars) and return the observed low/high range with method and bar count — without synthetic price levels — plus an upper-cased ticker and status success; on any exception IT SHALL return an error status dict.",
+  "_auto": true,
+  "_review": true
+ }
+}

@@ -1,0 +1,67 @@
+# bawan-mcp 文件結構說明
+
+本目錄包含 bawan-mcp 專案的所有文件和規格。
+
+## 目錄結構
+
+```
+bawan-mcp/
+├── .wagui/
+│   └── stores/
+│       └── bawan/              # Wagui spec store (545 個 spec 檔案)
+│           ├── specs/
+│           │   ├── requirements/  # 需求規格
+│           │   ├── design/        # 設計決策
+│           │   ├── impl/          # 實作筆記
+│           │   ├── tests/         # 測試案例
+│           │   └── _meta/         # 元資料
+│           └── facts/             # 事實資料庫
+├── docs/
+│   ├── design/                  # 設計文件和计划 (30+ 個 markdown 檔案)
+│   │   ├── 2026-12-*-bawan-*-plan.md
+│   │   ├── 2026-12-*-bawan-*-design.md
+│   │   └── 2026-12-*-bawan-*-ledger.md
+│   ├── FEATURE-MAP.md           # 功能對照表
+│   ├── authored/                # 規格撰寫草稿 (JSON)
+│   ├── bawan-docs/              # 原始文件
+│   │   ├── contracts/           # API 契約
+│   │   ├── execution-ledger.md
+│   │   ├── node-inventory.md
+│   │   └── verification-report.md
+│   ├── dossier/                 # 規格檔案彙整
+│   └── scripts/                 # 規格處理腳本
+└── bawan/                       # Python 套件原始碼
+```
+
+## Wagui Store 使用
+
+Wagui store 位於 `.wagui/stores/bawan/`，包含 545 個已確認的規格節點。
+
+### 開啟 Store
+
+```bash
+# 使用 wagui CLI
+cd /mnt/md0/raid0_home/sensei/works/stock/bawan-mcp
+wagui store open .wagui/stores/bawan
+```
+
+### 規格統計
+
+- **總計**: 545 個 spec 檔案
+- **狀態**: 全部 `confirmed`
+- **來源**: 從 twsemcp 和 maverick spec stores 衍生
+
+## 設計文件
+
+`docs/design/` 目錄包含所有設計文件和開發日誌：
+
+- **plan**: 開發計劃 (`*-plan.md`)
+- **design**: 設計文件 (`*-design.md`)
+- **ledger**: 開發日誌 (`*-ledger.md`)
+- **verification-report**: 驗證報告 (`*-verification-report.md`)
+
+## 注意事項
+
+1. **路徑引用**: 設計文件中的路徑已更新為相對於 `docs/design/` 目錄
+2. **Spec 引用**: Spec 檔案中的 `path` 欄位使用 `bawan-mcp/` 前綴（相對於 stock/ 目錄）
+3. **Git 管理**: `.wagui/` 目錄已加入 `.gitignore`（如需版本控制請調整）

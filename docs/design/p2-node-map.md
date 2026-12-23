@@ -1,0 +1,362 @@
+# P2 node map (grounding artifact — id + title + ears + reference sources)
+
+
+## bawan.marketdata (66)
+
+- **bawan.marketdata.all-stocks-daily-close** — All Stocks Daily Close [event/business]
+  - src: TWSEMCPServer/tools/history/all_stocks_daily_close.py:15-74
+  - derives: twsemcp.tools.history.all-stocks-daily-close.get-stock-daily-trading, twsemcp.tools.history.all-stocks-daily-close.register-tools
+- **bawan.marketdata.bwibbu-source** — Fetch daily valuation ratios for all stocks [event/business]
+  - src: TWSEMCPServer/sources/twse/bwibbu_d.py:52-77
+  - derives: twsemcp.sources.twse.bwibbu-d.valuation-ratios
+- **bawan.marketdata.bwibbu-valuation** — Market Valuation Ratios [event/business]
+  - src: TWSEMCPServer/tools/history/bwibbu_all.py:15-79
+  - derives: twsemcp.tools.history.bwibbu-all.get-stock-valuation-ratios, twsemcp.tools.history.bwibbu-all.register-tools
+- **bawan.marketdata.column-normalization** — Column Normalization [event/technical]
+  - src: TWSEMCPServer/sources/columns.py:8-36
+  - derives: twsemcp.sources.columns.column-index, twsemcp.sources.columns.qualified-fields
+- **bawan.marketdata.company-basic-info** — Company Basic Info [event/business]
+  - src: TWSEMCPServer/tools/company/basic_info.py:147-414
+  - derives: twsemcp.tools.company.basic-info.get-companies-with-business-scope-changes, twsemcp.tools.company.basic-info.get-companies-with-csr-reports-103, twsemcp.tools.company.basic-info.get-companies-with-independent-directors, twsemcp.tools.company.basic-info.get-company-board-insufficient-shares-consecutive, twsemcp.tools.company.basic-info.get-company-board-insufficient-shares, twsemcp.tools.company.basic-info.get-company-board-pledged-shares, twsemcp.tools.company.basic-info.get-company-shareholder-meeting-announcements-by-code, twsemcp.tools.company.basic-info.get-company-shareholder-meeting-announcements, twsemcp.tools.company.basic-info.get-company-shareholder-meeting-dates
+- **bawan.marketdata.company-esg** — Company ESG Profiles [event/business]
+  - src: TWSEMCPServer/tools/company/esg.py:53-145
+  - derives: twsemcp.tools.company.esg.get-companies-with-anticompetitive-losses, twsemcp.tools.company.esg.get-companies-with-inclusive-finance-data, twsemcp.tools.company.esg.get-companies-with-refineries-in-populated-areas, twsemcp.tools.company.esg.register-tools
+- **bawan.marketdata.company-financials** — Company Financials [event/business]
+  - src: TWSEMCPServer/tools/company/financials.py:53-116
+  - derives: twsemcp.tools.company.financials.get-company-profitability-analysis-summary, twsemcp.tools.company.financials.register-tools
+- **bawan.marketdata.company-listing** — Company Listing [state/business]
+  - src: TWSEMCPServer/tools/company/listing.py:48-102
+  - derives: twsemcp.tools.company.listing.normalize-local-application, twsemcp.tools.company.listing.register-tools
+- **bawan.marketdata.company-news** — Company News [event/business]
+  - src: TWSEMCPServer/tools/company/news.py:10-72
+  - derives: twsemcp.tools.company.news.get-twse-events, twsemcp.tools.company.news.get-twse-news, twsemcp.tools.company.news.register-tools
+- **bawan.marketdata.dividend-schedule** — Fetch dividend and rights schedule [event/business]
+  - src: TWSEMCPServer/tools/trading/dividend_schedule.py:15-26
+  - derives: twsemcp.tools.trading.dividend-schedule.get-dividend-rights-schedule
+- **bawan.marketdata.etf-daily-nav** — ETF Daily NAV [event/business]
+  - src: TWSEMCPServer/tools/etf/daily_nav.py:71-113
+  - derives: twsemcp.tools.etf.daily-nav.get-etf-daily-nav, twsemcp.tools.etf.daily-nav.register-tools
+- **bawan.marketdata.etf-holdings** — ETF Holdings [event/business]
+  - src: TWSEMCPServer/tools/etf/holdings.py:68-131
+  - derives: twsemcp.tools.etf.holdings.get-etf-holdings, twsemcp.tools.etf.holdings.register-tools
+- **bawan.marketdata.etf-info** — ETF Info [event/business]
+  - src: TWSEMCPServer/tools/etf/info.py:48-147
+  - derives: twsemcp.tools.etf.info.get-etf-info, twsemcp.tools.etf.info.register-tools, twsemcp.tools.etf.info.single
+- **bawan.marketdata.etf-monthly-stats** — ETF Monthly Stats [event/business]
+  - src: TWSEMCPServer/tools/etf/monthly_stats.py:90-159
+  - derives: twsemcp.tools.etf.monthly-stats.get-etf-monthly-stats, twsemcp.tools.etf.monthly-stats.history, twsemcp.tools.etf.monthly-stats.register-tools
+- **bawan.marketdata.exchange-rates** — Fetch the CBC daily exchange-rate table [event/business]
+  - src: TWSEMCPServer/sources/cbc/exchange_rates.py:53-75
+  - derives: twsemcp.sources.cbc.exchange-rates.exchange-rates
+- **bawan.marketdata.exright-day-trading-indices** — Ex-Rights, Day-Trading & Index Board [event/business]
+  - src: TWSEMCPServer/tools/history/exright_day_trading_indices.py:42-178
+  - derives: twsemcp.tools.history.exright-day-trading-indices.get-daily-day-trading-targets, twsemcp.tools.history.exright-day-trading-indices.get-exright-results-history, twsemcp.tools.history.exright-day-trading-indices.get-market-index-info, twsemcp.tools.history.exright-day-trading-indices.register-tools
+- **bawan.marketdata.fmnptk-source** — Fetch yearly trading history for a stock [event/business]
+  - src: TWSEMCPServer/sources/twse/fmnptk.py:51-86
+  - derives: twsemcp.sources.twse.fmnptk.yearly-trading
+- **bawan.marketdata.fmsrfk-source** — Fetch monthly trading for a stock's year [event/business]
+  - src: TWSEMCPServer/sources/twse/fmsrfk.py:50-86
+  - derives: twsemcp.sources.twse.fmsrfk.monthly-trading
+- **bawan.marketdata.fmtqik-source** — Fetch monthly market turnover and TAIEX close [event/business]
+  - src: TWSEMCPServer/sources/twse/fmtqik.py:48-81
+  - derives: twsemcp.sources.twse.fmtqik.market-turnover
+- **bawan.marketdata.macro-exchange-rates** — Query CBC daily inter-bank exchange rates [event/technical]
+  - src: TWSEMCPServer/tools/macro/exchange_rates.py:24-63
+  - derives: twsemcp.tools.macro.exchange-rates.get-exchange-rates
+- **bawan.marketdata.macro-ndc-indicators** — Macro NDC Indicators [event/business]
+  - src: TWSEMCPServer/tools/macro/ndc_indicators.py:33-65
+  - derives: twsemcp.tools.macro.ndc-indicators.get-business-cycle-indicators, twsemcp.tools.macro.ndc-indicators.get-taiwan-pmi
+- **bawan.marketdata.market-foreign** — Query foreign investment share by industry [event/business]
+  - src: TWSEMCPServer/tools/market/foreign.py:15-22
+  - derives: twsemcp.tools.market.foreign.get-foreign-investment-by-industry
+- **bawan.marketdata.market-indices** — Market Indices [event/business]
+  - src: TWSEMCPServer/tools/market/indices.py:18-35
+  - derives: twsemcp.tools.market.indices.get-taiwan-50-index-history, twsemcp.tools.market.indices.get-taiwan-island-index-history, twsemcp.tools.market.indices.get-taiwan-total-return-index
+- **bawan.marketdata.market-snapshot** — Market Snapshot [event/business]
+  - src: TWSEMCPServer/services/market_snapshot.py:91-131
+  - derives: twsemcp.services.market-snapshot.industry-members, twsemcp.services.market-snapshot.industry-of, twsemcp.services.market-snapshot.market-snapshot
+- **bawan.marketdata.market-statistics** — Query 5-second order/trade statistics [event/technical]
+  - src: TWSEMCPServer/tools/market/statistics.py:18-54
+  - derives: twsemcp.tools.market.statistics.get-real-time-trading-stats
+- **bawan.marketdata.market-turnover** — Query monthly market turnover history [event/business]
+  - src: TWSEMCPServer/tools/history/market_turnover.py:17-43
+  - derives: twsemcp.tools.history.market-turnover.get-market-turnover-history
+- **bawan.marketdata.mi-5mins-source** — Fetch monthly TAIEX OHLC history [event/business]
+  - src: TWSEMCPServer/sources/twse/mi_5mins_hist.py:47-79
+  - derives: twsemcp.sources.twse.mi-5mins-hist.taiex-history
+- **bawan.marketdata.mi-index** — Market Index Board [event/business]
+  - src: TWSEMCPServer/sources/twse/mi_index.py:117-175
+  - derives: twsemcp.sources.twse.mi-index.index-quotes, twsemcp.sources.twse.mi-index.stock-quotes
+- **bawan.marketdata.mops-client** — MOPS Client [event/business]
+  - src: TWSEMCPServer/utils/mops.py:52-198
+  - derives: twsemcp.utils.mops.mops-legacy-post, twsemcp.utils.mops.mops-post, twsemcp.utils.mops.parse-html-table, twsemcp.utils.mops.parse-html-tables
+- **bawan.marketdata.mops-dividend** — Query company dividend distribution history [event/business]
+  - src: TWSEMCPServer/tools/mops/dividend.py:68-116
+  - derives: twsemcp.tools.mops.dividend.get-company-dividend
+- **bawan.marketdata.mops-financial-statements-tools** — MOPS Financial Statements Tools [event/business]
+  - src: TWSEMCPServer/tools/mops/financial_statements.py:46-109
+  - derives: twsemcp.tools.mops.financial-statements.get-company-balance-sheet, twsemcp.tools.mops.financial-statements.get-company-cash-flow-statement, twsemcp.tools.mops.financial-statements.get-company-income-statement, twsemcp.tools.mops.financial-statements.query
+- **bawan.marketdata.mops-financial-statements** — Fetch a MOPS financial statement [event/business]
+  - src: TWSEMCPServer/sources/mops/financial_statements.py:68-99
+  - derives: twsemcp.sources.mops.financial-statements.financial-statement
+- **bawan.marketdata.mops-investor-conference** — MOPS Investor Conference [event/business]
+  - src: TWSEMCPServer/sources/mops/investor_conference.py:50-77; TWSEMCPServer/tools/mops/investor_conference.py:25-70
+  - derives: twsemcp.sources.mops.investor-conference.investor-conferences, twsemcp.tools.mops.investor-conference.get-investor-conferences
+- **bawan.marketdata.mops-legacy** — Flatten two-row MOPS headers to names [event/technical]
+  - src: TWSEMCPServer/sources/mops/legacy.py:16-26
+  - derives: twsemcp.sources.mops.legacy.two-row-header
+- **bawan.marketdata.mops-major-news** — MOPS Major News [event/business]
+  - src: TWSEMCPServer/sources/mops/major_news.py:73-138; TWSEMCPServer/tools/mops/major_news.py:108-126
+  - derives: twsemcp.sources.mops.major-news.columns, twsemcp.sources.mops.major-news.company-news, twsemcp.sources.mops.major-news.market-news, twsemcp.sources.mops.major-news.news-detail, twsemcp.tools.mops.major-news.get-company-major-news
+- **bawan.marketdata.mops-monthly-revenue-tools** — MOPS Monthly Revenue Tools [event/business]
+  - src: TWSEMCPServer/tools/mops/monthly_revenue.py:20-104
+  - derives: twsemcp.tools.mops.monthly-revenue.get-company-monthly-revenue, twsemcp.tools.mops.monthly-revenue.parse-month-range
+- **bawan.marketdata.mops-monthly-revenue** — Fetch a company's monthly revenue report [event/business]
+  - src: TWSEMCPServer/sources/mops/monthly_revenue.py:48-72
+  - derives: twsemcp.sources.mops.monthly-revenue.monthly-revenue
+- **bawan.marketdata.mops-t35sc09** — Fetch MOPS treasury buyback summary [event/business]
+  - src: TWSEMCPServer/sources/mops/t35sc09.py:72-113
+  - derives: twsemcp.sources.mops.t35sc09.treasury-buybacks
+- **bawan.marketdata.mops-treasury-guarantees** — MOPS Treasury Guarantees [event/business]
+  - src: TWSEMCPServer/tools/mops/treasury_guarantees.py:31-117
+  - derives: twsemcp.tools.mops.treasury-guarantees.get-company-lending-and-guarantees, twsemcp.tools.mops.treasury-guarantees.get-treasury-stock-buybacks
+- **bawan.marketdata.ndc-indicators** — NDC Indicators [event/business]
+  - src: TWSEMCPServer/sources/ndc/indicators.py:70-110
+  - derives: twsemcp.sources.ndc.indicators.business-cycle, twsemcp.sources.ndc.indicators.monthly-table, twsemcp.sources.ndc.indicators.pmi
+- **bawan.marketdata.otc-daily-close** — Query OTC daily closing quotes [event/business]
+  - src: TWSEMCPServer/tools/otc/daily_close.py:65-107
+  - derives: twsemcp.tools.otc.daily-close.get-otc-daily
+- **bawan.marketdata.otc-exright** — Query OTC ex-rights and dividend results [event/business]
+  - src: TWSEMCPServer/tools/otc/exright.py:31-65
+  - derives: twsemcp.tools.otc.exright.get-otc-exright
+- **bawan.marketdata.otc-history** — OTC Daily History & Flows [event/business]
+  - src: TWSEMCPServer/tools/otc/history.py:31-153
+  - derives: twsemcp.tools.otc.history.get-otc-institutional, twsemcp.tools.otc.history.get-otc-margin-balance, twsemcp.tools.otc.history.get-otc-stock-history
+- **bawan.marketdata.otc-index** — Query TPEx market index history [event/business]
+  - src: TWSEMCPServer/tools/otc/index.py:17-53
+  - derives: twsemcp.tools.otc.index.get-otc-index
+- **bawan.marketdata.otc-odd-lot** — Query OTC odd-lot trading [event/business]
+  - src: TWSEMCPServer/tools/otc/odd_lot.py:17-59
+  - derives: twsemcp.tools.otc.odd-lot.get-otc-odd-lot
+- **bawan.marketdata.otc-trading-halt** — OTC Trading Halt [event/business]
+  - src: TWSEMCPServer/tools/otc/trading_halt.py:18-76
+  - derives: twsemcp.tools.otc.trading-halt.get-otc-disposal-stocks, twsemcp.tools.otc.trading-halt.get-otc-warning-stocks
+- **bawan.marketdata.otc-valuation-holdings** — OTC Valuation & Foreign Holdings [event/business]
+  - src: TWSEMCPServer/tools/otc/valuation_holdings.py:26-92
+  - derives: twsemcp.tools.otc.valuation-holdings.get-otc-foreign-holdings, twsemcp.tools.otc.valuation-holdings.get-otc-valuation
+- **bawan.marketdata.other-tools** — Other Market Data Tools [event/business]
+  - src: TWSEMCPServer/tools/other.py:21-45
+  - derives: twsemcp.tools.other.get-central-depository-bond-redemption, twsemcp.tools.other.get-market-holiday-schedule
+- **bawan.marketdata.price-series** — Price Series [event/business]
+  - src: TWSEMCPServer/services/price_series.py:80-128
+  - derives: twsemcp.services.price-series.adjust-bars, twsemcp.services.price-series.fetch-daily-bars, twsemcp.services.price-series.fetch-exright-events
+- **bawan.marketdata.realtime-quote** — Query real-time quotes [event/business]
+  - src: TWSEMCPServer/tools/realtime/stock_info.py:18-114
+  - derives: twsemcp.tools.realtime.stock-info.get-realtime-quote
+- **bawan.marketdata.sitca-client** — SITCA Fund Holdings Client [event/business]
+  - src: TWSEMCPServer/utils/sitca.py:34-162
+  - derives: twsemcp.utils.sitca.available-months, twsemcp.utils.sitca.holdings-by-class, twsemcp.utils.sitca.holdings-months, twsemcp.utils.sitca.parse-holdings, twsemcp.utils.sitca.query-rows
+- **bawan.marketdata.stock-daily-avg-source** — Fetch daily closes and monthly average [event/business]
+  - src: TWSEMCPServer/sources/twse/stock_day_avg.py:48-78
+  - derives: twsemcp.sources.twse.stock-day-avg.monthly-closes
+- **bawan.marketdata.stock-daily-avg** — Query daily closes and monthly average [event/business]
+  - src: TWSEMCPServer/tools/history/stock_day_avg.py:22-43
+  - derives: twsemcp.tools.history.stock-day-avg.get-stock-monthly-average
+- **bawan.marketdata.stock-daily-source** — Fetch a stock's daily trading for a month [event/business]
+  - src: TWSEMCPServer/sources/twse/stock_day.py:53-86
+  - derives: twsemcp.sources.twse.stock-day.stock-day-month
+- **bawan.marketdata.stock-daily** — Query stock monthly daily OHLCV history [event/business]
+  - src: TWSEMCPServer/tools/history/stock_day.py:22-46
+  - derives: twsemcp.tools.history.stock-day.get-stock-history
+- **bawan.marketdata.stock-monthly-yearly-history** — Stock Monthly & Yearly History [event/business]
+  - src: TWSEMCPServer/tools/history/stock_monthly_yearly_history.py:24-80
+  - derives: twsemcp.tools.history.stock-monthly-yearly-history.get-stock-monthly-trading, twsemcp.tools.history.stock-monthly-yearly-history.get-stock-yearly-trading
+- **bawan.marketdata.taiex-index-history** — Query TAIEX daily OHLC history [event/business]
+  - src: TWSEMCPServer/tools/history/taiex_index_history.py:22-44
+  - derives: twsemcp.tools.history.taiex-index-history.get-taiex-index-history
+- **bawan.marketdata.tpex-daily-quotes** — Fetch OTC daily quotes for a day [event/business]
+  - src: TWSEMCPServer/sources/tpex/daily_quotes.py:64-99
+  - derives: twsemcp.sources.tpex.daily-quotes.otc-daily-quotes
+- **bawan.marketdata.tpex-etf** — TPEx ETF Specifications [event/business]
+  - src: TWSEMCPServer/sources/tpex/etf.py:64-88
+  - derives: twsemcp.sources.tpex.etf.tpex-etf-detail, twsemcp.sources.tpex.etf.tpex-etfs
+- **bawan.marketdata.tpex-ex-daily-q** — Fetch OTC ex-rights/ex-dividend results [event/business]
+  - src: TWSEMCPServer/sources/tpex/ex_daily_q.py:65-110
+  - derives: twsemcp.sources.tpex.ex-daily-q.otc-exright-results
+- **bawan.marketdata.tpex-pe-qry-date** — Fetch OTC valuation ratios for a day [event/business]
+  - src: TWSEMCPServer/sources/tpex/pe_qry_date.py:52-83
+  - derives: twsemcp.sources.tpex.pe-qry-date.otc-valuation-ratios
+- **bawan.marketdata.tpex-trading-stock** — Fetch a stock's daily trading for a month [event/business]
+  - src: TWSEMCPServer/sources/tpex/trading_stock.py:59-95
+  - derives: twsemcp.sources.tpex.trading-stock.trading-stock-month
+- **bawan.marketdata.trading-etf** — Fetch ETF regular-investment ranking [event/business]
+  - src: TWSEMCPServer/tools/trading/etf.py:15-18
+  - derives: twsemcp.tools.trading.etf.get-etf-regular-investment-ranking
+- **bawan.marketdata.trading-market** — Trading Market Notices & Statistics [event/business]
+  - src: TWSEMCPServer/tools/trading/market.py:127-358
+  - derives: twsemcp.tools.trading.market.get-abnormal-accumulated-notice-stocks, twsemcp.tools.trading.market.get-after-hours-trading, twsemcp.tools.trading.market.get-daily-securities-lending-volume, twsemcp.tools.trading.market.get-market-gain-loss-statistics, twsemcp.tools.trading.market.get-today-notice-stocks, twsemcp.tools.trading.market.get-top-20-volume-stocks
+- **bawan.marketdata.twt49u-source** — Fetch ex-rights and ex-dividend results [event/business]
+  - src: TWSEMCPServer/sources/twse/twt49u.py:58-91
+  - derives: twsemcp.sources.twse.twt49u.exright-results
+- **bawan.marketdata.warrants** — Warrant Data [event/business]
+  - src: TWSEMCPServer/tools/trading/warrants.py:32-86
+  - derives: twsemcp.tools.trading.warrants.get-warrant-basic-info, twsemcp.tools.trading.warrants.get-warrant-daily-trading, twsemcp.tools.trading.warrants.get-warrant-trader-count, twsemcp.tools.trading.warrants.get-warrant-yearly-issuance-statistics
+
+## bawan.derivatives (17)
+
+- **bawan.derivatives.daily-market-report** — Daily Market Report [event/business]
+  - src: TWSEMCPServer/tools/taifex/daily_market_report.py:45-161
+  - derives: twsemcp.tools.taifex.daily-market-report.get-daily-futures-market-report, twsemcp.tools.taifex.daily-market-report.get-daily-options-market-report
+- **bawan.derivatives.futures-position** — Fetch institutional futures/options split positions [event/business]
+  - src: TWSEMCPServer/tools/taifex/futures_position.py:35-62
+  - derives: twsemcp.tools.taifex.futures-position.get-futures-institutional
+- **bawan.derivatives.institutional-details** — Institutional Details [event/business]
+  - src: TWSEMCPServer/tools/taifex/institutional_details.py:88-150
+  - derives: twsemcp.tools.taifex.institutional-details.get-institutional-traders-by-futures, twsemcp.tools.taifex.institutional-details.get-institutional-traders-by-options, twsemcp.tools.taifex.institutional-details.get-institutional-traders-calls-puts
+- **bawan.derivatives.institutional-general** — Fetch combined futures+options institutional totals [event/business]
+  - src: TWSEMCPServer/tools/taifex/institutional_general.py:27-58
+  - derives: twsemcp.tools.taifex.institutional-general.get-institutional-general
+- **bawan.derivatives.intraday** — Futures Intraday Bars [event/business]
+  - src: TWSEMCPServer/tools/taifex/intraday.py:36-198
+  - derives: twsemcp.tools.taifex.intraday.build-bars, twsemcp.tools.taifex.intraday.get-futures-intraday, twsemcp.tools.taifex.intraday.session-of
+- **bawan.derivatives.large-traders-oi** — Large Traders OI [event/business]
+  - src: TWSEMCPServer/tools/taifex/large_traders_oi.py:46-119
+  - derives: twsemcp.tools.taifex.large-traders-oi.get-large-traders-futures-oi, twsemcp.tools.taifex.large-traders-oi.get-large-traders-options-oi
+- **bawan.derivatives.margin** — Futures & Options Margins [event/business]
+  - src: TWSEMCPServer/tools/taifex/margin.py:18-96
+  - derives: twsemcp.tools.taifex.margin.get-index-futures-margin, twsemcp.tools.taifex.margin.get-stock-futures-margin
+- **bawan.derivatives.options-analytics** — Options Analytics [event/business]
+  - src: TWSEMCPServer/tools/taifex/options_analytics.py:18-109
+  - derives: twsemcp.tools.taifex.options-analytics.get-options-delta, twsemcp.tools.taifex.options-analytics.get-options-oi-change
+- **bawan.derivatives.put-call-ratio** — Fetch options put/call ratio history [event/business]
+  - src: TWSEMCPServer/tools/taifex/put_call_ratio.py:27-60
+  - derives: twsemcp.tools.taifex.put-call-ratio.get-put-call-ratio
+- **bawan.derivatives.taifex-client** — TAIFEX Client [event/business]
+  - src: TWSEMCPServer/utils/taifex.py:47-167
+  - derives: twsemcp.utils.taifex.decode-and-parse-csv, twsemcp.utils.taifex.fetch-period, twsemcp.utils.taifex.parse-date-range, twsemcp.utils.taifex.stock-futures-contracts
+- **bawan.derivatives.taifex-daily-report** — TAIFEX Daily Report [event/business]
+  - src: TWSEMCPServer/sources/taifex/daily_report.py:74-125
+  - derives: twsemcp.sources.taifex.daily-report.futures-quotes, twsemcp.sources.taifex.daily-report.option-quotes
+- **bawan.derivatives.taifex-download** — Download and validate a TAIFEX CSV table [event/technical]
+  - src: TWSEMCPServer/sources/taifex/download.py:27-43
+  - derives: twsemcp.sources.taifex.download.download-table
+- **bawan.derivatives.taifex-institutional** — TAIFEX Institutional [event/business]
+  - src: TWSEMCPServer/sources/taifex/institutional.py:112-175
+  - derives: twsemcp.sources.taifex.institutional.calls-puts-positions, twsemcp.sources.taifex.institutional.contract-positions, twsemcp.sources.taifex.institutional.futures-contract-positions, twsemcp.sources.taifex.institutional.institutional-split, twsemcp.sources.taifex.institutional.institutional-totals, twsemcp.sources.taifex.institutional.option-contract-positions
+- **bawan.derivatives.taifex-large-traders** — TAIFEX Large Traders [event/business]
+  - src: TWSEMCPServer/sources/taifex/large_traders.py:66-73
+  - derives: twsemcp.sources.taifex.large-traders.futures-large-traders, twsemcp.sources.taifex.large-traders.option-large-traders
+- **bawan.derivatives.taifex-put-call-ratio** — Fetch Put/Call ratios for a date range [event/business]
+  - src: TWSEMCPServer/sources/taifex/put_call_ratio.py:37-52
+  - derives: twsemcp.sources.taifex.put-call-ratio.put-call-ratios
+- **bawan.derivatives.taifex-ticks** — TAIFEX Ticks [event/business]
+  - src: TWSEMCPServer/sources/taifex/ticks.py:48-101
+  - derives: twsemcp.sources.taifex.ticks.products, twsemcp.sources.taifex.ticks.trades, twsemcp.sources.taifex.ticks.trading-days
+- **bawan.derivatives.trading-statistics** — Trading Statistics [event/business]
+  - src: TWSEMCPServer/tools/taifex/trading_statistics.py:23-103
+  - derives: twsemcp.tools.taifex.trading-statistics.get-annual-trading-volume, twsemcp.tools.taifex.trading-statistics.get-monthly-trading-statistics
+
+## bawan.chips (26)
+
+- **bawan.chips.bfi82u** — Fetch listed institutional amounts [event/business]
+  - src: TWSEMCPServer/sources/twse/bfi82u.py:54-79
+  - derives: twsemcp.sources.twse.bfi82u.institutional-amounts
+- **bawan.chips.bfiauu** — Fetch listed block trades for a day [event/business]
+  - src: TWSEMCPServer/sources/twse/bfiauu.py:52-82
+  - derives: twsemcp.sources.twse.bfiauu.block-trades
+- **bawan.chips.block-trades-detail** — Block Trades Detail [event/business]
+  - src: TWSEMCPServer/tools/history/block_trades_detail.py:15-74
+  - derives: twsemcp.tools.history.block-trades-detail.get-block-trades-detail, twsemcp.tools.history.block-trades-detail.register-tools
+- **bawan.chips.foreign-holdings-history** — Foreign Holdings History [event/business]
+  - src: TWSEMCPServer/tools/history/foreign_holdings_history.py:20-71
+  - derives: twsemcp.tools.history.foreign-holdings-history.get-foreign-holdings, twsemcp.tools.history.foreign-holdings-history.register-tools
+- **bawan.chips.institutional-amounts** — Institutional Amounts [event/business]
+  - src: TWSEMCPServer/tools/history/institutional_amounts.py:22-70
+  - derives: twsemcp.tools.history.institutional-amounts.get-market-institutional-amounts-history, twsemcp.tools.history.institutional-amounts.register-tools
+- **bawan.chips.institutional-client** — Parse a published share count [unwanted/business]
+  - src: TWSEMCPServer/sources/institutional.py:65-70
+  - derives: twsemcp.sources.institutional.shares
+- **bawan.chips.institutional-utils** — Rank institutional-investor rows by side [event/business]
+  - src: TWSEMCPServer/utils/institutional.py:24-33
+  - derives: twsemcp.utils.institutional.rank
+- **bawan.chips.institutional** — Institutional Investor Detail [event/business]
+  - src: TWSEMCPServer/tools/history/institutional.py:37-151
+  - derives: twsemcp.tools.history.institutional.get-twse-institutional-investors-by-stock, twsemcp.tools.history.institutional.get-twse-institutional-investors-summary, twsemcp.tools.history.institutional.register-tools
+- **bawan.chips.margin-balance** — Query margin/short balance history by date [event/business]
+  - src: TWSEMCPServer/tools/history/margin_balance.py:25-96
+  - derives: twsemcp.tools.history.margin-balance.get-margin-balance
+- **bawan.chips.mi-margn** — Fetch margin and short balances [event/business]
+  - src: TWSEMCPServer/sources/twse/mi_margn.py:91-140
+  - derives: twsemcp.sources.twse.mi-margn.margin-balances
+- **bawan.chips.mi-qfiis** — Fetch foreign shareholding statistics [event/business]
+  - src: TWSEMCPServer/sources/twse/mi_qfiis.py:60-94
+  - derives: twsemcp.sources.twse.mi-qfiis.foreign-holdings
+- **bawan.chips.mops-insiders-tools** — MOPS Insiders Tools [event/business]
+  - src: TWSEMCPServer/tools/mops/insiders.py:33-120
+  - derives: twsemcp.tools.mops.insiders.get-company-board-shareholdings, twsemcp.tools.mops.insiders.get-company-insider-holding-changes, twsemcp.tools.mops.insiders.period
+- **bawan.chips.mops-insiders** — MOPS Insiders [event/business]
+  - src: TWSEMCPServer/sources/mops/insiders.py:78-137
+  - derives: twsemcp.sources.mops.insiders.board-holdings, twsemcp.sources.mops.insiders.insider-changes, twsemcp.sources.mops.insiders.rows
+- **bawan.chips.otc-institutional-summary** — Query OTC institutional buy/sell amounts [event/business]
+  - src: TWSEMCPServer/tools/otc/institutional_summary.py:29-52
+  - derives: twsemcp.tools.otc.institutional-summary.get-otc-institutional-summary
+- **bawan.chips.shareholding-distribution** — Fetch shareholding distribution or weekly trend [event/business]
+  - src: TWSEMCPServer/tools/tdcc/shareholding_distribution.py:165-180
+  - derives: twsemcp.tools.tdcc.shareholding-distribution.get-shareholding-distribution
+- **bawan.chips.short-sale-lending** — Short Sale Lending [event/business]
+  - src: TWSEMCPServer/tools/history/short_sale_lending.py:27-144
+  - derives: twsemcp.tools.history.short-sale-lending.get-short-sale-lending-balance-history, twsemcp.tools.history.short-sale-lending.get-short-sale-lending-trades-history
+- **bawan.chips.t86** — Fetch institutional flow daily report [event/business]
+  - src: TWSEMCPServer/sources/twse/t86.py:42-57
+  - derives: twsemcp.sources.twse.t86.t86-flows
+- **bawan.chips.tdcc-opendata** — Fetch a stock's latest holding distribution [event/business]
+  - src: TWSEMCPServer/sources/tdcc/opendata.py:40-69
+  - derives: twsemcp.sources.tdcc.opendata.latest-distribution
+- **bawan.chips.tdcc-qry-stock** — Query one week's distribution by code [event/business]
+  - src: TWSEMCPServer/sources/tdcc/qry_stock.py:103-120
+  - derives: twsemcp.sources.tdcc.qry-stock.week
+- **bawan.chips.tpex-insti-daily** — Fetch OTC institutional flows for a day [event/business]
+  - src: TWSEMCPServer/sources/tpex/insti_daily.py:29-46
+  - derives: twsemcp.sources.tpex.insti-daily.tpex-flows
+- **bawan.chips.tpex-insti-summary** — Fetch OTC institutional amounts for a period [event/business]
+  - src: TWSEMCPServer/sources/tpex/insti_summary.py:46-74
+  - derives: twsemcp.sources.tpex.insti-summary.otc-institutional-amounts
+- **bawan.chips.tpex-margin-balance** — Fetch OTC margin and short balances [event/business]
+  - src: TWSEMCPServer/sources/tpex/margin_balance.py:83-117
+  - derives: twsemcp.sources.tpex.margin-balance.otc-margin-balances
+- **bawan.chips.tpex-qfii** — Fetch OTC foreign shareholding ranking [event/business]
+  - src: TWSEMCPServer/sources/tpex/qfii.py:58-91
+  - derives: twsemcp.sources.tpex.qfii.otc-foreign-holdings
+- **bawan.chips.twt93u** — Fetch short-sale and lending balances [event/business]
+  - src: TWSEMCPServer/sources/twse/twt93u.py:88-124
+  - derives: twsemcp.sources.twse.twt93u.short-sale-lending-balances
+- **bawan.chips.twtasu** — Fetch short and lending sale volumes [event/business]
+  - src: TWSEMCPServer/sources/twse/twtasu.py:49-79
+  - derives: twsemcp.sources.twse.twtasu.short-lending-sales
+- **bawan.chips.twtb4u** — Fetch day-trading list and totals [event/business]
+  - src: TWSEMCPServer/sources/twse/twtb4u.py:81-127
+  - derives: twsemcp.sources.twse.twtb4u.day-trading
+
+## bawan.technical (7)
+
+- **bawan.technical.analysis** — Technical Analysis [event/business]
+  - src: maverick-mcp/maverick/technical/analysis.py:76-454
+  - derives: maverick.technical.analysis.analyze-bollinger, maverick.technical.analysis.analyze-macd, maverick.technical.analysis.analyze-rsi, maverick.technical.analysis.analyze-stochastic, maverick.technical.analysis.analyze-trend, maverick.technical.analysis.analyze-volume, maverick.technical.analysis.generate-outlook, maverick.technical.analysis.support-resistance
+- **bawan.technical.config** — Technical Config [event/technical]
+  - src: maverick-mcp/maverick/technical/config.py:47-54
+  - derives: maverick.technical.config.get-technical-settings, maverick.technical.config.reset-technical-settings
+- **bawan.technical.indicators-ext** — Extended Technical Indicators [event/technical]
+  - src: maverick-mcp/maverick/technical/indicators.py:23-198
+  - derives: maverick.technical.indicators.adx, maverick.technical.indicators.atr, maverick.technical.indicators.bollinger, maverick.technical.indicators.ema, maverick.technical.indicators.macd, maverick.technical.indicators.rsi, maverick.technical.indicators.sma, maverick.technical.indicators.stochastic
+- **bawan.technical.indicators** — Technical Indicators [event/business]
+  - src: TWSEMCPServer/utils/indicators.py:15-101
+  - derives: twsemcp.utils.indicators.bollinger, twsemcp.utils.indicators.ema, twsemcp.utils.indicators.kd, twsemcp.utils.indicators.macd, twsemcp.utils.indicators.rsi, twsemcp.utils.indicators.sma
+- **bawan.technical.price-tools** — Price Tools [event/business]
+  - src: TWSEMCPServer/tools/analytics/price_tools.py:110-251
+  - derives: twsemcp.tools.analytics.price-tools.get-adjusted-price-history, twsemcp.tools.analytics.price-tools.get-technical-indicators, twsemcp.tools.analytics.price-tools.parse-months
+- **bawan.technical.service** — Technical Analysis Service [event/business]
+  - src: maverick-mcp/maverick/technical/service.py:202-364
+  - derives: maverick.technical.service.get-bollinger, maverick.technical.service.get-full-analysis, maverick.technical.service.get-macd, maverick.technical.service.get-rsi, maverick.technical.service.get-stochastic, maverick.technical.service.get-support-resistance, maverick.technical.service.get-trend, maverick.technical.service.get-volume
+- **bawan.technical.tool-surface** — Technical Tool Surface [event/presentation]
+  - src: maverick-mcp/maverick/technical/tools.py:14-125
+  - derives: maverick.technical.tools.configure, maverick.technical.tools.full-technical-analysis, maverick.technical.tools.macd-analysis, maverick.technical.tools.register, maverick.technical.tools.rsi-analysis, maverick.technical.tools.support-resistance
