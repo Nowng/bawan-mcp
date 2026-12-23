@@ -2,7 +2,7 @@
 
 import pytest
 
-from bawan.platform.registry import SOURCES, SOURCE_TAGS, enabled_sources, source_tags
+from bawan.platform.registry import SOURCE_TAGS, SOURCES, enabled_sources, source_tags
 
 
 def test_sources_has_the_eleven_official_endpoints():

@@ -7,7 +7,7 @@ boundary — and appends ``MSG_RESPONSE_TRUNCATED`` once the serialized result
 exceeds ``max_size`` bytes.
 """
 
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 from fastmcp.server.middleware.response_limiting import ResponseLimitingMiddleware
 
@@ -20,7 +20,7 @@ MSG_RESPONSE_TRUNCATED = (
 
 
 def response_limit(
-    max_size: int, tools: Optional[Iterable[str]] = None
+    max_size: int, tools: Iterable[str] | None = None
 ) -> ResponseLimitingMiddleware:
     """A ResponseLimitingMiddleware cutting replies of ``tools`` (default all)
     past ``max_size`` bytes."""

@@ -1,10 +1,15 @@
 """Warrants related tools for Taiwan Stock Exchange MCP server."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
-from ...platform.formatters import format_list_response, format_multiple_records, format_properties_with_values_multiline
+from ...platform.formatters import (
+    format_list_response,
+    format_multiple_records,
+    format_properties_with_values_multiline,
+)
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT
 from ...platform.params import Limit, Offset
 
@@ -20,7 +25,7 @@ def _format_warrant_summary(item) -> str:
     )
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     # Use injected client or fallback to singleton
     _client = client or TWSEAPIClient.get_instance()
 

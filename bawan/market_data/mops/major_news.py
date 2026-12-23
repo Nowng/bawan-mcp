@@ -10,16 +10,18 @@ read through ``sources.mops.major_news``.
 """
 
 from datetime import timedelta
-from typing import Literal, Optional
+from typing import Literal
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.date_helper import roc_date, roc_year_of, taipei_today
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import truncate
 from ...platform.pagination import Page
 from ...platform.params import Limit, Offset, TradingDate
-from ...platform.decorators import handle_api_errors
 from ...sources.mops.client import to_roc_year
 from ...sources.mops.major_news import NewsLink, company_news, market_news, news_detail
-from ...platform.date_helper import roc_date, roc_year_of, taipei_today
 
 Market = Literal["", "sii", "otc", "rotc", "pub"]  # "" (every market) or a key of MARKET_LABELS
 MARKET_LABELS = {"sii": "上市", "otc": "上櫃", "rotc": "興櫃", "pub": "公發"}
@@ -34,10 +36,10 @@ def _one_line(text) -> str:
     return " ".join(str(text).split())
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
-    def _detail(link: Optional[NewsLink]) -> str:
+    def _detail(link: NewsLink | None) -> str:
         """Full text of one announcement from its 詳細資料 link."""
         d = news_detail(_client, link) if link else None
         if d is None:

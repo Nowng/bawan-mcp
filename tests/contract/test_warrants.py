@@ -19,7 +19,6 @@ from bawan.platform.pagination import MSG_NO_MATCHING_DATA
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
 
-
 # --- fixtures (canned responses) ---
 
 _WARRANT_ROW = {

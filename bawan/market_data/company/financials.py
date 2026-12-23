@@ -2,14 +2,16 @@
 analysis, etc.). The statements themselves (損益表/資產負債表/現金流量表) live in
 tools/mops/financial_statements.py."""
 
-from typing import Annotated, List, Literal, Optional
+from typing import Annotated, Literal
+
 from fastmcp import FastMCP
 from pydantic import Field
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.factory import CompanyToolSpec, create_company_tool
 from ...platform.pagination import Page
 from ...platform.params import Offset
-from ...platform.decorators import handle_api_errors
 
 # One summary row is two lines; more than this per reply is past what a model can use.
 MAX_PROFITABILITY_ROWS = 100
@@ -42,7 +44,7 @@ def profitability_sort_field(order_by: str) -> str:
 
 
 # P3e port: verbatim entries from TWSEMCPServer/tools/company/financials.py:42-47 (spec nodes bawan.marketdata.company-earnings-forecast-achievement, bawan.marketdata.company-quarterly-audit-variance, bawan.marketdata.company-profitability-analysis); impl-map R1 — gap list only.
-P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
+P3E_COMPANY_TOOLS: list[CompanyToolSpec] = [
     CompanyToolSpec("/opendata/t187ap15_L", "get_company_quarterly_earnings_forecast_achievement",
                     "根據股票代號查詢上市公司截至各季綜合損益財測達成情形(簡式)。"),
     CompanyToolSpec("/opendata/t187ap16_L", "get_company_quarterly_audit_variance",
@@ -55,13 +57,13 @@ P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
 # decision (t187ap15/16/17 already ported as P3E_COMPANY_TOOLS above). Verbatim from
 # TWSEMCPServer/tools/company/financials.py:48-49. Do not reformat.
 # Spec node bawan.marketdata.company-financials-supervisor-acknowledgment.
-EXTRA_COMPANY_TOOLS: List[CompanyToolSpec] = [
+EXTRA_COMPANY_TOOLS: list[CompanyToolSpec] = [
     CompanyToolSpec("/opendata/t187ap31_L", "get_company_financial_reports_supervisor_acknowledgment",
                     "根據股票代號查詢上市公司財務報告經監察人承認情形。"),
 ]
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register company financials tools with the MCP instance."""
 
     _client = client or TWSEAPIClient.get_instance()

@@ -116,7 +116,7 @@ def test_mops_post_non_dict_raises_value_error():
 # --- mops_legacy_post -----------------------------------------------------------
 
 def test_mops_legacy_post_merges_hidden_fields_and_decodes():
-    client = _StubClient(bytes_resp="<html>ok</html>".encode("utf-8"))
+    client = _StubClient(bytes_resp=b"<html>ok</html>")
     out = mops_legacy_post(client, "ajax_t35sc09", {"co_id": "1234"})
     assert out == "<html>ok</html>"
     call = client.bytes_calls[0]

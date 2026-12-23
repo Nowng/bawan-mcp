@@ -24,7 +24,6 @@ from bawan.platform.pagination import MSG_NO_MATCHING_DATA, MSG_OFFSET_OUT_OF_RA
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
 
-
 # --- fixtures (canned responses) ---
 
 _TOP20_ROWS = [

@@ -6,18 +6,19 @@ that month / year; these endpoints return the whole year / all years. Read throu
 FMSRFK / FMNPTK gateways (``sources.twse.fmsrfk`` / ``sources.twse.fmnptk``).
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.formatters import printed
 from ...platform.date_helper import taipei_today
-from ...platform.params import TradingDate
 from ...platform.decorators import handle_api_errors
+from ...platform.formatters import printed
+from ...platform.params import TradingDate
 from ...sources.twse.fmnptk import yearly_trading
 from ...sources.twse.fmsrfk import monthly_trading
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE per-stock monthly/yearly history tools."""
     _client = client or TWSEAPIClient.get_instance()
 

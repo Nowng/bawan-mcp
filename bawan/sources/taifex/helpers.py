@@ -9,8 +9,8 @@ have no download-page counterpart.
 
 import csv
 import io
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
-from typing import Callable, List, Optional, Tuple, TypeVar, Union
 
 from ...platform.date_helper import taipei_today  # noqa: F401  (re-exported; fetch_period and tools use it)
 from ...platform.deadline import time_budget
@@ -36,8 +36,7 @@ LATEST_LOOKBACK_DAYS = 12
 # small requests); without a limit, 12 requests to a hanging site could take ten minutes.
 LATEST_LOOKUP_BUDGET = 60
 
-ParsedCsv = Tuple[List[str], List[List[str]]]
-T = TypeVar("T")
+ParsedCsv = tuple[list[str], list[list[str]]]
 
 
 def parse_yyyymmdd(value: str) -> datetime:
@@ -48,7 +47,7 @@ def parse_date_range(
     start_date: str,
     end_date: str,
     max_span_days: int,
-) -> Union[Tuple[datetime, datetime], str]:
+) -> tuple[datetime, datetime] | str:
     """Check the start/end pair every download tool takes, as one range.
 
     Each date's format is checked before the tool runs (``toolkit.TradingDate``); what is
@@ -70,7 +69,7 @@ def parse_date_range(
     return start_dt, end_dt
 
 
-def decode_and_parse_csv(body: bytes) -> Optional[ParsedCsv]:
+def decode_and_parse_csv(body: bytes) -> ParsedCsv | None:
     """Decode a Big5 (cp950) CSV response body from a www.taifex.com.tw download endpoint.
 
     These endpoints return an HTML alert page (not an HTTP error status) when the query is
@@ -101,13 +100,13 @@ def decode_and_parse_csv(body: bytes) -> Optional[ParsedCsv]:
     return header, data_rows
 
 
-def fetch_period(
-    fetch: Callable[[datetime, datetime], Optional[T]],
+def fetch_period[T](
+    fetch: Callable[[datetime, datetime], T | None],
     start_date: str,
     end_date: str,
     max_span_days: int,
-    is_complete: Optional[Callable[[T], bool]] = None,
-) -> Tuple[Optional[T], str, Optional[str]]:
+    is_complete: Callable[[T], bool] | None = None,
+) -> tuple[T | None, str, str | None]:
     """Run ``fetch`` for the requested period, or for the latest trading day when both
     dates are empty. ``fetch`` returns what the caller reads (a ``ParsedCsv``, or a gateway's
     typed rows), None when that period has no data.
@@ -158,7 +157,7 @@ def is_stock_code(value: str) -> bool:
     return value[:1].isdigit()
 
 
-def stock_futures_contracts(client, stock_code: str) -> List[Tuple[str, str]]:
+def stock_futures_contracts(client, stock_code: str) -> list[tuple[str, str]]:
     """(contract, stock name) of every stock-futures contract on ``stock_code``."""
     rows = client.fetch_json(SSF_LISTS_URL, headers=TAIFEX_HEADERS, cache_ttl=SSF_LISTS_CACHE_TTL)
     if not isinstance(rows, list):

@@ -291,3 +291,49 @@ async def test_async_memory_schema_survives_connections(url):
             assert rows == [(1,)]
     finally:
         await engine.dispose()
+
+
+def test_warn_sqlite_uri_params_flags_param_without_uri_true(caplog):
+    with caplog.at_level(logging.WARNING):
+        db_module._warn_sqlite_uri_params("sqlite:///data.db?mode=ro")
+    assert any("URI-only" in message and "mode" in message for message in caplog.messages)
+
+
+def test_warn_sqlite_uri_params_lists_every_offending_param(caplog):
+    with caplog.at_level(logging.WARNING):
+        db_module._warn_sqlite_uri_params("sqlite:///data.db?vfs=trace&immutable=1")
+    assert any("vfs" in message and "immutable" in message for message in caplog.messages)
+
+
+def test_warn_sqlite_uri_params_silent_when_uri_true_present(caplog):
+    with caplog.at_level(logging.WARNING):
+        db_module._warn_sqlite_uri_params("sqlite:///data.db?uri=true&mode=ro")
+    assert not any("URI-only" in message for message in caplog.messages)
+
+
+def test_warn_sqlite_uri_params_silent_for_plain_sqlite_url(caplog):
+    with caplog.at_level(logging.WARNING):
+        db_module._warn_sqlite_uri_params("sqlite:///data.db")
+    assert not any("URI-only" in message for message in caplog.messages)
+
+
+def test_warn_sqlite_uri_params_silent_for_non_sqlite_url(caplog):
+    with caplog.at_level(logging.WARNING):
+        db_module._warn_sqlite_uri_params("postgresql://u:p@localhost/x?mode=ro")
+    assert not any("URI-only" in message for message in caplog.messages)
+
+
+def test_create_engine_from_settings_invokes_uri_param_guard(tmp_path, monkeypatch):
+    seen: list[str] = []
+    monkeypatch.setattr(db_module, "_warn_sqlite_uri_params", lambda url: seen.append(url))
+    url = f"sqlite:///{tmp_path}/t.db"
+    create_engine_from_settings(_settings(tmp_path, url=url))
+    assert seen == [url]
+
+
+def test_create_async_engine_from_settings_invokes_uri_param_guard(tmp_path, monkeypatch):
+    seen: list[str] = []
+    monkeypatch.setattr(db_module, "_warn_sqlite_uri_params", lambda url: seen.append(url))
+    url = f"sqlite:///{tmp_path}/t.db"
+    create_async_engine_from_settings(_settings(tmp_path, url=url))
+    assert seen == [url]

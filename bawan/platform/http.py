@@ -17,8 +17,9 @@ Provenance: ported from maverick-mcp ``maverick/platform/http.py`` (async → sy
 
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Optional, TypeVar
+from typing import Any, TypeVar
 
 import requests
 
@@ -74,7 +75,7 @@ class CircuitBreaker:
         self._settings = settings
         self._state = "closed"
         self._failure_count = 0
-        self._opened_at: Optional[float] = None
+        self._opened_at: float | None = None
         self._lock = threading.Lock()
         self._generation = 0
 
@@ -156,7 +157,7 @@ def reset_breakers() -> None:
 class RateLimiter:
     """Synchronous token-bucket rate limiter."""
 
-    def __init__(self, rate_per_second: float, burst: Optional[float] = None) -> None:
+    def __init__(self, rate_per_second: float, burst: float | None = None) -> None:
         if rate_per_second <= 0:
             raise ValueError("rate_per_second must be positive")
         self._rate = rate_per_second
@@ -201,7 +202,7 @@ def request_with_retry(
     ``method``/``url``/``kwargs`` via ``requests``.
     """
     prepared = requests.Request(method, url, **kwargs).prepare()
-    response: Optional[requests.Response] = None
+    response: requests.Response | None = None
     for attempt in range(retries + 1):
         try:
             response = client.send(prepared)

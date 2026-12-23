@@ -15,8 +15,11 @@ from fastmcp.exceptions import ToolError
 
 from bawan.derivatives.taifex import daily_market_report
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
-from bawan.sources.taifex.daily_report import FUT_DATA_DOWN_URL, OPT_DATA_DOWN_URL
-from bawan.sources.taifex.daily_report import FUTURES_FIELDS, OPTIONS_FIELDS
+from bawan.sources.taifex.daily_report import (
+    FUT_DATA_DOWN_URL,
+    FUTURES_FIELDS,
+    OPTIONS_FIELDS,
+)
 from bawan.sources.taifex.helpers import TAIFEX_CACHE_TTL, TAIFEX_HEADERS
 
 TOOL_NAMES = {"get_daily_futures_market_report", "get_daily_options_market_report"}

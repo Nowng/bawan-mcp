@@ -1,13 +1,15 @@
 """Market statistics tools."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.factory import MSG_NO_DATA
 from ...platform.decorators import handle_api_errors
+from ...platform.factory import MSG_NO_DATA
 from ...platform.params import Limit
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register market statistics tools with the MCP instance."""
 
     _client = client or TWSEAPIClient.get_instance()

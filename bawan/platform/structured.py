@@ -5,21 +5,21 @@ fastmcp ToolResult carrying both human-readable text and machine-readable
 structured content.
 """
 
-from functools import lru_cache
-from typing import Any, Dict
+from functools import cache
+from typing import Any
 
 from fastmcp.tools import ToolResult
 from fastmcp.utilities.json_schema import compress_schema
 from pydantic import TypeAdapter
 
 
-@lru_cache(maxsize=None)
+@cache
 def _adapter(result_type: type) -> TypeAdapter:
     """Cache a Pydantic TypeAdapter per result type (schema/dump are costly)."""
     return TypeAdapter(result_type)
 
 
-def output_schema(result_type: type) -> Dict[str, Any]:
+def output_schema(result_type: type) -> dict[str, Any]:
     """Return the compressed JSON schema for *result_type* (titles pruned)."""
     return compress_schema(
         _adapter(result_type).json_schema(mode="serialization"),

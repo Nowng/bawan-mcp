@@ -18,7 +18,6 @@ from bawan.market_data.mops import investor_conference
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.mops.investor_conference import Conference
 
-
 TOOL_NAMES = {"get_investor_conferences"}
 
 

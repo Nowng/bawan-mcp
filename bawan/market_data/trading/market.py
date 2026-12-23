@@ -1,16 +1,17 @@
 """Market trading tools for TWSE data."""
 
-from typing import List, Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
-from ...platform.factory import ListToolSpec, MSG_NO_DATA, create_list_tool
+from ...platform.factory import MSG_NO_DATA, ListToolSpec, create_list_tool
 from ...platform.formatters import format_list_response
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, MSG_NO_MATCHING_DATA, Page
 from ...platform.params import Limit, Offset
 
 # P3e port: verbatim entries from TWSEMCPServer/tools/trading/market.py:25-38,66-72,98-104 (spec nodes bawan.marketdata.financial-program-abnormal-recommendations, bawan.marketdata.suspended-day-trading-announcement, bawan.marketdata.margin-loan-restrictions-announcement, bawan.marketdata.securities-trading-changes); impl-map R1 — gap list only.
-P3E_LIST_TOOLS: List[ListToolSpec] = [
+P3E_LIST_TOOLS: list[ListToolSpec] = [
     ListToolSpec(
         endpoint="/Announcement/BFZFZU_T", name="get_financial_program_abnormal_recommendations",
         summary="查詢投資理財節目異常推介個股。",
@@ -45,7 +46,7 @@ P3E_LIST_TOOLS: List[ListToolSpec] = [
 # K-section follow-up (closeout C): TWSE OpenAPI list tools ported verbatim from
 # TWSEMCPServer/tools/trading/market.py.
 # Design: bawan/2026-12-15-bawan-integration-ksection-design.md §2. Do not reformat.
-EXTRA_LIST_TOOLS: List[ListToolSpec] = [
+EXTRA_LIST_TOOLS: list[ListToolSpec] = [
     ListToolSpec(
         endpoint="/exchangeReport/TWT88U", name="get_stocks_no_price_change_first_five_days",
         summary="查詢上市個股首五日無漲跌幅。",
@@ -109,7 +110,7 @@ EXTRA_LIST_TOOLS: List[ListToolSpec] = [
 ]
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register market trading tools with the MCP instance."""
 
     _client = client or TWSEAPIClient.get_instance()

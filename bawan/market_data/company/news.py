@@ -1,15 +1,16 @@
 """News and major announcements related tools for Taiwan Stock Exchange MCP server."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.date_helper import roc_date
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import format_multiple_records
 from ...platform.params import TradingDate
-from ...platform.decorators import handle_api_errors
-from ...platform.date_helper import roc_date
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     # Use injected client or fallback to singleton
     _client = client or TWSEAPIClient.get_instance()
 
@@ -22,9 +23,9 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
             start_date: 起始日期（格式 西元 YYYYMMDD），預設為當月第一天
             end_date: 結束日期（格式 西元 YYYYMMDD），預設為當月最後一天
         """
-        from datetime import datetime
         import calendar
-        
+        from datetime import datetime
+
         # The news list dates items in ROC 1150930; the inputs are Gregorian 20260930. A missing end
         # defaults to the month of the other end (the current month when both are missing). The
         # month's last day comes from the Gregorian year, which decides leap years (2024-02-29).
@@ -37,10 +38,10 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
         elif not start_date and end_date:
             start_date = f"{end_date[:6]}01"
         start_date, end_date = roc_date(start_date, sep=""), roc_date(end_date, sep="")
-        
+
         # Get all news data
         data = _client.fetch_data("/news/newsList")
-        
+
         # Filter by date range if dates are provided
         if data and (start_date or end_date):
             filtered_data = []
@@ -57,7 +58,7 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
                         if item_date <= end_date:
                             filtered_data.append(item)
             data = filtered_data
-        
+
         return format_multiple_records(data) if data else ""
 
     @mcp.tool

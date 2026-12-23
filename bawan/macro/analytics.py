@@ -31,7 +31,7 @@ def _fetch(
     ind = queries.get_indicator(conn, source, code)
     if ind is None:
         return {"source": source, "code": code, "indicator": None, "obs": []}
-    obs = [o for o in queries.get_observations(conn, ind["id"], limit=100_000, dims=dims)]
+    obs = list(queries.get_observations(conn, ind["id"], limit=100_000, dims=dims))
     return {"source": source, "code": code, "indicator": ind, "obs": obs}
 
 
@@ -406,7 +406,7 @@ def term_structure(conn: sqlite3.Connection) -> dict:
 
     return _result(
         errors,
-        _asof(*[l["leg"] for l in legs.values()]),
+        _asof(*[leg["leg"] for leg in legs.values()]),
         signals,
         curve=curve,
         spread=spread_info,
@@ -469,7 +469,7 @@ def credit_conditions(conn: sqlite3.Connection) -> dict:
 
     return _result(
         errors,
-        _asof(*[l["leg"] for l in legs.values()]),
+        _asof(*[leg["leg"] for leg in legs.values()]),
         signals,
         series=blocks,
         sources={label: f"{source}:{code} {dims or ''}" for label, source, code, dims in _CREDIT_LEGS},
@@ -868,8 +868,8 @@ def derive(
                 stats[label] = (mean, var ** 0.5)
             comp: list[tuple[str, float]] = []
             for d in sorted(common):
-                total = sum(w * ((dict(fetched[l])[d] - stats[l][0]) / stats[l][1])
-                            for l, w in used.items())
+                total = sum(w * ((dict(fetched[leg])[d] - stats[leg][0]) / stats[leg][1])
+                            for leg, w in used.items())
                 comp.append((d, total))
             computed = {"weights": used, "normalization": "z-score(各 leg 全歷史)",
                         "series": _tail(comp), "latest": _latest(comp) if comp else None}

@@ -6,12 +6,13 @@ get_institutional_total_history; on 2026-09-29 the three identity rows matched t
 endpoint (served as CSV that day) value for value.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.formatters import cap_rows, plain
 from ...platform.decorators import handle_api_errors
+from ...platform.formatters import cap_rows, plain
 from ...platform.params import TradingDate
 from ...sources.taifex.helpers import fetch_period
 from ...sources.taifex.institutional import institutional_totals
@@ -21,7 +22,7 @@ MAX_SPAN_DAYS = 92
 MAX_OUTPUT_ROWS = 300
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool

@@ -5,7 +5,6 @@ The nine ``BROKER_TOOLS`` ListToolSpecs are copied byte-for-byte from
 only the ``from`` lines are remapped per the P2a-D import-mapping table. Do not reformat.
 """
 
-from typing import List, Optional
 
 from fastmcp import FastMCP
 
@@ -13,8 +12,7 @@ from ...platform.api_client import TWSEAPIClient
 from ...platform.factory import ListToolSpec, create_list_tool
 from ...platform.formatters import create_simple_list_formatter
 
-
-BROKER_TOOLS: List[ListToolSpec] = [
+BROKER_TOOLS: list[ListToolSpec] = [
     ListToolSpec(
         endpoint="/opendata/t187ap01", name="get_broker_service_personnel",
         summary="查詢券商業務別人員數。",
@@ -78,7 +76,7 @@ BROKER_TOOLS: List[ListToolSpec] = [
 ]
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register broker tools with the MCP instance."""
 
     for spec in BROKER_TOOLS:

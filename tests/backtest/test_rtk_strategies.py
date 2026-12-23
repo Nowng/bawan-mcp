@@ -21,7 +21,6 @@ from bawan.backtest.service import BacktestingService
 from bawan.backtest.strategies import signals, templates
 from bawan.backtest.strategies.parser import StrategyParser
 
-
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------

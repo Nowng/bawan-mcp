@@ -10,7 +10,11 @@ import pytest
 
 from bawan.platform.errors import UpstreamFormatError
 from bawan.sources.institutional import InstitutionalAmount
-from bawan.sources.tpex.insti_summary import INSTI_SUMMARY_URL, InstitutionalSummary, otc_institutional_amounts
+from bawan.sources.tpex.insti_summary import (
+    INSTI_SUMMARY_URL,
+    InstitutionalSummary,
+    otc_institutional_amounts,
+)
 
 _FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "tpex"
 

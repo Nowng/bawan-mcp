@@ -12,12 +12,13 @@ ETF. The 22 others are leveraged/inverse ETFs, which IN2629 does not list (they 
 and cash). Daily full portfolios (PCF) exist only on each issuer's website and are not used.
 """
 
-from typing import Dict, List, Optional
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
+from ...platform.parse import float_or_none
 from ...sources.sitca.client import (
     HOLDINGS_MONTHLY_PAGE,
     HOLDINGS_QUARTERLY_PAGE,
@@ -27,7 +28,6 @@ from ...sources.sitca.client import (
     holdings_months,
     query_rows,
 )
-from ...platform.parse import float_or_none
 
 STATEMENT_PAGE = "etf_statement.aspx"
 STATEMENT_RESULT = "etf_statement2.aspx"
@@ -41,16 +41,16 @@ COL_PCT = "占基金淨資產價值 之比例(%)"
 REQUIRED_COLUMNS = ("基金名稱", COL_KIND, COL_CODE, COL_NAME, COL_AMOUNT, COL_PCT)
 
 
-def _amount(value: Optional[float]) -> str:
+def _amount(value: float | None) -> str:
     if value is None:
         return "-"
     return f"{value / 1e8:,.2f} 億元" if abs(value) >= 1e8 else f"{value / 1e4:,.0f} 萬元"
 
 
-def format_holdings(header: List[str], rows: List[List[str]]) -> List[str]:
+def format_holdings(header: list[str], rows: list[list[str]]) -> list[str]:
     """Holding rows (fund-name column already removed) → ranked text lines."""
     cols = header[1:]
-    items: List[Dict[str, str]] = [dict(zip(cols, r, strict=False)) for r in rows]
+    items: list[dict[str, str]] = [dict(zip(cols, r, strict=False)) for r in rows]
     # The quarterly page has no 名次: rank by weight.
     if COL_RANK not in cols:
         items.sort(key=lambda h: float_or_none(h.get(COL_PCT, "")) or 0, reverse=True)
@@ -65,7 +65,7 @@ def format_holdings(header: List[str], rows: List[List[str]]) -> List[str]:
     return lines
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register the ETF holdings tool."""
     _client = client or TWSEAPIClient.get_instance()
 

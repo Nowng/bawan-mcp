@@ -5,18 +5,19 @@ cover the securities-lending (借券) side of short selling. Balances come from 
 sources/twse/twt93u.py, the day's sales from TWTASU through sources/twse/twtasu.py.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ..platform.api_client import TWSEAPIClient
-from ..platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
-from ..platform.formatters import printed
-from ..platform.params import Limit, Offset, RequiredTradingDate
 from ..platform.decorators import handle_api_errors
+from ..platform.formatters import printed
+from ..platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
+from ..platform.params import Limit, Offset, RequiredTradingDate
 from ..sources.twse.twt93u import short_sale_lending_balances
 from ..sources.twse.twtasu import short_lending_sales
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE short-sale/securities-lending history tools."""
     _client = client or TWSEAPIClient.get_instance()
 

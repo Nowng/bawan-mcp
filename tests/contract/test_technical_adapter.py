@@ -169,7 +169,7 @@ async def test_service_accepts_adapter_end_to_end(monkeypatch):
     closes = [float(i + 1) for i in range(30)]
     bars = [
         _bar(ts.date(), c - 0.5, c + 0.5, c - 1.0, c, v=1500.0)
-        for ts, c in zip(days, closes)
+        for ts, c in zip(days, closes, strict=True)
     ]
     _patch(monkeypatch, bars)
     adapter = PriceHistoryAdapter(client=object())

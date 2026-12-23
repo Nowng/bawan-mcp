@@ -437,7 +437,13 @@ async def test_live_finmind_news_search(monkeypatch):
     assert token is not None
     provider = FinMindProvider(token.get_secret_value(), settings=settings)
 
-    results = await provider.search("2330 TSMC", num_results=5)
+    try:
+        results = await provider.search("2330 TSMC", num_results=5)
+    except (WebSearchError, httpx.HTTPError) as exc:
+        # Transient upstream failures (HTTP 429/5xx, timeouts, circuit-breaker
+        # open) must not fail the suite. The contract check below still fails on
+        # a real regression -- only the upstream call itself is forgiven.
+        pytest.skip(f"FinMind upstream transient failure: {exc}")
 
     assert isinstance(results, list)
     for item in results:

@@ -52,7 +52,9 @@ class PortfolioOptimizeMixin:
                 raise ValueError(f"no price history for {sym}")
             frames.append(frame)
 
-        prices = pd.concat([f["Close"].rename(sym) for sym, f in zip(symbols, frames)], axis=1)
+        prices = pd.concat(
+            [f["Close"].rename(sym) for sym, f in zip(symbols, frames, strict=True)], axis=1
+        )
         prices = prices.dropna()
         if len(prices) < optimizer.MIN_PRICES_ROWS:
             raise ValueError(

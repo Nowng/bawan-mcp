@@ -35,7 +35,6 @@ from bawan.sources.tpex.trading_stock import TradingStockMonth, TradingStockRow
 from bawan.sources.twse.stock_day import StockDayMonth, StockDayRow
 from bawan.sources.twse.twt49u import ExRightReport, ExRightResult
 
-
 # --------------------------------------------------------------------------- canned fixtures
 
 

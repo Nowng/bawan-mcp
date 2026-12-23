@@ -1,8 +1,9 @@
 """Real-time stock quote tool from mis.twse.com.tw."""
 
-from typing import List, Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 from ...sources.mis.stock_info import realtime_quotes
@@ -13,13 +14,13 @@ def _num(value) -> str:
     return "-" if value is None else str(value)
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register real-time quote tools."""
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool
     @handle_api_errors()
-    def get_realtime_quote(stock_nos: List[str]) -> str:
+    def get_realtime_quote(stock_nos: list[str]) -> str:
         """查詢台灣股票盤中即時報價（目前股價），支援同時查詢多支股票。
         上市股與上櫃股皆可查，系統自動判斷前綴。
         盤後回傳最後成交價。

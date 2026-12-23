@@ -7,19 +7,20 @@ Read through the MI_MARGN gateway (``sources.twse.mi_margn``).
 """
 
 from datetime import datetime, timedelta
-from typing import Optional
+
 from fastmcp import FastMCP
-from ..sources.twse.mi_margn import DETAIL_FIELDS, margin_balances
+
 from ..platform.api_client import TWSEAPIClient
-from ..platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
-from ..platform.formatters import printed
-from ..platform.params import Limit, Offset, TradingDate
 from ..platform.decorators import handle_api_errors
+from ..platform.formatters import printed
+from ..platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
+from ..platform.params import Limit, Offset, TradingDate
+from ..sources.twse.mi_margn import DETAIL_FIELDS, margin_balances
 
 MAX_RETRY_DAYS = 7
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register margin balance tools."""
     _client = client or TWSEAPIClient.get_instance()
 

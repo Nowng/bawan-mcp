@@ -7,14 +7,20 @@ larger) and has 均價 and 次日參考價, while the website's afterTrading/otc
 ("不含定價") and has neither column — but it is the only one that accepts a past date.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
-from ...platform.formatters import format_list_response, printed
-from ...platform.params import Limit, Offset, TradingDate
 from ...platform.decorators import handle_api_errors
-from ...sources.tpex.daily_quotes import ALL_SECURITIES, STOCKS_AND_ETFS, OtcQuoteDay, otc_daily_quotes
+from ...platform.formatters import format_list_response, printed
+from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
+from ...platform.params import Limit, Offset, TradingDate
+from ...sources.tpex.daily_quotes import (
+    ALL_SECURITIES,
+    STOCKS_AND_ETFS,
+    OtcQuoteDay,
+    otc_daily_quotes,
+)
 
 TPEX_DAILY_CLOSE_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 # A past date reads the website's afterTrading/otc (sources/tpex/daily_quotes.py): stocks and ETFs
@@ -22,7 +28,7 @@ TPEX_DAILY_CLOSE_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_
 # mid-transfer on 1 of 5 test downloads) only when a requested code isn't there (a warrant).
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register OTC daily close tools."""
     _client = client or TWSEAPIClient.get_instance()
 

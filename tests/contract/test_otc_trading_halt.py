@@ -14,7 +14,6 @@ from fastmcp import FastMCP
 from bawan.market_data.otc import trading_halt
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 
-
 TOOL_NAMES = {"get_otc_warning_stocks", "get_otc_disposal_stocks"}
 WARNING_URL = "https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_information"
 DISPOSAL_URL = "https://www.tpex.org.tw/openapi/v1/tpex_disposal_information"

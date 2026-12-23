@@ -5,12 +5,13 @@ Source: SITCA ETF zone etf_statement2 (utils/sitca.py), every issuer's domestic 
 older months have no 證券代號 (see utils/sitca.py).
 """
 
-from typing import Annotated, Dict, List, Literal, Optional
+from typing import Annotated, Literal
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
-from ...platform.api_client import TWSEAPIClient
 from pydantic import Field
+
+from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 from ...platform.parse import float_or_none
 from ...sources.sitca.client import available_months, query_rows
@@ -47,7 +48,7 @@ SORTS = {
 }
 
 
-def records(rows: List[List[str]]) -> List[Dict[str, str]]:
+def records(rows: list[list[str]]) -> list[dict[str, str]]:
     """Result rows → dicts keyed by the header; raise if a column we read is gone."""
     if not rows:
         return []
@@ -58,12 +59,12 @@ def records(rows: List[List[str]]) -> List[Dict[str, str]]:
     return [dict(zip(header, r, strict=False)) for r in rows[1:]]
 
 
-def _number(r: Dict[str, str], col: str) -> float:
+def _number(r: dict[str, str], col: str) -> float:
     """A statement column as a number; a blank or "-" cell counts as 0 (sums and rankings)."""
     return float_or_none(r.get(col, "")) or 0.0
 
 
-def net_flow(r: Dict[str, str]) -> float:
+def net_flow(r: dict[str, str]) -> float:
     return _number(r, COL_SUBSCRIBE) - _number(r, COL_REDEEM)
 
 
@@ -71,7 +72,7 @@ def _yi(value: float, signed: bool = False) -> str:
     return f"{value / 1e8:+,.1f} 億" if signed else f"{value / 1e8:,.1f} 億"
 
 
-def format_month(ym: str, r: Dict[str, str], prev: Optional[Dict[str, str]] = None) -> str:
+def format_month(ym: str, r: dict[str, str], prev: dict[str, str] | None = None) -> str:
     holders = _number(r, COL_HOLDERS)
     line = (
         f"{ym[:4]}-{ym[4:]} | 規模 {_yi(_number(r, COL_SCALE))}（市占 {r.get(COL_SHARE, '-')}）| "
@@ -87,11 +88,11 @@ def format_month(ym: str, r: Dict[str, str], prev: Optional[Dict[str, str]] = No
     return line
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register the ETF monthly statistics tool."""
     _client = client or TWSEAPIClient.get_instance()
 
-    def _history(code: str, all_months: List[str], start: int, months: int) -> str:
+    def _history(code: str, all_months: list[str], start: int, months: int) -> str:
         # Resolve the code to its 基金統編 in the newest month: older months have no 證券代號.
         found = records(query_rows(_client, STATEMENT_RESULT, all_months[0], code=code))
         if not found:

@@ -11,7 +11,6 @@ the same seams the ported tool calls them through. Verifies the faithful port of
 import asyncio
 from datetime import datetime
 
-import pytest
 from fastmcp import FastMCP
 
 from bawan.market_data.mops import major_news
@@ -22,7 +21,6 @@ from bawan.sources.mops.major_news import (
     CompanyNews,
     NewsLink,
 )
-
 
 TOOL_NAMES = {"get_company_major_news"}
 

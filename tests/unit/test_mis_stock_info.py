@@ -10,9 +10,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 
-import pytest
-
-from bawan.sources.mis.stock_info import MIS_URL, Quote, realtime_quotes
+from bawan.sources.mis.stock_info import MIS_URL, realtime_quotes
 
 
 def _fixture(name: str) -> dict:

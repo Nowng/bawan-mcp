@@ -29,7 +29,7 @@ def _add(conn, source, code, *, unit=None, dims=None) -> int:
 
 def _obs(conn, iid, dates, values, *, raw=None, dim_values=()):
     dims = tuple(list(dim_values) + [None] * (4 - len(dim_values)))
-    for d, v in zip(dates, values):
+    for d, v in zip(dates, values, strict=False):
         r = raw(d, v) if callable(raw) else raw
         db.insert_obs(conn, iid, d, dims, v, r)
 
@@ -142,7 +142,7 @@ def _customs_fixture(conn):
     dates = _months(2023, 1, 30)
     exp = [1000 + 20 * i for i in range(30)]     # last months are all-time highs
     imp = [800 + 10 * i for i in range(30)]
-    net = [e - i_ for e, i_ in zip(exp, imp)]
+    net = [e - i_ for e, i_ in zip(exp, imp, strict=True)]
     for code, vals in (("出口總值(新臺幣千元)", exp), ("進口總值(新臺幣千元)", imp), ("出入超(新臺幣千元)", net)):
         iid = _add(conn, "customs", code, unit="新臺幣千元")
         _obs(conn, iid, dates, [float(v) for v in vals])
@@ -321,8 +321,7 @@ def test_market_valuation_missing_otc_errors(conn):
     _valuation_fixture(conn)  # otc 完全無資料
     r = analytics.market_valuation(conn)
     assert len(r["errors"]) == 5  # otc 五支 legs not found（10Y 共用已存在）
-    assert r["markets"]["otc"] == {"market": "otc", "series": {k: None for k in
-        ("pe", "pbr", "ep_pct", "erp_pp", "cap_gdp_pct", "turnover")}}
+    assert r["markets"]["otc"] == {"market": "otc", "series": dict.fromkeys(("pe", "pbr", "ep_pct", "erp_pp", "cap_gdp_pct", "turnover"))}
 
 
 # ------------------------------------------------------ market sentiment (b2)

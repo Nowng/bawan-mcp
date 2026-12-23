@@ -9,9 +9,10 @@ has no OpenAPI counterpart; t187ap12_L / t187ap13_L are daily pre-transfer filin
 different disclosure.
 """
 
-from typing import Optional, Tuple
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ..platform.api_client import TWSEAPIClient
 from ..platform.decorators import handle_api_errors
 from ..platform.formatters import cap_rows, printed
@@ -31,7 +32,7 @@ TOTAL_LABELS = {
 MAX_OUTPUT_ROWS = 200
 
 
-def period(year: str, month: str) -> Tuple[Optional[int], Optional[int]]:
+def period(year: str, month: str) -> tuple[int | None, int | None]:
     """(ROC year, month) to query, or (None, None) for the latest month; ToolError when only one is given."""
     if not year and not month:
         return None, None
@@ -43,7 +44,7 @@ def period(year: str, month: str) -> Tuple[Optional[int], Optional[int]]:
     return to_roc_year(year), m
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool

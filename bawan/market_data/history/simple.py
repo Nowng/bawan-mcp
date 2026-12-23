@@ -14,19 +14,20 @@ line renamed); ``register_tools`` at the tail delegates to all five.
 """
 
 from datetime import datetime
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.date_helper import roc_day
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import plain, printed
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
 from ...platform.params import Limit, Offset, RequiredTradingDate, TradingDate
-from ...platform.decorators import handle_api_errors
-from ...platform.date_helper import roc_day
+from ...sources.twse.bwibbu_d import valuation_ratios
+from ...sources.twse.fmtqik import market_turnover
+from ...sources.twse.mi_5mins_hist import taiex_history
 from ...sources.twse.stock_day import stock_day_month
 from ...sources.twse.stock_day_avg import AVERAGE_LABEL, monthly_closes
-from ...sources.twse.mi_5mins_hist import taiex_history
-from ...sources.twse.fmtqik import market_turnover
-from ...sources.twse.bwibbu_d import valuation_ratios
 
 
 def _text(value) -> str:
@@ -34,7 +35,7 @@ def _text(value) -> str:
     return "--" if value is None else str(value)
 
 
-def register_stock_day_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_stock_day_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register historical stock day tools."""
     _client = client or TWSEAPIClient.get_instance()
 
@@ -67,7 +68,7 @@ def register_stock_day_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = Non
         return "\n".join(lines)
 
 
-def register_stock_day_avg_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_stock_day_avg_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register stock monthly average tools."""
     _client = client or TWSEAPIClient.get_instance()
 
@@ -97,7 +98,7 @@ def register_stock_day_avg_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] =
         return "\n".join(lines)
 
 
-def register_taiex_index_history_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_taiex_index_history_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TAIEX daily OHLC history tools."""
     _client = client or TWSEAPIClient.get_instance()
 
@@ -128,7 +129,7 @@ def register_taiex_index_history_tools(mcp: FastMCP, client: Optional[TWSEAPICli
         return "\n".join(lines)
 
 
-def register_market_turnover_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_market_turnover_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE market turnover history tools."""
     _client = client or TWSEAPIClient.get_instance()
 
@@ -163,7 +164,7 @@ def register_market_turnover_tools(mcp: FastMCP, client: Optional[TWSEAPIClient]
         return "\n".join(lines)
 
 
-def register_bwibbu_all_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_bwibbu_all_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register market valuation tools."""
     _client = client or TWSEAPIClient.get_instance()
 
@@ -230,7 +231,7 @@ def register_bwibbu_all_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = No
         return "\n".join(lines)
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register all five simple-history tool sets (D3 merge)."""
     register_stock_day_tools(mcp, client)
     register_stock_day_avg_tools(mcp, client)

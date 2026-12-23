@@ -9,15 +9,21 @@ best-bid/ask and historical high/low for ~2,000 option rows that openapi left as
 """
 
 from collections import defaultdict
-from typing import Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.formatters import cap_rows, plain
 from ...platform.decorators import handle_api_errors
+from ...platform.formatters import cap_rows, plain
 from ...platform.params import Limit, TradingDate
+from ...sources.taifex.daily_report import (
+    ALL_CONTRACTS,
+    futures_quotes,
+    has_regular_session,
+    option_quotes,
+)
 from ...sources.taifex.helpers import fetch_period, is_stock_code, stock_futures_contracts
-from ...sources.taifex.daily_report import ALL_CONTRACTS, futures_quotes, has_regular_session, option_quotes
 
 # Server-enforced ~1 month per request.
 MAX_SPAN_DAYS = 31
@@ -26,7 +32,7 @@ MAX_SPAN_DAYS = 31
 MAX_OUTPUT_ROWS = 300
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     def _fetch(gateway, contract: str):

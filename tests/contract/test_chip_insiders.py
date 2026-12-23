@@ -11,7 +11,7 @@ seam the ported tool calls it through.
 import asyncio
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import pytest
 from fastmcp import FastMCP
@@ -69,16 +69,16 @@ MONTH_RANGE = "month 必須是 1～12"
 class _StubClient:
     """Records fetch_json calls and replays canned MOPS envelopes per api name."""
 
-    def __init__(self, routes: Dict[str, Any]):
+    def __init__(self, routes: dict[str, Any]):
         self._routes = routes
-        self.calls: List[Dict[str, Any]] = []
+        self.calls: list[dict[str, Any]] = []
 
     def fetch_json(self, url, params=None, timeout=None, headers=None, json_body=None, cache_ttl=0):
         self.calls.append({"url": url, "json_body": json_body, "cache_ttl": cache_ttl})
         return self._routes[url.rsplit("/", 1)[-1]]
 
 
-def _fixture(name: str) -> Dict[str, Any]:
+def _fixture(name: str) -> dict[str, Any]:
     return json.loads((_FIXTURES / name).read_bytes().decode("utf-8"))
 
 

@@ -16,7 +16,7 @@ from bawan.market_data.macro import ndc_indicators as macro_ndc
 from bawan.platform.api_client import TWSEAPIClient
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.ndc import indicators as ndc_source
-from bawan.sources.ndc.indicators import MonthRow, MonthlyTable
+from bawan.sources.ndc.indicators import MonthlyTable, MonthRow
 from tests.helpers import scripted_server
 
 # --- canned NDC payloads (reference shapes: 6099 zip of CSVs; 6100 CSV Date,PMI,NMI) ---

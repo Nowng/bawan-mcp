@@ -27,8 +27,8 @@ import logging
 import math
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, Optional
 
 import requests
 import urllib3
@@ -61,7 +61,7 @@ def is_timeout(exc: BaseException) -> bool:
     return isinstance(reason, urllib3.exceptions.TimeoutError)
 
 
-def failure_of_exception(exc: BaseException) -> Optional[Failure]:
+def failure_of_exception(exc: BaseException) -> Failure | None:
     """The failure an exception from sending a request stands for; None if it says nothing about the site."""
     if is_timeout(exc):
         return Failure("逾時")
@@ -72,7 +72,7 @@ def failure_of_exception(exc: BaseException) -> Optional[Failure]:
     return None
 
 
-def failure_of_response(status: int, content: bytes, expect_json: bool, headers=None) -> Optional[Failure]:
+def failure_of_response(status: int, content: bytes, expect_json: bool, headers=None) -> Failure | None:
     """The failure a received response stands for; None when the site answered normally."""
     if status in BLOCKED_STATUSES:
         return Failure(f"HTTP {status}", blocked=True, retry_after=_retry_after(headers))
@@ -118,7 +118,7 @@ class CircuitBreaker:
         self.max_cooldown = max_cooldown
         self._clock = clock
         self._lock = threading.Lock()
-        self._sites: Dict[str, _SiteState] = {}
+        self._sites: dict[str, _SiteState] = {}
 
     def check(self, site: str) -> None:
         """Raise ``UpstreamUnavailable`` while ``site`` is cooling down."""

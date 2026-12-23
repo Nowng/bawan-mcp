@@ -1,16 +1,28 @@
 """Company basic information tools."""
 
-from typing import List, Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.factory import CompanyToolSpec, ListToolSpec, MSG_NO_DATA, create_company_tool, create_list_tool
-from ...platform.formatters import format_list_response, format_meaningful_fields_only, has_meaningful_data, truncate
+from ...platform.decorators import handle_api_errors
+from ...platform.factory import (
+    MSG_NO_DATA,
+    CompanyToolSpec,
+    ListToolSpec,
+    create_company_tool,
+    create_list_tool,
+)
+from ...platform.formatters import (
+    format_list_response,
+    format_meaningful_fields_only,
+    has_meaningful_data,
+    truncate,
+)
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, MSG_NO_MATCHING_DATA, Page
 from ...platform.params import Limit, Offset
-from ...platform.decorators import handle_api_errors
 
 # P3e port: verbatim entries from TWSEMCPServer/tools/company/basic_info.py:50-56 (spec node bawan.marketdata.market-disposal-stocks); impl-map R1 — gap list only.
-P3E_LIST_TOOLS: List[ListToolSpec] = [
+P3E_LIST_TOOLS: list[ListToolSpec] = [
     ListToolSpec(
         endpoint="/announcement/punish", name="get_market_disposal_stocks",
         summary="查詢集中市場公布處置股票。",
@@ -21,7 +33,7 @@ P3E_LIST_TOOLS: List[ListToolSpec] = [
 ]
 
 # P3e port: verbatim entries from TWSEMCPServer/tools/company/basic_info.py:103-104,107-108 (spec nodes bawan.marketdata.company-profile, bawan.marketdata.company-eps-statistics); impl-map R1 — gap list only.
-P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
+P3E_COMPANY_TOOLS: list[CompanyToolSpec] = [
     CompanyToolSpec("/opendata/t187ap03_L", "get_company_profile",
                     "根據股票代號查詢上市公司基本資料（公司資料）：產業別、董事長、總經理、成立與上市日期、實收資本額、地址、網址等。"),
     CompanyToolSpec("/opendata/t187ap14_L", "get_company_eps_statistics",
@@ -32,7 +44,7 @@ P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
 # verbatim from TWSEMCPServer/tools/company/basic_info.py:102-129 (spec node
 # bawan.marketdata.company-basic-info-remainder-batch). t187ap03_L/t187ap14_L already ported by
 # P3e (P3E_COMPANY_TOOLS above); get_block_trades_daily stays excluded per human ruling.
-EXTRA_COMPANY_TOOLS: List[CompanyToolSpec] = [
+EXTRA_COMPANY_TOOLS: list[CompanyToolSpec] = [
     CompanyToolSpec("/opendata/t187ap02_L", "get_company_major_shareholders",
                     "根據股票代號查詢上市公司持股逾10%大股東名單。"),
     CompanyToolSpec("/opendata/t187ap12_L", "get_company_daily_insider_trades_preannounced",
@@ -90,7 +102,7 @@ _COMPANY_NAME_HINT = "公司名稱關鍵字（選填）"
 # K-section follow-up (closeout C): TWSE OpenAPI list tools ported verbatim from
 # TWSEMCPServer/tools/company/basic_info.py.
 # Design: bawan/2026-12-15-bawan-integration-ksection-design.md §2. Do not reformat.
-EXTRA_LIST_TOOLS: List[ListToolSpec] = [
+EXTRA_LIST_TOOLS: list[ListToolSpec] = [
     ListToolSpec(
         endpoint="/opendata/t187ap24_L", name="get_companies_with_ownership_changes",
         summary="查詢上市公司經營權及營業範圍異(變)動專區-經營權異動公司。",
@@ -135,7 +147,7 @@ EXTRA_LIST_TOOLS: List[ListToolSpec] = [
     ),
 ]
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register company basic info tools with the MCP instance."""
 
     _client = client or TWSEAPIClient.get_instance()

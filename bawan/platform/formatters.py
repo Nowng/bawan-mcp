@@ -8,8 +8,9 @@ Provenance: ported from TWSEMCPServer ``utils/formatters.py``. See spec
 ``bawan.platform.formatters``.
 """
 
+from collections.abc import Callable, Sequence
 from decimal import Decimal
-from typing import Any, Callable, List, Sequence, Union
+from typing import Any
 
 from .pagination import (
     DEFAULT_DISPLAY_LIMIT,
@@ -27,7 +28,7 @@ def format_properties_with_values_multiline(data: dict) -> str:
     return "\n".join(f"{key}: {value}" for key, value in data.items())
 
 
-def format_multiple_records(records: List[TWSEDataItem], separator: str = "-" * 30) -> str:
+def format_multiple_records(records: list[TWSEDataItem], separator: str = "-" * 30) -> str:
     """Format multiple records as a single string with separators.
 
     Ported from TWSEMCPServer ``utils/formatters.py`` (A3). Each dict record is
@@ -36,7 +37,7 @@ def format_multiple_records(records: List[TWSEDataItem], separator: str = "-" * 
     """
     if not records:
         return ""
-    formatted_items: List[str] = []
+    formatted_items: list[str] = []
     for record in records:
         if isinstance(record, dict):
             formatted_items.append(format_properties_with_values_multiline(record))
@@ -49,7 +50,7 @@ def is_empty_or_na(value: str | None) -> bool:
     return value in ["0.000", "0", "N/A", "", None]
 
 
-def has_meaningful_data(item: TWSEDataItem, fields: Union[str, Sequence[str]]) -> bool:
+def has_meaningful_data(item: TWSEDataItem, fields: str | Sequence[str]) -> bool:
     """True when any of ``fields`` (a field name or sequence of names) holds
     meaningful data (not empty/N/A)."""
     if isinstance(fields, str):
@@ -167,7 +168,7 @@ def create_simple_list_formatter(
     return formatter
 
 
-def cap_rows(rows: List[Any], limit: int, hint: str = "請縮小查詢範圍") -> tuple[List[Any], str]:
+def cap_rows(rows: list[Any], limit: int, hint: str = "請縮小查詢範圍") -> tuple[list[Any], str]:
     """Cap ``rows`` at ``limit`` and return the kept rows plus a header note.
 
     For row-oriented (list-of-list) sources that have no server-side paging. The

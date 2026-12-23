@@ -21,7 +21,6 @@ from bawan.market_data.mops import treasury_guarantees
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.mops.t35sc09 import Buyback
 
-
 TOOL_NAMES = {"get_treasury_stock_buybacks", "get_company_lending_and_guarantees"}
 
 
@@ -42,16 +41,16 @@ def _fn(mcp, name):
 
 
 def _buyback(**overrides):
-    fields = dict(
-        code="2330", name="台積電", resolution_date="115/09/10", purpose="1",
-        amount_cap=Decimal("5000000000"), planned_shares=50000,
-        price_low=Decimal("900"), price_high=Decimal("950"),
-        period_start="115/09/12", period_end="115/11/11", completed="Y",
-        bought_shares=48000, cancelled_shares=None,
-        pct_of_planned=Decimal("96.00"), bought_amount=Decimal("45000000"),
-        average_price=Decimal("937.50"), pct_of_issued=Decimal("0.06"),
-        unfinished_reason="",
-    )
+    fields = {
+        "code": "2330", "name": "台積電", "resolution_date": "115/09/10", "purpose": "1",
+        "amount_cap": Decimal("5000000000"), "planned_shares": 50000,
+        "price_low": Decimal("900"), "price_high": Decimal("950"),
+        "period_start": "115/09/12", "period_end": "115/11/11", "completed": "Y",
+        "bought_shares": 48000, "cancelled_shares": None,
+        "pct_of_planned": Decimal("96.00"), "bought_amount": Decimal("45000000"),
+        "average_price": Decimal("937.50"), "pct_of_issued": Decimal("0.06"),
+        "unfinished_reason": "",
+    }
     fields.update(overrides)
     return Buyback(**fields)
 

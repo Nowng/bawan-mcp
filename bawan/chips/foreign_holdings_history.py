@@ -7,20 +7,22 @@ Read through the MI_QFIIS gateway (``sources.twse.mi_qfiis``).
 """
 
 from decimal import Decimal
-from typing import Literal, Optional
+from typing import Literal
+
 from fastmcp import FastMCP
-from ..sources.twse.mi_qfiis import ForeignHolding, foreign_holdings
+
 from ..platform.api_client import TWSEAPIClient
-from ..platform.pagination import DEFAULT_DISPLAY_LIMIT
-from ..platform.formatters import format_list_response, printed
-from ..platform.params import Limit, Offset, TradingDate
 from ..platform.decorators import handle_api_errors
+from ..platform.formatters import format_list_response, printed
+from ..platform.pagination import DEFAULT_DISPLAY_LIMIT
+from ..platform.params import Limit, Offset, TradingDate
+from ..sources.twse.mi_qfiis import ForeignHolding, foreign_holdings
 
 SortBy = Literal["code", "ratio"]
 NO_RATIO = Decimal(-1)  # a missing 持股比率 sorts last
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE foreign holdings tools."""
     _client = client or TWSEAPIClient.get_instance()
 

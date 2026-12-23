@@ -1,9 +1,13 @@
 import pytest
 from requests.adapters import HTTPAdapter
 from urllib3.exceptions import MaxRetryError
+
 from bawan.platform.http_transport import (
-    UpstreamRetry, upstream_retry, new_site_session,
-    _NonStrictX509Adapter, NON_STRICT_X509_SITES,
+    NON_STRICT_X509_SITES,
+    UpstreamRetry,
+    _NonStrictX509Adapter,
+    new_site_session,
+    upstream_retry,
 )
 
 

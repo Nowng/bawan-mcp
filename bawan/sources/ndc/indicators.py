@@ -22,11 +22,10 @@ import csv
 import io
 import zipfile
 from dataclasses import dataclass
-from typing import List, Literal, Optional, Tuple
+from typing import Literal
 
 from ...platform.api_client import TWSEAPIClient
 from ...platform.errors import UpstreamFormatError
-
 from ..columns import column_index
 
 # data.gov.tw/dataset/6099 景氣指標及燈號 (zip of CSVs)
@@ -58,16 +57,16 @@ DATE = "Date"
 class MonthRow:
     year: int                          # 西元, from Date
     month: int
-    values: Tuple[Optional[str], ...]  # one per MonthlyTable.columns, as published without padding; None for "-" or ""
+    values: tuple[str | None, ...]  # one per MonthlyTable.columns, as published without padding; None for "-" or ""
 
 
 @dataclass(frozen=True)
 class MonthlyTable:
-    columns: Tuple[str, ...]  # the series after Date, as published ("景氣對策信號綜合分數", "PMI")
-    rows: List[MonthRow]      # oldest month first
+    columns: tuple[str, ...]  # the series after Date, as published ("景氣對策信號綜合分數", "PMI")
+    rows: list[MonthRow]      # oldest month first
 
 
-def _monthly_table(text: str, source: str) -> Optional[MonthlyTable]:
+def _monthly_table(text: str, source: str) -> MonthlyTable | None:
     rows = list(csv.reader(io.StringIO(text)))
     if len(rows) < 2:
         return None
@@ -87,7 +86,7 @@ def _monthly_table(text: str, source: str) -> Optional[MonthlyTable]:
     return MonthlyTable(columns=tuple(h for i, h in enumerate(header) if i != date_col), rows=months)
 
 
-def business_cycle(client: TWSEAPIClient, table: Table) -> Optional[MonthlyTable]:
+def business_cycle(client: TWSEAPIClient, table: Table) -> MonthlyTable | None:
     """One 6099 table (``CYCLE_TABLES``), or None when its CSV has no rows. Raises ``UpstreamFormatError`` when
     the download is not a zip, the CSV is not in it, or its layout changed."""
     body = client.fetch_bytes(BUSINESS_CYCLE_ZIP_URL, timeout=60, cache_ttl=CACHE_TTL)
@@ -103,7 +102,7 @@ def business_cycle(client: TWSEAPIClient, table: Table) -> Optional[MonthlyTable
     return _monthly_table(text, filename)
 
 
-def pmi(client: TWSEAPIClient) -> Optional[MonthlyTable]:
+def pmi(client: TWSEAPIClient) -> MonthlyTable | None:
     """The 6100 PMI / NMI table, or None when the CSV has no rows. Raises ``UpstreamFormatError`` if its layout
     changed."""
     body = client.fetch_bytes(PMI_CSV_URL, timeout=60, cache_ttl=CACHE_TTL)

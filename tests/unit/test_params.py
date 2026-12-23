@@ -1,6 +1,7 @@
 from typing import get_args
 
 import pytest
+
 from bawan.chips.ranking import PERIODS, SIDES, SORT_LABELS, Investor, Period, Side
 from bawan.platform.params import calendar_date
 

@@ -6,12 +6,13 @@ statement at all. MOPS's t164sb03/04/05 cover listed, OTC, emerging and public c
 every industry, for the latest quarter or any past one; ``sources.mops.financial_statements`` reads them.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.formatters import plain, printed
 from ...platform.decorators import handle_api_errors
+from ...platform.formatters import plain, printed
 from ...sources.mops.client import to_roc_year
 from ...sources.mops.financial_statements import FinancialStatement, Kind, financial_statement
 
@@ -40,7 +41,7 @@ def format_statement(statement: FinancialStatement, code: str, statement_name: s
     return "\n".join(lines)
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register MOPS financial statement tools."""
     _client = client or TWSEAPIClient.get_instance()
 

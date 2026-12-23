@@ -6,8 +6,9 @@ wrapped with the generic query-failed message and logged.
 """
 
 import logging
+from collections.abc import Callable
 from functools import wraps
-from typing import Callable, ParamSpec, TypeVar
+from typing import ParamSpec, TypeVar
 
 from fastmcp.exceptions import ToolError
 
@@ -23,7 +24,7 @@ MSG_QUERY_FAILED = "查詢失敗: {error}"
 
 def handle_api_errors(
     use_code_param: bool = False,
-) -> Callable[[Callable[P.args, R]], Callable[P.args, R]]:
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Wrap a tool so its exceptions surface as fastmcp ToolError.
 
     InvalidArgument is re-raised as ToolError with its original message (no
@@ -31,7 +32,7 @@ def handle_api_errors(
     when *use_code_param* is set, is logged with the offending ``code`` argument.
     """
 
-    def decorator(func: Callable[P.args, R]) -> Callable[P.args, R]:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @wraps(func)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             try:

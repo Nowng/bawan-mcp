@@ -17,7 +17,7 @@ headers.
 """
 
 from html.parser import HTMLParser
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ...platform.api_client import TWSEAPIClient
 
@@ -50,7 +50,7 @@ def to_roc_year(year: str) -> int:
     return value - 1911 if value > 1911 else value
 
 
-def mops_post(client: TWSEAPIClient, api_name: str, body: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+def mops_post(client: TWSEAPIClient, api_name: str, body: dict[str, Any]) -> dict[str, Any] | None:
     """POST ``body`` to ``/mops/api/<api_name>`` and return ``result``.
 
     Returns None when MOPS says there is simply no data (code 406). Any other non-200
@@ -68,7 +68,7 @@ def mops_post(client: TWSEAPIClient, api_name: str, body: Dict[str, Any]) -> Opt
     raise MopsQueryError(resp.get("code"), str(resp.get("message", "")))
 
 
-def mops_legacy_post(client: TWSEAPIClient, api_name: str, form: Dict[str, Any]) -> str:
+def mops_legacy_post(client: TWSEAPIClient, api_name: str, form: dict[str, Any]) -> str:
     """POST a form to the legacy ``mopsov`` site and return the decoded HTML."""
     body = client.fetch_bytes(
         f"{MOPS_LEGACY_BASE}/{api_name}",
@@ -79,13 +79,13 @@ def mops_legacy_post(client: TWSEAPIClient, api_name: str, form: Dict[str, Any])
     return body.decode("utf-8", errors="replace")
 
 
-def flatten_titles(titles: List[Dict[str, Any]], prefix: str = "") -> List[str]:
+def flatten_titles(titles: list[dict[str, Any]], prefix: str = "") -> list[str]:
     """Flatten MOPS's nested header tree into one label per data column.
 
     ``[{"main": "114年第2季", "sub": [{"main": "金額"}, {"main": "%"}]}]`` becomes
     ``["114年第2季 金額", "114年第2季 %"]`` — the same order as the row cells.
     """
-    labels: List[str] = []
+    labels: list[str] = []
     for node in titles or []:
         name = str(node.get("main", "")).strip()
         full = f"{prefix} {name}".strip() if prefix else name
@@ -97,9 +97,9 @@ def flatten_titles(titles: List[Dict[str, Any]], prefix: str = "") -> List[str]:
     return labels
 
 
-def leaf_titles(titles: List[Dict[str, Any]]) -> List[str]:
+def leaf_titles(titles: list[dict[str, Any]]) -> list[str]:
     """Leaf header names without their group prefix (for looking columns up by name)."""
-    labels: List[str] = []
+    labels: list[str] = []
     for node in titles or []:
         subs = node.get("sub") or []
         if subs:
@@ -117,14 +117,14 @@ class _TableParser(HTMLParser):
     appending each table's rows to ``tables``.
     """
 
-    def __init__(self, table_id: Optional[str]):
+    def __init__(self, table_id: str | None):
         super().__init__(convert_charrefs=True)
         self.table_id = table_id
         self.depth = 0  # nesting depth inside the target table; 0 = outside
-        self.rows: List[List[str]] = []
-        self.tables: List[List[List[str]]] = []
-        self._row: Optional[List[str]] = None
-        self._cell: Optional[List[str]] = None
+        self.rows: list[list[str]] = []
+        self.tables: list[list[list[str]]] = []
+        self._row: list[str] | None = None
+        self._cell: list[str] | None = None
         self._done = False
 
     def handle_starttag(self, tag, attrs):
@@ -185,14 +185,14 @@ class _TableParser(HTMLParser):
             self._cell.append(data)
 
 
-def parse_html_table(html: str, table_id: str) -> List[List[str]]:
+def parse_html_table(html: str, table_id: str) -> list[list[str]]:
     """Return the rows (header rows included) of ``<table id=table_id>`` as text cells."""
     parser = _TableParser(table_id)
     parser.feed(html)
     return parser.rows
 
 
-def parse_html_tables(html: str) -> List[List[List[str]]]:
+def parse_html_tables(html: str) -> list[list[list[str]]]:
     """Return every top-level ``<table>`` in the page as a list of text-cell rows."""
     parser = _TableParser(None)
     parser.feed(html)

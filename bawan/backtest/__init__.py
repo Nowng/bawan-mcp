@@ -37,7 +37,7 @@ Honest strategy count for docs and callers: 12 rule-based templates
 from __future__ import annotations
 
 import importlib
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 from bawan.backtest.analysis import (
     analyze,
@@ -215,16 +215,16 @@ __all__ = [
 ]
 
 
-def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"] = None) -> None:
+def register_tools(registrar: ToolRegistrar, client: TWSEAPIClient | None = None) -> None:
     """Registry discovery entry point (bawan convention; maverick wires this in
     server/assembly.py:82-86 — guard, configure, register)."""
-    from bawan.backtest.tools_support import backtesting_extra_available
     from bawan.backtest import tools
+    from bawan.backtest.tools_support import backtesting_extra_available
 
     if backtesting_extra_available():
+        from bawan.backtest.service import BacktestingService
         from bawan.platform.api_client import TWSEAPIClient
         from bawan.technical.price_adapter import PriceHistoryAdapter
-        from bawan.backtest.service import BacktestingService
 
         tools.configure(
             BacktestingService(

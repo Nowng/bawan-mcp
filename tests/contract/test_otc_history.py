@@ -12,7 +12,6 @@ import asyncio
 from datetime import date
 from decimal import Decimal
 
-import pytest
 from fastmcp import FastMCP
 
 from bawan.market_data.otc import history
@@ -24,7 +23,6 @@ from bawan.sources.tpex.margin_balance import (
     OtcMarginTotal,
 )
 from bawan.sources.tpex.trading_stock import TradingStockMonth, TradingStockRow
-
 
 # P3e: get_otc_institutional added (TWSEMCPServer/tools/otc/history.py:57-108, node
 # bawan.marketdata.otc-history).
@@ -48,9 +46,9 @@ def _fn(mcp, name):
 
 
 def _row(**kw):
-    base = dict(day=date(2026, 10, 1), lots=24330, value_thousands=26580157, open=Decimal("1055.00"),
-                high=Decimal("1135.00"), low=Decimal("1045.00"), close=Decimal("1085.00"), change="50.00",
-                transactions=39220)
+    base = {"day": date(2026, 10, 1), "lots": 24330, "value_thousands": 26580157,
+            "open": Decimal("1055.00"), "high": Decimal("1135.00"), "low": Decimal("1045.00"),
+            "close": Decimal("1085.00"), "change": "50.00", "transactions": 39220}
     base.update(kw)
     return TradingStockRow(**base)
 
@@ -111,17 +109,17 @@ def test_multiple_days_no_blank_line_after_header(monkeypatch):
 
 
 def _side(**kw):
-    base = dict(previous=100, buy=10, sell=5, repaid=3, balance=102, finance=1,
-                usage=Decimal("1.04"), limit=2658048)
+    base = {"previous": 100, "buy": 10, "sell": 5, "repaid": 3, "balance": 102, "finance": 1,
+            "usage": Decimal("1.04"), "limit": 2658048}
     base.update(kw)
     return OtcCreditSide(**base)
 
 
 def _balance_row(**kw):
-    base = dict(code="6488", name="測試", margin=_side(),
-                short=_side(previous=50, buy=2, sell=1, repaid=1, balance=50, finance=0,
-                            usage=Decimal("0.5"), limit=2658048),
-                offset=2, note="OX")
+    base = {"code": "6488", "name": "測試", "margin": _side(),
+            "short": _side(previous=50, buy=2, sell=1, repaid=1, balance=50, finance=0,
+                           usage=Decimal("0.5"), limit=2658048),
+            "offset": 2, "note": "OX"}
     base.update(kw)
     return OtcMarginBalance(**base)
 

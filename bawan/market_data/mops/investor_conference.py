@@ -4,14 +4,16 @@ The new MOPS front end forwards this page to the legacy mopsov site (action type
 which returns an HTML table rather than JSON; ``sources.mops.investor_conference`` reads it.
 """
 
-from typing import Literal, Optional
+from typing import Literal
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import truncate
 from ...platform.pagination import Page
 from ...platform.params import Limit, Offset
-from ...platform.decorators import handle_api_errors
 from ...sources.mops.client import to_roc_year
 from ...sources.mops.investor_conference import investor_conferences
 
@@ -19,7 +21,7 @@ Market = Literal["sii", "otc", "rotc", "pub"]  # MARKETS
 MARKETS = {"sii": "上市", "otc": "上櫃", "rotc": "興櫃", "pub": "公開發行"}
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register MOPS investor conference tools."""
     _client = client or TWSEAPIClient.get_instance()
 

@@ -12,7 +12,7 @@ import asyncio
 import json
 import typing
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 from fastmcp import FastMCP
 
@@ -45,16 +45,16 @@ HEADING_ALL = "【20250103 上櫃有價證券（含 ETF 等）三大法人買賣
 class _StubClient:
     """Records fetch_json calls and replays one canned TPEx body."""
 
-    def __init__(self, reply: Dict[str, Any]):
+    def __init__(self, reply: dict[str, Any]):
         self._reply = reply
-        self.calls: List[Dict[str, Any]] = []
+        self.calls: list[dict[str, Any]] = []
 
     def fetch_json(self, url, params=None, timeout=None, headers=None, json_body=None, cache_ttl=0):
         self.calls.append({"url": url, "params": params, "cache_ttl": cache_ttl})
         return self._reply
 
 
-def _fixture() -> Dict[str, Any]:
+def _fixture() -> dict[str, Any]:
     return json.loads((_FIXTURES / "insti_summary.json").read_bytes().decode("utf-8"))
 
 

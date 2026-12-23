@@ -1,6 +1,9 @@
 import pytest
+
 from bawan.platform.circuit_breaker import (
-    CircuitBreaker, Failure, failure_of_response, is_timeout,
+    CircuitBreaker,
+    Failure,
+    failure_of_response,
 )
 from bawan.platform.errors import UpstreamUnavailable
 

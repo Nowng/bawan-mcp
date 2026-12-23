@@ -9,18 +9,19 @@ website endpoint also has 股利年度 and 財報年/季 and accepts past dates.
 openapi counterpart among our tools; it mirrors get_foreign_holdings for listed stocks.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import format_list_response, plain, printed
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT
 from ...platform.params import Limit, Offset, TradingDate
-from ...platform.decorators import handle_api_errors
 from ...sources.tpex.pe_qry_date import otc_valuation_ratios
 from ...sources.tpex.qfii import otc_foreign_holdings
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TPEx valuation and foreign-holding tools."""
     _client = client or TWSEAPIClient.get_instance()
 

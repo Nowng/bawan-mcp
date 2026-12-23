@@ -10,13 +10,11 @@ import asyncio
 from datetime import date
 from decimal import Decimal
 
-import pytest
 from fastmcp import FastMCP
 
 from bawan.market_data.otc import exright
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.tpex.ex_daily_q import OtcExRightReport, OtcExRightResult
-
 
 TOOL_NAMES = {"get_otc_exright"}
 
@@ -38,11 +36,12 @@ def _fn(mcp, name):
 
 
 def _result(**kw):
-    base = dict(day=date(2026, 12, 31), code="6561", name="是方", close_before=Decimal("392.50"),
-                reference=Decimal("385.90"), rights=Decimal("0.000000"), dividend=Decimal("6.600000"),
-                kind="除息", limit_up=Decimal("424.00"), limit_down=Decimal("347.50"),
-                opening_reference=Decimal("386.00"), cash_dividend=Decimal("6.60000000"),
-                stock_dividend=Decimal("0"), cash_capital_shares=0, cash_capital_price=None)
+    base = {"day": date(2026, 12, 31), "code": "6561", "name": "是方",
+            "close_before": Decimal("392.50"), "reference": Decimal("385.90"),
+            "rights": Decimal("0.000000"), "dividend": Decimal("6.600000"),
+            "kind": "除息", "limit_up": Decimal("424.00"), "limit_down": Decimal("347.50"),
+            "opening_reference": Decimal("386.00"), "cash_dividend": Decimal("6.60000000"),
+            "stock_dividend": Decimal("0"), "cash_capital_shares": 0, "cash_capital_price": None}
     base.update(kw)
     return OtcExRightResult(**base)
 

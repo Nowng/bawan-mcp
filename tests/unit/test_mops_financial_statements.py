@@ -6,7 +6,7 @@ JSON replies from tests/fixtures/mops/ replayed through a stub client; edge case
 import json
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import pytest
 
@@ -16,16 +16,16 @@ from bawan.sources.mops.financial_statements import financial_statement
 _FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "mops"
 
 
-def _fixture(name: str) -> Dict[str, Any]:
+def _fixture(name: str) -> dict[str, Any]:
     return json.loads((_FIXTURES / name).read_bytes().decode("utf-8"))
 
 
 class _StubClient:
     """Minimal stand-in for TWSEAPIClient recording calls and replaying canned replies."""
 
-    def __init__(self, routes: Dict[str, Any] = None):
+    def __init__(self, routes: dict[str, Any] = None):
         self._routes = routes or {}
-        self.json_calls: List[Dict[str, Any]] = []
+        self.json_calls: list[dict[str, Any]] = []
 
     def fetch_json(self, url, params=None, timeout=None, headers=None, json_body=None, cache_ttl=0):
         self.json_calls.append({"url": url, "json_body": json_body, "cache_ttl": cache_ttl})
@@ -33,7 +33,7 @@ class _StubClient:
         return reply(json_body) if callable(reply) else reply
 
 
-def _reply(titles: List[Dict[str, Any]], rows: List[List[str]]) -> Dict[str, Any]:
+def _reply(titles: list[dict[str, Any]], rows: list[list[str]]) -> dict[str, Any]:
     return {"code": 200, "message": "查詢成功",
             "result": {"companyAbbreviation": "測試公司", "reportType": "合併", "titles": titles,
                        "reportList": rows}}

@@ -12,7 +12,6 @@ from bawan.platform.errors import UpstreamFormatError
 from bawan.sources.ndc.indicators import (
     BUSINESS_CYCLE_ZIP_URL,
     CACHE_TTL,
-    PMI_CSV_URL,
     business_cycle,
     pmi,
 )
@@ -83,10 +82,10 @@ def test_ndc_format_changes_raise():
         business_cycle(_StubClient(b"<html>moved</html>"), "signal")
     # The Date column was renamed.
     with pytest.raises(UpstreamFormatError, match="Date"):
-        pmi(_StubClient("年月,PMI,NMI\n202609,63.4,56.9\n".encode("utf-8")))
+        pmi(_StubClient("年月,PMI,NMI\n202609,63.4,56.9\n".encode()))
     # The Date is no longer YYYYMM.
     with pytest.raises(UpstreamFormatError, match="YYYYMM"):
-        pmi(_StubClient("Date,PMI,NMI\n2026-09,63.4,56.9\n".encode("utf-8")))
+        pmi(_StubClient(b"Date,PMI,NMI\n2026-09,63.4,56.9\n"))
     # A row's column count does not match the header.
     with pytest.raises(UpstreamFormatError, match="資料列有 2 欄"):
-        pmi(_StubClient("Date,PMI,NMI\n202609,63.4\n".encode("utf-8")))
+        pmi(_StubClient(b"Date,PMI,NMI\n202609,63.4\n"))

@@ -53,7 +53,7 @@ def series_from_records(
     out: list[Series] = []
     for col in columns:
         obs: list[tuple[str, tuple, str | None]] = []
-        for r, d in zip(records, dates):
+        for r, d in zip(records, dates, strict=True):
             v = r.get(col)
             v = clean_dim(v if isinstance(v, str) else None)
             if is_missing(v):

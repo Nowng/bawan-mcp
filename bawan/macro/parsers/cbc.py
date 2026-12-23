@@ -78,7 +78,7 @@ def parse_cbc(payload: str) -> Series:
         period = parse_date(str(row[0]).strip())
         if period is None:
             raise ParseError(f"{code}: unparseable period {row[0]!r}")
-        for combo, raw in zip(combos, row[1:]):
+        for combo, raw in zip(combos, row[1:], strict=False):
             dims = tuple(
                 (combo[j] if j < len(combo) else None) for j in range(_MAX_DIMS)
             )
@@ -93,6 +93,6 @@ def parse_cbc(payload: str) -> Series:
         name=title,
         unit=str(units) if units else None,
         frequency=infer_frequency(code),
-        dims=[k for k in tkeys],
+        dims=list(tkeys),
         obs=obs,
     )

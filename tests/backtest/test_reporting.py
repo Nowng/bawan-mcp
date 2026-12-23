@@ -39,7 +39,8 @@ def _dates(n=_N):
 def _equity_dict(n=_N, seed=7):
     rng = np.random.default_rng(seed)
     prices = 100.0 * np.exp(np.cumsum(rng.normal(0.0004, 0.01, n)))
-    return {d: round(10000.0 * float(p) / 100.0, 2) for d, p in zip(_dates(n), prices)}
+    return {d: round(10000.0 * float(p) / 100.0, 2)
+            for d, p in zip(_dates(n), prices, strict=True)}
 
 
 def _drawdown_dict(equity):
@@ -50,15 +51,15 @@ def _drawdown_dict(equity):
 def _bawan_metrics(**overrides):
     from bawan.backtest.types import BacktestMetrics
 
-    defaults = dict(
-        total_return=0.15, annual_return=0.12, sharpe_ratio=1.4,
-        sortino_ratio=2.1, calmar_ratio=1.5, max_drawdown=-0.08,
-        win_rate=0.55, profit_factor=None, expectancy=0.01,
-        total_trades=42, winning_trades=23, losing_trades=19,
-        avg_win=1.0, avg_loss=-0.8, best_trade=3.0, worst_trade=-2.0,
-        avg_duration=5.0, kelly_criterion=0.1, recovery_factor=1.0,
-        risk_reward_ratio=1.5,
-    )
+    defaults = {
+        "total_return": 0.15, "annual_return": 0.12, "sharpe_ratio": 1.4,
+        "sortino_ratio": 2.1, "calmar_ratio": 1.5, "max_drawdown": -0.08,
+        "win_rate": 0.55, "profit_factor": None, "expectancy": 0.01,
+        "total_trades": 42, "winning_trades": 23, "losing_trades": 19,
+        "avg_win": 1.0, "avg_loss": -0.8, "best_trade": 3.0, "worst_trade": -2.0,
+        "avg_duration": 5.0, "kelly_criterion": 0.1, "recovery_factor": 1.0,
+        "risk_reward_ratio": 1.5,
+    }
     defaults.update(overrides)
     return BacktestMetrics(**defaults)
 

@@ -15,9 +15,18 @@ if TYPE_CHECKING:
 
 def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"] = None) -> None:
     """Register the taifex tool group's MCP tools."""
-    from . import (daily_market_report, futures_position, institutional_details,
-                   institutional_general, intraday, large_traders_oi, margin,
-                   options_analytics, put_call_ratio, trading_statistics)
+    from . import (
+        daily_market_report,
+        futures_position,
+        institutional_details,
+        institutional_general,
+        intraday,
+        large_traders_oi,
+        margin,
+        options_analytics,
+        put_call_ratio,
+        trading_statistics,
+    )
 
     daily_market_report.register_tools(registrar, client)
     futures_position.register_tools(registrar, client)

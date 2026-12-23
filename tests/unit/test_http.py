@@ -1,11 +1,14 @@
 import time
-import pytest
-import requests
-from bawan.platform.http import (
-    CircuitBreaker, CircuitOpenError, RateLimiter, reset_breakers,
-    request_with_retry,
-)
 
+import pytest
+
+from bawan.platform.http import (
+    CircuitBreaker,
+    CircuitOpenError,
+    RateLimiter,
+    request_with_retry,
+    reset_breakers,
+)
 
 # --- test helpers (provided per the plan: drive the SYNC port without a live socket) ---
 

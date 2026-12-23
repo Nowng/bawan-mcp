@@ -10,9 +10,10 @@ that (returns an empty ``RegisteredTools``).
 import importlib
 import inspect
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Dict, FrozenSet, List, Optional, Set
+from typing import TYPE_CHECKING, Any, Optional
 
 from mcp.types import ToolAnnotations
 
@@ -37,7 +38,7 @@ READ_ONLY = ToolAnnotations(
 # The data provider(s) behind each tool-domain package, as tags. The longest matching module prefix
 # applies. A deployment can serve a subset (show_only_sources). The names, in this order, open the
 # server instructions.
-SOURCES: Dict[str, str] = {
+SOURCES: dict[str, str] = {
     "twse": "證交所",          # OpenAPI, website rwd / exchangeReport, MIS quotes
     "tpex": "櫃買中心",
     "taifex": "期交所",
@@ -56,7 +57,7 @@ SOURCES: Dict[str, str] = {
 # Maps bawan tool-domain package paths (Python module paths, underscore form) to the data sources
 # their tools read. Longest dotted-prefix match in ``source_tags``. Per-domain source mapping is
 # refined in P2/P3 as real tool-domain packages land.
-SOURCE_TAGS: Dict[str, FrozenSet[str]] = {
+SOURCE_TAGS: dict[str, frozenset[str]] = {
     "bawan.market_data": frozenset({"twse", "tpex"}),       # price series and snapshots of both markets
     "bawan.derivatives": frozenset({"taifex"}),
     "bawan.chips": frozenset({"tdcc", "twse", "tpex", "mops"}),  # 三大法人、融資融券、當沖、集保、內部人、OTC 法人
@@ -78,7 +79,7 @@ SOURCE_TAGS: Dict[str, FrozenSet[str]] = {
 }
 
 
-def source_tags(module_path: str) -> FrozenSet[str]:
+def source_tags(module_path: str) -> frozenset[str]:
     """The source tags of a tool module (its longest prefix in ``SOURCE_TAGS``); a module without one is an error."""
     prefixes = [p for p in SOURCE_TAGS if module_path == p or module_path.startswith(p + ".")]
     if not prefixes:
@@ -86,7 +87,7 @@ def source_tags(module_path: str) -> FrozenSet[str]:
     return SOURCE_TAGS[max(prefixes, key=len)]
 
 
-def enabled_sources(include: str = "", exclude: str = "") -> FrozenSet[str]:
+def enabled_sources(include: str = "", exclude: str = "") -> frozenset[str]:
     """The sources a deployment serves: ``include`` (comma-separated tags; empty = every source) minus ``exclude``.
 
     An unknown name is an error rather than ignored, since a typo would hide tools without a word.
@@ -104,7 +105,7 @@ def enabled_sources(include: str = "", exclude: str = "") -> FrozenSet[str]:
     return served
 
 
-def show_only_sources(mcp: "FastMCP", sources: FrozenSet[str]) -> None:
+def show_only_sources(mcp: "FastMCP", sources: frozenset[str]) -> None:
     """Hide what depends on sources outside ``sources``, with FastMCP's Visibility transform on tags.
 
     - A tool is hidden when any source it reads is off, since it could not answer in full
@@ -125,11 +126,11 @@ def show_only_sources(mcp: "FastMCP", sources: FrozenSet[str]) -> None:
 class RegisteredTools:
     """What ``register_all_tools`` registered."""
 
-    tags: Dict[str, FrozenSet[str]] = field(default_factory=dict)  # every tool's source tags, by name
-    structured: Set[str] = field(default_factory=set)  # tools with an output schema (platform.structured)
+    tags: dict[str, frozenset[str]] = field(default_factory=dict)  # every tool's source tags, by name
+    structured: set[str] = field(default_factory=set)  # tools with an output schema (platform.structured)
 
     @property
-    def text_tools(self) -> FrozenSet[str]:
+    def text_tools(self) -> frozenset[str]:
         """Tools that reply with text only."""
         return frozenset(self.tags) - self.structured
 
@@ -151,8 +152,8 @@ class ToolRegistrar:
     prompts take their tags from it, and the response cap leaves structured tools out).
     """
 
-    def __init__(self, mcp: "FastMCP", tags: FrozenSet[str] = frozenset(),
-                 registered: Optional[RegisteredTools] = None):
+    def __init__(self, mcp: "FastMCP", tags: frozenset[str] = frozenset(),
+                 registered: RegisteredTools | None = None):
         self._mcp = mcp
         self._tags = tags
         self._registered = registered
@@ -166,7 +167,7 @@ class ToolRegistrar:
         """R4 passthrough: portfolio tools_journal/tools register resources via the registrar."""
         return self._mcp.resource(*args, **kwargs)
 
-    def _register(self, fn: Callable[..., Any], name: Optional[str], kwargs: dict) -> Any:
+    def _register(self, fn: Callable[..., Any], name: str | None, kwargs: dict) -> Any:
         if inspect.signature(fn, eval_str=True).return_annotation is str:
             kwargs = {"output_schema": None, **kwargs}
         kwargs = {"annotations": READ_ONLY, **kwargs}
@@ -197,7 +198,7 @@ def _is_openapi_module(module_path: str) -> bool:
 _INFRASTRUCTURE_PACKAGES = frozenset({"platform", "sources", "server", "prompts", "evals", "_meta"})
 
 
-def discover_tool_modules() -> List[str]:
+def discover_tool_modules() -> list[str]:
     """Dotted names of every bawan tool-domain package (``bawan/<domain>/``) in registration order:
     sorted, with the OpenAPI pass-through packages (``OPENAPI_PACKAGES``) after the rest.
 

@@ -13,9 +13,10 @@ import inspect
 import logging
 import pkgutil
 import re
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import ModuleType
-from typing import TYPE_CHECKING, Callable, FrozenSet, List, Mapping
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -26,7 +27,7 @@ logger = logging.getLogger(__name__)
 TOOL_REFERENCE = re.compile(r"`(get_[a-z0-9_]+)\(")
 
 
-def discover_prompt_modules() -> List[str]:
+def discover_prompt_modules() -> list[str]:
     """Dotted names of every prompt module (``prompts/*.py``), sorted."""
     return sorted(f"bawan.prompts.{info.name}" for info in pkgutil.iter_modules([str(Path(__file__).parent)])
                   if not info.ispkg)
@@ -42,7 +43,7 @@ def prompt_of(module: ModuleType) -> Callable[..., str]:
     return functions[0]
 
 
-def prompt_tags(text: str, tool_tags: Mapping[str, FrozenSet[str]]) -> FrozenSet[str]:
+def prompt_tags(text: str, tool_tags: Mapping[str, frozenset[str]]) -> frozenset[str]:
     """The sources of the tools a prompt's text names (``tool_tags``: every registered tool's tags).
 
     Naming a tool that is not registered is an error: the prompt would send the model to a tool
@@ -55,7 +56,7 @@ def prompt_tags(text: str, tool_tags: Mapping[str, FrozenSet[str]]) -> FrozenSet
     return frozenset().union(*(tool_tags[name] for name in named))
 
 
-def register_all_prompts(mcp: "FastMCP", tool_tags: Mapping[str, FrozenSet[str]]) -> None:
+def register_all_prompts(mcp: "FastMCP", tool_tags: Mapping[str, frozenset[str]]) -> None:
     """Register every prompt module's prompt, tagged with the sources of the tools it names.
 
     Register the tools first and pass what ``tools.register_all_tools`` returns. The tags let a

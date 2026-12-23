@@ -7,16 +7,17 @@ coverage TWSE stocks get from tools/history/. Each is read through its gateway i
 """
 
 import re
-from typing import Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...chips.ranking import SIDES, SORT_LABELS, Investor, Side, rank
 from ...platform.api_client import TWSEAPIClient
+from ...platform.date_helper import roc_date
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import format_list_response, printed
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT
 from ...platform.params import Limit, Offset, RequiredTradingDate, TradingDate
-from ...platform.decorators import handle_api_errors
-from ...platform.date_helper import roc_date
 from ...sources.tpex.insti_daily import tpex_flows
 from ...sources.tpex.margin_balance import otc_margin_balances
 from ...sources.tpex.trading_stock import trading_stock_month
@@ -24,7 +25,7 @@ from ...sources.tpex.trading_stock import trading_stock_month
 OTC_SECTS = {"": "EW", "stock": "EW", "etf": "EE", "all": "AL"}  # stock = EW minus 00-prefixed ETFs
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TPEx website tools."""
     _client = client or TWSEAPIClient.get_instance()
 

@@ -1,7 +1,8 @@
 """OTC trading warning and disposal stocks from TPEx openapi."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 
@@ -9,7 +10,7 @@ TPEX_WARNING_URL = "https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_info
 TPEX_DISPOSAL_URL = "https://www.tpex.org.tw/openapi/v1/tpex_disposal_information"
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register OTC trading warning and disposal tools."""
     _client = client or TWSEAPIClient.get_instance()
 

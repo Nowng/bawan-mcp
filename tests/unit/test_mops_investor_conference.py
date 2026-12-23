@@ -3,7 +3,7 @@ ajax_t100sb02_1 legacy page). Faithful port of TWSEMCPServer/sources/mops/invest
 Fully offline: canned HTML from tests/fixtures/mops/ replayed through a stub client."""
 import re
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import pytest
 
@@ -21,9 +21,9 @@ def _fixture(name: str) -> bytes:
 class _StubClient:
     """Minimal stand-in for TWSEAPIClient recording calls and replaying canned replies."""
 
-    def __init__(self, routes: Dict[str, Any] = None):
+    def __init__(self, routes: dict[str, Any] = None):
         self._routes = routes or {}
-        self.bytes_calls: List[Dict[str, Any]] = []
+        self.bytes_calls: list[dict[str, Any]] = []
 
     def fetch_bytes(self, url, data=None, params=None, headers=None, timeout=None,
                     method="GET", cache_ttl=0, session=None):
@@ -73,7 +73,7 @@ def test_rotc_alternate_website_header():
 # --- request shape ------------------------------------------------------------------
 
 def test_form_fields_url_method_and_hidden_fields():
-    forms: List[Dict[str, Any]] = []
+    forms: list[dict[str, Any]] = []
 
     def record(data):
         forms.append(dict(data))
@@ -93,7 +93,7 @@ def test_form_fields_url_method_and_hidden_fields():
 
 
 def test_month_and_code_default_to_empty():
-    forms: List[Dict[str, Any]] = []
+    forms: list[dict[str, Any]] = []
 
     def record(data):
         forms.append(dict(data))
@@ -107,12 +107,12 @@ def test_month_and_code_default_to_empty():
 # --- edge cases ----------------------------------------------------------------------
 
 def test_no_data_text_returns_empty():
-    client = _StubClient({"ajax_t100sb02_1": "<html><center>查無資料</center></html>".encode("utf-8")})
+    client = _StubClient({"ajax_t100sb02_1": "<html><center>查無資料</center></html>".encode()})
     assert investor_conferences(client, "sii", 115, 1) == []
 
 
 def test_unexpected_page_raises():
-    client = _StubClient({"ajax_t100sb02_1": "<html><body><p>系統維護中</p></body></html>".encode("utf-8")})
+    client = _StubClient({"ajax_t100sb02_1": "<html><body><p>系統維護中</p></body></html>".encode()})
     with pytest.raises(UpstreamFormatError, match=re.escape(UNEXPECTED_PAGE)):
         investor_conferences(client, "sii", 115, 1)
 

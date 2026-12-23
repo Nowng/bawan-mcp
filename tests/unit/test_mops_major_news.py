@@ -3,7 +3,7 @@
 offline: canned MOPS JSON replies from tests/fixtures/mops/ replayed through a stub client."""
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 from bawan.sources.mops.major_news import (
     NewsLink,
@@ -15,16 +15,16 @@ from bawan.sources.mops.major_news import (
 _FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "mops"
 
 
-def _fixture(name: str) -> Dict[str, Any]:
+def _fixture(name: str) -> dict[str, Any]:
     return json.loads((_FIXTURES / name).read_bytes().decode("utf-8"))
 
 
 class _StubClient:
     """Minimal stand-in for TWSEAPIClient recording calls and replaying canned replies."""
 
-    def __init__(self, routes: Dict[str, Any] = None):
+    def __init__(self, routes: dict[str, Any] = None):
         self._routes = routes or {}
-        self.json_calls: List[Dict[str, Any]] = []
+        self.json_calls: list[dict[str, Any]] = []
 
     def fetch_json(self, url, params=None, timeout=None, headers=None, json_body=None, cache_ttl=0):
         self.json_calls.append({"url": url, "json_body": json_body, "cache_ttl": cache_ttl})

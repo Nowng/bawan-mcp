@@ -13,7 +13,6 @@ from fastmcp import FastMCP
 from bawan.market_data.otc import odd_lot
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 
-
 TOOL_NAMES = {"get_otc_odd_lot"}
 ODD_LOT_URL = "https://www.tpex.org.tw/openapi/v1/tpex_odd_stock"
 

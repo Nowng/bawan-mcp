@@ -36,7 +36,7 @@ def _records(ticker_values: dict[str, list[float]], dates=None) -> list[dict]:
     return [
         {"ticker": t, "date": d.strftime("%Y-%m-%d"), "value": v}
         for t, vals in ticker_values.items()
-        for d, v in zip(dates, vals)
+        for d, v in zip(dates, vals, strict=False)
     ]
 
 

@@ -7,9 +7,10 @@ call to a handful of seconds under the client's rate limit. Read through ``sourc
 """
 
 from datetime import date
-from typing import List, Optional, Tuple, Union
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 from ...sources.mops.monthly_revenue import MonthlyRevenue, monthly_revenue
@@ -17,7 +18,7 @@ from ...sources.mops.monthly_revenue import MonthlyRevenue, monthly_revenue
 MAX_MONTHS = 12
 
 
-def parse_month_range(start_month: str, end_month: str) -> Union[List[Tuple[int, int]], str]:
+def parse_month_range(start_month: str, end_month: str) -> list[tuple[int, int]] | str:
     """Expand "YYYYMM"～"YYYYMM" (western calendar) into [(year, month), ...].
 
     Returns the months, or an error message.
@@ -44,11 +45,11 @@ def parse_month_range(start_month: str, end_month: str) -> Union[List[Tuple[int,
     return months
 
 
-def previous_month(y: int, m: int) -> Tuple[int, int]:
+def previous_month(y: int, m: int) -> tuple[int, int]:
     return (y - 1, 12) if m == 1 else (y, m - 1)
 
 
-def format_month(label: str, revenue: Optional[MonthlyRevenue], prev: Optional[MonthlyRevenue]) -> str:
+def format_month(label: str, revenue: MonthlyRevenue | None, prev: MonthlyRevenue | None) -> str:
     """One output line: MOPS's own 項目:值 pairs, plus 月增率 when the prior month is known."""
     if revenue is None or not revenue.items:
         return f"{label}: 尚未公告或查無資料"
@@ -60,7 +61,7 @@ def format_month(label: str, revenue: Optional[MonthlyRevenue], prev: Optional[M
     return f"{label} | " + " | ".join(pairs)
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register MOPS monthly revenue tools."""
     _client = client or TWSEAPIClient.get_instance()
 

@@ -20,12 +20,11 @@ their fields; same fields checked 2015–2026.
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ...platform.api_client import TWSEAPIClient
 from ...platform.errors import UpstreamFormatError
 from ...platform.parse import decimal_or_none, int_or_none
-
 from ..caching import day_cache_ttl
 from ..columns import column_index
 
@@ -40,12 +39,12 @@ VOLUME_FIELDS = ("當日沖銷交易成交股數", "當日沖銷交易買進成�
 
 @dataclass(frozen=True)
 class DayTradingSummary:
-    volume: Optional[int]          # 當日沖銷交易總成交股數
-    volume_pct: Optional[Decimal]  # 占市場比重 (%)
-    buy_value: Optional[int]       # 當日沖銷交易總買進成交金額 (元)
-    buy_pct: Optional[Decimal]
-    sell_value: Optional[int]      # 當日沖銷交易總賣出成交金額 (元)
-    sell_pct: Optional[Decimal]
+    volume: int | None          # 當日沖銷交易總成交股數
+    volume_pct: Decimal | None  # 占市場比重 (%)
+    buy_value: int | None       # 當日沖銷交易總買進成交金額 (元)
+    buy_pct: Decimal | None
+    sell_value: int | None      # 當日沖銷交易總賣出成交金額 (元)
+    sell_pct: Decimal | None
 
 
 @dataclass(frozen=True)
@@ -53,24 +52,24 @@ class DayTradingTarget:
     code: str
     name: str
     sell_first_suspended: bool     # 暫停現股賣出後現款買進當沖註記 = "Y"
-    volume: Optional[int]          # 當日沖銷交易成交股數; None before the evening publication
-    buy_value: Optional[int]       # 當日沖銷交易買進成交金額 (元)
-    sell_value: Optional[int]      # 當日沖銷交易賣出成交金額 (元)
+    volume: int | None          # 當日沖銷交易成交股數; None before the evening publication
+    buy_value: int | None       # 當日沖銷交易買進成交金額 (元)
+    sell_value: int | None      # 當日沖銷交易賣出成交金額 (元)
 
 
 @dataclass(frozen=True)
 class DayTradingReport:
     date: str                              # YYYYMMDD TWSE served
-    summary: Optional[DayTradingSummary]   # None before the evening publication
-    targets: List[DayTradingTarget]
+    summary: DayTradingSummary | None   # None before the evening publication
+    targets: list[DayTradingTarget]
     published: bool                        # the targets carry the day's figures
 
 
-def _fields(table: Dict[str, Any]) -> List[str]:
+def _fields(table: dict[str, Any]) -> list[str]:
     return ["".join(str(f).split()) for f in table.get("fields") or []]
 
 
-def _rows(table: Dict[str, Any], fields: List[str]) -> List[List[Any]]:
+def _rows(table: dict[str, Any], fields: list[str]) -> list[list[Any]]:
     rows = table.get("data") or []
     for r in rows:
         if len(r) != len(fields):
@@ -78,7 +77,7 @@ def _rows(table: Dict[str, Any], fields: List[str]) -> List[List[Any]]:
     return rows
 
 
-def day_trading(client: TWSEAPIClient, date: str = "") -> Optional[DayTradingReport]:
+def day_trading(client: TWSEAPIClient, date: str = "") -> DayTradingReport | None:
     """The day-trading list of ``date`` (YYYYMMDD; "" = latest trading day), or None when TWSE has none (not a
     trading day, before 2014-01-06). Raises ``UpstreamFormatError`` if the tables' fields changed."""
     params = {"selectType": "All", "response": "json"}

@@ -4,7 +4,7 @@ offline: canned HTML from tests/fixtures/mops/ replayed through a stub client.""
 import re
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import pytest
 
@@ -22,9 +22,9 @@ def _fixture(name: str) -> bytes:
 class _StubClient:
     """Minimal stand-in for TWSEAPIClient recording calls and replaying canned replies."""
 
-    def __init__(self, routes: Dict[str, Any] = None):
+    def __init__(self, routes: dict[str, Any] = None):
         self._routes = routes or {}
-        self.bytes_calls: List[Dict[str, Any]] = []
+        self.bytes_calls: list[dict[str, Any]] = []
 
     def fetch_bytes(self, url, data=None, params=None, headers=None, timeout=None,
                     method="GET", cache_ttl=0, session=None):
@@ -87,7 +87,7 @@ def test_title_date_and_totals_rows_are_skipped():
 # --- request shape ------------------------------------------------------------------
 
 def test_form_fields_url_and_method():
-    forms: List[Dict[str, Any]] = []
+    forms: list[dict[str, Any]] = []
 
     def record(data):
         forms.append(dict(data))
@@ -113,13 +113,13 @@ def test_no_data_returns_none():
 
 
 def test_unexpected_page_raises():
-    client = _StubClient({"ajax_t35sc09": "<html><body><p>系統維護中</p></body></html>".encode("utf-8")})
+    client = _StubClient({"ajax_t35sc09": "<html><body><p>系統維護中</p></body></html>".encode()})
     with pytest.raises(UpstreamFormatError, match=re.escape(UNEXPECTED_PAGE)):
         treasury_buybacks(client, "otc", "20100101", "20101231")
 
 
 def test_header_only_page_raises():
-    html = "<table><tr><td>序號</td><td>公司代號</td><td>公司名稱</td></tr></table>".encode("utf-8")
+    html = "<table><tr><td>序號</td><td>公司代號</td><td>公司名稱</td></tr></table>".encode()
     client = _StubClient({"ajax_t35sc09": html})
     with pytest.raises(UpstreamFormatError, match=re.escape(UNEXPECTED_PAGE)):
         treasury_buybacks(client, "otc", "20100101", "20101231")

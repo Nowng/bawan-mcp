@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from ...platform.parse import decimal_or_none, int_or_none
 
@@ -26,24 +26,24 @@ class Quote:
 
     code: str
     name: str
-    price: Optional[Decimal]  # z 成交價
-    open: Optional[Decimal]  # o 開盤價
-    high: Optional[Decimal]  # h 最高價
-    low: Optional[Decimal]  # l 最低價
-    prev_close: Optional[Decimal]  # y 昨收價
-    upper: Optional[Decimal]  # u 漲停價
-    lower: Optional[Decimal]  # w 跌停價
-    volume: Optional[int]  # v 成交量（張）
+    price: Decimal | None  # z 成交價
+    open: Decimal | None  # o 開盤價
+    high: Decimal | None  # h 最高價
+    low: Decimal | None  # l 最低價
+    prev_close: Decimal | None  # y 昨收價
+    upper: Decimal | None  # u 漲停價
+    lower: Decimal | None  # w 跌停價
+    volume: int | None  # v 成交量（張）
     date: str  # d 日期
     time: str  # t 最後成交時間
     market: str  # 上市 / 上櫃
-    asks: Tuple[str, ...]  # a 賣價五檔
-    ask_volumes: Tuple[str, ...]  # f 賣量五檔
-    bids: Tuple[str, ...]  # b 買價五檔
-    bid_volumes: Tuple[str, ...]  # g 買量五檔
+    asks: tuple[str, ...]  # a 賣價五檔
+    ask_volumes: tuple[str, ...]  # f 賣量五檔
+    bids: tuple[str, ...]  # b 買價五檔
+    bid_volumes: tuple[str, ...]  # g 買量五檔
 
 
-def _levels(raw: Any) -> Tuple[str, ...]:
+def _levels(raw: Any) -> tuple[str, ...]:
     """Mirror the reference ``item.get(x, "").rstrip("_").split("_")`` exactly.
 
     A trailing-separator string such as ``"2440.5_2441.0_"`` becomes a 2-tuple; an
@@ -53,7 +53,7 @@ def _levels(raw: Any) -> Tuple[str, ...]:
     return tuple(str(raw or "").rstrip("_").split("_"))
 
 
-def _to_quote(item: Dict[str, Any]) -> Quote:
+def _to_quote(item: dict[str, Any]) -> Quote:
     return Quote(
         code=item.get("c", "?"),
         name=item.get("n", "?"),
@@ -75,7 +75,7 @@ def _to_quote(item: Dict[str, Any]) -> Quote:
     )
 
 
-def realtime_quotes(client: Any, stock_nos: List[str]) -> List[Quote]:
+def realtime_quotes(client: Any, stock_nos: list[str]) -> list[Quote]:
     """Fetch realtime quotes for ``stock_nos``, retrying misses via the OTC prefix.
 
     Faithful port of the reference flow: try ``tse_`` for every code, drop the MIS

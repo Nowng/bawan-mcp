@@ -5,7 +5,6 @@ them through a stub client that records URLs. No HTTP.
 """
 import io
 import zipfile
-from datetime import date
 
 import pytest
 

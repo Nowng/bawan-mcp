@@ -30,7 +30,6 @@ from bawan.sources.tpex.pe_qry_date import OtcValuation, OtcValuationReport
 from bawan.sources.twse.bwibbu_d import Valuation, ValuationReport
 from bawan.sources.twse.mi_index import QuoteTable, StockQuote
 
-
 # --------------------------------------------------------------------------- canned fixtures
 
 

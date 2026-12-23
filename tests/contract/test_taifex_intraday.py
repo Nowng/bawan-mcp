@@ -13,7 +13,13 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 
 from bawan.derivatives.taifex import intraday
-from bawan.derivatives.taifex.intraday import _contracts, build_bars, format_session, session_of, summarize
+from bawan.derivatives.taifex.intraday import (
+    _contracts,
+    build_bars,
+    format_session,
+    session_of,
+    summarize,
+)
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.taifex.ticks import Trade
 

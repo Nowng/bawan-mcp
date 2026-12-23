@@ -8,7 +8,7 @@ Spec: bawan.marketdata.etf-daily-nav.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from ...platform.parse import float_or_none
 
@@ -28,24 +28,24 @@ class EtfNav:
 
     code: str
     name: str
-    units: Optional[float]  # c 已發行受益權單位數
-    change: Optional[float]  # d 與前日單位數差異
-    price: Optional[float]  # e 成交價
-    est_nav: Optional[float]  # f 預估淨值
-    premium: Optional[float]  # g 預估折溢價(%)
-    prior_nav: Optional[float]  # h 前一營業日淨值 (None when 未結出)
+    units: float | None  # c 已發行受益權單位數
+    change: float | None  # d 與前日單位數差異
+    price: float | None  # e 成交價
+    est_nav: float | None  # f 預估淨值
+    premium: float | None  # g 預估折溢價(%)
+    prior_nav: float | None  # h 前一營業日淨值 (None when 未結出)
     prior_nav_text: str  # h raw (e.g. 未結出)
     date: str  # i 資料日期
     time: str  # j 資料時間
-    scale: Optional[float]  # units * nav
+    scale: float | None  # units * nav
 
 
-def parse_all_etf(payload: Dict[str, Any]) -> List[EtfNav]:
+def parse_all_etf(payload: dict[str, Any]) -> list[EtfNav]:
     """Flatten the per-issuer ``a1`` groups into one row per ETF (faithful port).
 
     Items with an empty ``a`` (code) — MIS placeholder objects — are skipped.
     """
-    rows: List[EtfNav] = []
+    rows: list[EtfNav] = []
     for group in payload.get("a1") or []:
         for item in group.get("msgArray") or []:
             code = str(item.get("a", "")).strip()
@@ -74,6 +74,6 @@ def parse_all_etf(payload: Dict[str, Any]) -> List[EtfNav]:
     return rows
 
 
-def fetch_etf_nav(client: Any) -> List[EtfNav]:
+def fetch_etf_nav(client: Any) -> list[EtfNav]:
     """Fetch and parse the all-ETF NAV feed (30 s cache, matching the reference)."""
     return parse_all_etf(client.fetch_json(MIS_ALL_ETF_URL, cache_ttl=CACHE_TTL))

@@ -1,7 +1,8 @@
 """TAIFEX margin requirements for index futures/options and stock futures."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 from ...sources.taifex.helpers import TAIFEX_HEADERS
@@ -10,7 +11,7 @@ _INDEX_MARGIN_URL = "https://openapi.taifex.com.tw/v1/IndexFuturesAndOptionsMarg
 _STOCK_MARGIN_URL = "https://openapi.taifex.com.tw/v1/SingleStockFuturesMargining"
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool

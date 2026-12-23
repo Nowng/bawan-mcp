@@ -19,7 +19,7 @@ import json
 import logging
 import threading
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 from urllib.parse import urlsplit
 
 import requests
@@ -89,7 +89,7 @@ class TWSEAPIClient:
         request_interval: float = APIConfig.REQUEST_INTERVAL,
         verify_ssl: bool = True,
         cache_ttl: int = APIConfig.CACHE_TTL,
-        breaker: Optional[CircuitBreaker] = None,
+        breaker: CircuitBreaker | None = None,
     ) -> None:
         """Initialize the API client."""
         self.base_url = base_url
@@ -102,18 +102,18 @@ class TWSEAPIClient:
             APIConfig.BREAKER_FAILURES, APIConfig.BREAKER_COOLDOWN, APIConfig.BREAKER_MAX_COOLDOWN)
         # One throttle clock and lock per site (throttle_key): requests to one site stay
         # one at a time and spaced, other sites proceed meanwhile.
-        self._site_locks: Dict[str, threading.Lock] = {}
+        self._site_locks: dict[str, threading.Lock] = {}
         self._site_locks_guard = threading.Lock()
-        self._last_request_at: Dict[str, float] = {}
+        self._last_request_at: dict[str, float] = {}
         # One pooled session per site (bawan.platform.http_transport), used only under
         # that site's lock.
-        self._sessions: Dict[str, requests.Session] = {}
+        self._sessions: dict[str, requests.Session] = {}
         self._flight_locks = [threading.Lock() for _ in range(_FLIGHT_STRIPES)]
         self._cache_guard = threading.Lock()
-        self._cache: Dict[str, Tuple[float, list]] = {}
+        self._cache: dict[str, tuple[float, list]] = {}
         # Raw response bodies for fetch_json / fetch_bytes calls that opt in with cache_ttl.
         # Bytes, not parsed objects, so no caller can mutate what another caller receives.
-        self._response_cache: Dict[str, Tuple[float, bytes]] = {}
+        self._response_cache: dict[str, tuple[float, bytes]] = {}
         self.response_cache_max_entries = APIConfig.RESPONSE_CACHE_MAX_ENTRIES
 
     @classmethod
@@ -147,13 +147,13 @@ class TWSEAPIClient:
     def _request(
         self,
         url: str,
-        params: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
         timeout: float = APIConfig.DEFAULT_TIMEOUT,
         method: str = "GET",
-        data: Optional[Dict[str, Any]] = None,
-        json_body: Optional[Dict[str, Any]] = None,
-        session: Optional[requests.Session] = None,
+        data: dict[str, Any] | None = None,
+        json_body: dict[str, Any] | None = None,
+        session: requests.Session | None = None,
         expect_json: bool = False,
     ) -> requests.Response:
         """Throttle, send GET/POST, stamp last-request time, and return the response.
@@ -221,12 +221,12 @@ class TWSEAPIClient:
         self,
         cache_ttl: float,
         url: str,
-        params: Optional[Dict[str, Any]],
-        headers: Optional[Dict[str, str]],
+        params: dict[str, Any] | None,
+        headers: dict[str, str] | None,
         timeout: float,
         method: str,
-        data: Optional[Dict[str, Any]] = None,
-        json_body: Optional[Dict[str, Any]] = None,
+        data: dict[str, Any] | None = None,
+        json_body: dict[str, Any] | None = None,
         expect_json: bool = False,
     ) -> bytes:
         """Response body for this exact request, served from cache for ``cache_ttl`` seconds.
@@ -296,7 +296,7 @@ class TWSEAPIClient:
 
     def fetch_company_data(
         self, endpoint: str, code: str, timeout: float = APIConfig.DEFAULT_TIMEOUT
-    ) -> Optional[dict]:
+    ) -> dict | None:
         """Fetch one company's record from a list endpoint, or None if absent.
 
         Failures propagate deliberately. ``None`` means "this endpoint has no row for
@@ -316,7 +316,7 @@ class TWSEAPIClient:
         return filtered_data[0] if filtered_data else None
 
     def fetch_latest_market_data(
-        self, endpoint: str, count: Optional[int] = None, timeout: float = APIConfig.DEFAULT_TIMEOUT
+        self, endpoint: str, count: int | None = None, timeout: float = APIConfig.DEFAULT_TIMEOUT
     ) -> list:
         """Fetch the trailing ``count`` records of a list endpoint.
 
@@ -329,10 +329,10 @@ class TWSEAPIClient:
     def fetch_json(
         self,
         url: str,
-        params: Optional[Dict[str, Any]] = None,
+        params: dict[str, Any] | None = None,
         timeout: float = APIConfig.DEFAULT_TIMEOUT,
-        headers: Optional[Dict[str, str]] = None,
-        json_body: Optional[Dict[str, Any]] = None,
+        headers: dict[str, str] | None = None,
+        json_body: dict[str, Any] | None = None,
         cache_ttl: float = 0,
     ) -> Any:
         """Fetch raw JSON from an arbitrary full URL (not base_url-relative).
@@ -359,13 +359,13 @@ class TWSEAPIClient:
     def fetch_bytes(
         self,
         url: str,
-        data: Optional[Dict[str, Any]] = None,
-        params: Optional[Dict[str, Any]] = None,
-        headers: Optional[Dict[str, str]] = None,
+        data: dict[str, Any] | None = None,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
         timeout: float = APIConfig.DEFAULT_TIMEOUT,
         method: str = "GET",
         cache_ttl: float = 0,
-        session: Optional[requests.Session] = None,
+        session: requests.Session | None = None,
     ) -> bytes:
         """Fetch raw response bytes from an arbitrary full URL, supporting POST form submissions.
 

@@ -24,6 +24,9 @@ this policy has not audited).
 # (P3b R1/R3 prerequisite — no dedicated spec node; motivated by
 # bawan.portfolio.service / bawan.platform.server-assembly).
 # Import adaptations per bawan/p3b-porting-contract.md §1; all other lines identical.
+# Deviation (2026-12-23 integration round): added _warn_sqlite_uri_params guard —
+# warns when SQLite URI-only params (mode/cache/vfs/immutable/nolock/psow) are set
+# without uri=true, which pysqlite would otherwise silently ignore.
 
 import asyncio
 import threading
@@ -159,6 +162,36 @@ def _is_memory_sqlite(url: str) -> bool:
     )
 
 
+# SQLite query parameters that pysqlite only honors when the URL also carries
+# ``uri=true``; without it they are silently ignored (SQLAlchemy emits
+# SAWarning sqlalche.me/e/21/squa).
+_SQLITE_URI_ONLY_PARAMS = frozenset({"mode", "cache", "vfs", "immutable", "nolock", "psow"})
+
+
+def _warn_sqlite_uri_params(url: str) -> None:
+    """Warn when SQLite URI-only params are present without ``uri=true``.
+
+    pysqlite honors ``mode``/``cache``/``vfs``/``immutable``/``nolock``/``psow``
+    only when the URL also carries ``uri=true``; otherwise they are silently
+    dropped (SQLAlchemy emits SAWarning sqlalche.me/e/21/squa). The user opted
+    for warn-not-raise, so this logs instead of failing engine creation.
+    """
+    parsed = make_url(url)
+    if parsed.get_backend_name() != "sqlite":
+        return
+    query = parsed.query
+    if asbool(query.get("uri", False)):
+        return
+    present = sorted(name for name in _SQLITE_URI_ONLY_PARAMS if name in query)
+    if present:
+        logger.warning(
+            "database: SQLite URI-only parameter(s) %s set without uri=true; "
+            "pysqlite silently ignores them (SQLAlchemy SAWarning sqlalche.me/e/21/squa). "
+            "Add ?uri=true to the URL for these to take effect.",
+            ", ".join(present),
+        )
+
+
 def _forget_memory_schema(engine: Engine) -> None:
     # Disposing the sole connection also destroys its database.
     _schema_created.pop(engine, None)
@@ -211,6 +244,7 @@ def create_engine_from_settings(settings: DatabaseSettings) -> Engine:
     url = _sync_url(settings.url)
 
     if _is_sqlite(url):
+        _warn_sqlite_uri_params(url)
         engine = create_engine(
             url,
             poolclass=_SerializedStaticPool if _is_memory_sqlite(url) else NullPool,
@@ -255,6 +289,7 @@ def create_async_engine_from_settings(settings: DatabaseSettings) -> AsyncEngine
     async_url = _async_url(url)
 
     if _is_sqlite(url):
+        _warn_sqlite_uri_params(url)
         engine = create_async_engine(
             async_url,
             poolclass=_AsyncSerializedStaticPool if _is_memory_sqlite(url) else NullPool,

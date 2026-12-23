@@ -18,12 +18,10 @@ Rows are labelled as TWSE published them then: 自營商 on 2014-01-02, 自營�
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import List, Optional
 
 from ...platform.api_client import TWSEAPIClient
 from ...platform.errors import UpstreamFormatError
 from ...platform.parse import int_or_none
-
 from ..caching import day_cache_ttl, month_cache_ttl
 from ..columns import column_index
 from ..institutional import InstitutionalAmount
@@ -38,7 +36,7 @@ DATE_PARAMS = {"day": "dayDate", "week": "weekDate", "month": "monthDate"}
 class AmountReport:
     date: str      # YYYYMMDD TWSE served
     title: str     # "114年01月03日 三大法人買賣金額統計表"
-    amounts: List[InstitutionalAmount]
+    amounts: list[InstitutionalAmount]
 
 
 def _cache_ttl(period: str, date: str) -> int:
@@ -51,7 +49,7 @@ def _cache_ttl(period: str, date: str) -> int:
     return day_cache_ttl(date)
 
 
-def institutional_amounts(client: TWSEAPIClient, period: str = "day", date: str = "") -> Optional[AmountReport]:
+def institutional_amounts(client: TWSEAPIClient, period: str = "day", date: str = "") -> AmountReport | None:
     """The listed market's 三大法人 amounts for ``period`` (day, week or month) at ``date`` (YYYYMMDD; "" = the latest
     day — always pass one for month), or None when TWSE has none for it (not a trading day, not the week's first
     trading day). Raises ``UpstreamFormatError`` if the fields changed."""

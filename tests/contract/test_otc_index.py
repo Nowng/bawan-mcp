@@ -13,7 +13,6 @@ from fastmcp import FastMCP
 from bawan.market_data.otc import index
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 
-
 TOOL_NAMES = {"get_otc_index"}
 INDEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_index"
 

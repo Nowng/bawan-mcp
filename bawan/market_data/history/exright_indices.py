@@ -12,13 +12,15 @@ this module is deferred anymore.
 """
 
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Literal
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import format_list_response, printed
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT
 from ...platform.params import Limit, Offset, RequiredTradingDate, TradingDate
-from ...platform.decorators import handle_api_errors
 from ...sources.twse.mi_index import index_quotes
 from ...sources.twse.twt49u import exright_results
 from ...sources.twse.twtb4u import DayTradingTarget, day_trading
@@ -47,7 +49,7 @@ INDEX_CATEGORIES = {
 }
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE ex-rights / day-trading / index history tools."""
     _client = client or TWSEAPIClient.get_instance()
 

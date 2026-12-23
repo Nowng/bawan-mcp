@@ -67,12 +67,13 @@ async def technical_resample(
                 "date": ts.strftime("%Y-%m-%d"),
                 "open": float(o),
                 "high": float(h),
-                "low": float(l),
+                "low": float(lo),
                 "close": float(c),
                 "volume": int(v),
             }
-            for ts, o, h, l, c, v in zip(
-                df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"]
+            for ts, o, h, lo, c, v in zip(
+                df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"],
+                strict=True,
             )
         ]
         return {

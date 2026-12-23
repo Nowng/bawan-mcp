@@ -15,7 +15,6 @@ each day's 16:00 inter-bank spot rate. CBC refreshes the file about monthly, so 
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import List, Optional, Tuple
 
 from ...platform.api_client import TWSEAPIClient
 from ...platform.errors import UpstreamFormatError
@@ -31,17 +30,17 @@ SOURCE = "央行匯率 BP01D01"
 @dataclass(frozen=True)
 class RateDay:
     date: date
-    rates: Tuple[Optional[Decimal], ...]  # one per RateTable.currencies; None where the file has "-"
+    rates: tuple[Decimal | None, ...]  # one per RateTable.currencies; None where the file has "-"
 
 
 @dataclass(frozen=True)
 class RateTable:
-    currencies: Tuple[str, ...]  # Table1 names without stray spaces ("新台幣NTD/USD", "歐元USD/EUR")
-    days: List[RateDay]          # oldest first
+    currencies: tuple[str, ...]  # Table1 names without stray spaces ("新台幣NTD/USD", "歐元USD/EUR")
+    days: list[RateDay]          # oldest first
     last_updated: str            # meta.last_updated as published ("2026-10-01"); "" without one
 
 
-def _rate(cell) -> Optional[Decimal]:
+def _rate(cell) -> Decimal | None:
     if cell == "-":
         return None
     value = decimal_or_none(cell)
@@ -50,7 +49,7 @@ def _rate(cell) -> Optional[Decimal]:
     return value
 
 
-def exchange_rates(client: TWSEAPIClient) -> Optional[RateTable]:
+def exchange_rates(client: TWSEAPIClient) -> RateTable | None:
     """The whole BP01D01 file, or None when it has no currencies or no days. Raises ``UpstreamFormatError`` if the
     JSON's shape changed."""
     resp = client.fetch_json(URL, params={"FileName": FILE}, timeout=60, cache_ttl=CACHE_TTL)

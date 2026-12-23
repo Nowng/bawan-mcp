@@ -17,10 +17,10 @@ and ``@contextmanager``). See spec ``bawan.platform.deadline``.
 """
 
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Iterator, Optional, Tuple
 
 from .errors import DeadlineExceeded
 
@@ -38,7 +38,7 @@ class _Budget:
 
 # Tools run in worker threads, each in its own copy of the context, so a budget set by one call
 # is invisible to every other call.
-_current: ContextVar[Optional[_Budget]] = ContextVar("time_budget", default=None)
+_current: ContextVar[_Budget | None] = ContextVar("time_budget", default=None)
 
 
 @contextmanager
@@ -59,7 +59,7 @@ def time_budget(seconds: float, hint: str = "請稍後再試") -> Iterator[None]
         _current.reset(token)
 
 
-def request_timeout(timeout: float) -> Tuple[float, bool]:
+def request_timeout(timeout: float) -> tuple[float, bool]:
     """(timeout for the next request, whether the budget shortened it).
 
     Raises ``DeadlineExceeded`` when the current budget is used up. Without a budget the timeout

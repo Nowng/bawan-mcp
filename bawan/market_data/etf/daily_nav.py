@@ -8,13 +8,14 @@ h=前一營業日淨值 ("未結出" before it is struck), i=資料日期, j=資
 numbers or strings depending on the issuer, so everything goes through _num.
 """
 
-from typing import Annotated, Any, Dict, List, Literal, Optional
+from typing import Annotated, Any, Literal
 
 from fastmcp import FastMCP
-from ...platform.api_client import TWSEAPIClient
-from ...platform.parse import float_or_none
 from pydantic import Field
+
+from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
+from ...platform.parse import float_or_none
 
 MIS_ALL_ETF_URL = "https://mis.twse.com.tw/stock/data/all_etf.txt"
 # Issuers refresh the estimated NAV every ~15 s during trading hours.
@@ -31,7 +32,7 @@ SORTS = {
 }
 
 
-def parse_all_etf(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+def parse_all_etf(payload: dict[str, Any]) -> list[dict[str, Any]]:
     """Flatten the per-issuer groups into one row per ETF."""
     rows = []
     for group in payload.get("a1") or []:
@@ -52,13 +53,13 @@ def parse_all_etf(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
-def _fmt(value: Optional[float], digits: int = 2, signed: bool = False) -> str:
+def _fmt(value: float | None, digits: int = 2, signed: bool = False) -> str:
     if value is None:
         return "-"
     return f"{value:+,.{digits}f}" if signed else f"{value:,.{digits}f}"
 
 
-def format_row(r: Dict[str, Any]) -> str:
+def format_row(r: dict[str, Any]) -> str:
     prior = _fmt(r["prior_nav"], 4) if r["prior_nav"] is not None else (r["prior_nav_text"] or "-")
     scale = f"{r['scale'] / 1e8:,.1f} 億元" if r["scale"] is not None else "-"
     return (
@@ -68,7 +69,7 @@ def format_row(r: Dict[str, Any]) -> str:
     )
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register the ETF daily NAV / premium tool."""
     _client = client or TWSEAPIClient.get_instance()
 

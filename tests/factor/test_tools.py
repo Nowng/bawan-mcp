@@ -50,7 +50,7 @@ def _records():
     return [
         {"ticker": t, "date": d.strftime("%Y-%m-%d"), "value": v}
         for t, vals in {"2330": rng.normal(size=20), "2454": rng.normal(size=20)}.items()
-        for d, v in zip(dates, vals)
+        for d, v in zip(dates, vals, strict=True)
     ]
 
 

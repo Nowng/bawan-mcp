@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from fastmcp import Client, FastMCP
 
+from bawan.platform.registry import ToolRegistrar
 from bawan.technical import ta_tools as tools
 from bawan.technical.types import (
     BollingerAnalysis,
@@ -19,7 +20,6 @@ from bawan.technical.types import (
     TrendAnalysis,
     VolumeAnalysis,
 )
-from bawan.platform.registry import ToolRegistrar
 
 
 def _rsi() -> RSIAnalysis:

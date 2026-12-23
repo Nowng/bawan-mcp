@@ -7,8 +7,14 @@ which register the mops-tagged tools onto the shared registrar.
 
 from typing import TYPE_CHECKING, Optional
 
-from . import dividend, financial_statements, investor_conference, major_news, monthly_revenue, \
-    treasury_guarantees
+from . import (
+    dividend,
+    financial_statements,
+    investor_conference,
+    major_news,
+    monthly_revenue,
+    treasury_guarantees,
+)
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ...platform.api_client import TWSEAPIClient

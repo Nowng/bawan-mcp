@@ -4,7 +4,6 @@ Faithful port of TWSEMCPServer/sources/tpex/margin_balance.py. Offline: a stub c
 canned reply from tests/fixtures/tpex/margin_balance.json — no network.
 """
 import json
-from decimal import Decimal
 from pathlib import Path
 
 import pytest

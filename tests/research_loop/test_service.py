@@ -54,11 +54,11 @@ async def test_create_returns_id_and_not_duplicate(service, engine):
 
 
 async def test_duplicate_signature_not_inserted(service, engine):
-    kwargs = dict(
-        hypothesis="h", strategy="s", symbol="2330",
-        start_date="2024-01-01", end_date="2024-06-30",
-        parameters={"lookback": 20},
-    )
+    kwargs = {
+        "hypothesis": "h", "strategy": "s", "symbol": "2330",
+        "start_date": "2024-01-01", "end_date": "2024-06-30",
+        "parameters": {"lookback": 20},
+    }
     first = await service.create(**kwargs)
     second = await service.create(**kwargs)
     assert second["duplicate"] is True

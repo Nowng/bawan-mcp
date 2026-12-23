@@ -18,7 +18,6 @@ they are absent; a fund appears from its first monthly report.
 """
 
 import re
-from typing import Dict, List, Tuple
 
 from ...platform.api_client import TWSEAPIClient
 from ..mops.client import parse_html_table
@@ -33,7 +32,7 @@ GRID_ID = "ctl00_ContentPlaceHolder1_GridView1"
 _YM_SELECT_RE = re.compile(r'name="ctl00\$ContentPlaceHolder1\$ddlYM"[^>]*>(.*?)</select>', re.S)
 
 
-def available_months(client: TWSEAPIClient, page: str) -> List[str]:
+def available_months(client: TWSEAPIClient, page: str) -> list[str]:
     """YYYYMM months a SITCA ETF query page offers, newest first."""
     html = client.fetch_bytes(
         f"{SITCA_ETF_BASE}/{page}", headers=SITCA_HEADERS, timeout=60, cache_ttl=SITCA_CACHE_TTL
@@ -46,7 +45,7 @@ def available_months(client: TWSEAPIClient, page: str) -> List[str]:
 
 
 def query_rows(client: TWSEAPIClient, result_page: str, ym: str, code: str = "",
-               fund_id: str = "") -> List[List[str]]:
+               fund_id: str = "") -> list[list[str]]:
     """Header row + data rows of a SITCA ETF result page (the 合計 row dropped).
 
     Filter by ``code`` (證券代號) or ``fund_id`` (基金統編); neither returns every ETF.
@@ -96,7 +95,7 @@ def _holdings_page(client: TWSEAPIClient, page: str) -> str:
     ).decode("utf-8", errors="replace")
 
 
-def holdings_months(client: TWSEAPIClient, page: str) -> List[str]:
+def holdings_months(client: TWSEAPIClient, page: str) -> list[str]:
     """YYYYMM periods a holdings page offers, newest first."""
     select = _HOLDINGS_YM_RE.search(_holdings_page(client, page))
     months = re.findall(r'<option[^>]*value="(\d{6})"', select.group(1)) if select else []
@@ -111,7 +110,7 @@ def fund_name_key(name: str) -> str:
     return re.sub(r"\s", "", _SHARE_CLASS_RE.sub("", name))
 
 
-def parse_holdings(html: str) -> Tuple[List[str], Dict[str, List[List[str]]]]:
+def parse_holdings(html: str) -> tuple[list[str], dict[str, list[list[str]]]]:
     """(header, {fund name: holding rows}) from a holdings result page.
 
     The result table has no id, closes <td> with </th> in its header and spans the fund name
@@ -126,8 +125,8 @@ def parse_holdings(html: str) -> Tuple[List[str], Dict[str, List[List[str]]]]:
     def clean(cell: str) -> str:
         return " ".join(_TAG_RE.sub(" ", cell.replace("<br>", " ")).replace("&nbsp;", " ").split())
 
-    header: List[str] = []
-    funds: Dict[str, List[List[str]]] = {}
+    header: list[str] = []
+    funds: dict[str, list[list[str]]] = {}
     current = None
     for row in _ROW_RE.findall(table):
         cells = [clean(c) for _attrs, c in _CELL_RE.findall(row)]
@@ -143,7 +142,7 @@ def parse_holdings(html: str) -> Tuple[List[str], Dict[str, List[List[str]]]]:
     return header, funds
 
 
-def _post_form(client: TWSEAPIClient, page: str, form: Dict[str, str]) -> str:
+def _post_form(client: TWSEAPIClient, page: str, form: dict[str, str]) -> str:
     return client.fetch_bytes(
         f"{SITCA_INDUSTRY_BASE}/{page}", data=form, method="POST", headers=SITCA_HEADERS, timeout=120,
         cache_ttl=SITCA_CACHE_TTL,

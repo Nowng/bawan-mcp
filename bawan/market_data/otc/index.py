@@ -1,16 +1,17 @@
 """OTC (TPEx) market index data from TPEx openapi."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
 from ...platform.params import Limit, Offset
-from ...platform.decorators import handle_api_errors
 
 TPEX_INDEX_URL = "https://www.tpex.org.tw/openapi/v1/tpex_index"
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register OTC index tools."""
     _client = client or TWSEAPIClient.get_instance()
 

@@ -2,7 +2,6 @@
 
 import json
 
-import pytest
 from fastmcp import FastMCP
 
 from bawan.platform.factory import CompanyToolSpec, ListToolSpec, create_company_tool

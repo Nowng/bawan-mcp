@@ -20,7 +20,6 @@ from bawan.market_data.mops.financial_statements import STATEMENTS, format_state
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.mops.financial_statements import FinancialStatement, StatementLine
 
-
 TOOL_NAMES = {
     "get_company_income_statement",
     "get_company_balance_sheet",

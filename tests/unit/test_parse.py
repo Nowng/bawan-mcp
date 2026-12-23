@@ -7,7 +7,6 @@ from decimal import Decimal
 
 from bawan.platform.parse import decimal_or_none, float_or_none, int_or_none
 
-
 # --- decimal_or_none -----------------------------------------------------------------
 
 def test_decimal_or_none_keeps_printed_digits():

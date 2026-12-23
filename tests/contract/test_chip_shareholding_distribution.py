@@ -10,10 +10,7 @@ TDCC open-data CSV (weeks==1) and the qryStock form/result HTML (weeks>1) throug
 
 import asyncio
 from decimal import Decimal
-from pathlib import Path
-from typing import List
 
-import pytest
 from fastmcp import FastMCP
 
 from bawan.chips import shareholding_distribution
@@ -28,7 +25,7 @@ class CsvStub:
 
     def __init__(self, payload: bytes):
         self._payload = payload
-        self.calls: List[dict] = []
+        self.calls: list[dict] = []
 
     def fetch_bytes(self, url, **kwargs):
         self.calls.append({"url": url, **kwargs})
@@ -40,7 +37,7 @@ class SeqStub:
 
     def __init__(self, *responses: bytes):
         self._responses = list(responses)
-        self.calls: List[dict] = []
+        self.calls: list[dict] = []
 
     def fetch_bytes(self, url, **kwargs):
         self.calls.append({"url": url, **kwargs})
@@ -50,10 +47,10 @@ class SeqStub:
 class TrendStub:
     """Serves the form page on GET and one canned result per POST (the weeks>1 path); counts POSTs."""
 
-    def __init__(self, form: bytes, results: List[bytes]):
+    def __init__(self, form: bytes, results: list[bytes]):
         self._form = form
         self._results = list(results)
-        self.calls: List[dict] = []
+        self.calls: list[dict] = []
         self._post_i = 0
 
     def fetch_bytes(self, url, **kwargs):

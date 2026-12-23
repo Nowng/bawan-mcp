@@ -18,11 +18,10 @@ and months are space-padded; months are "202611" or weekly "202610W4", and a cal
 import io
 import re
 import zipfile
-from typing import List, NamedTuple
+from typing import NamedTuple
 
 from ...platform.api_client import TWSEAPIClient
 from ...platform.errors import UpstreamFormatError
-
 from ..columns import column_index
 from .helpers import TAIFEX_DOWNLOAD_BASE, TAIFEX_HEADERS
 
@@ -45,7 +44,7 @@ class Trade(NamedTuple):
     volume: int   # 成交數量(B+S): both sides, so contracts = volume / 2
 
 
-def trading_days(client: TWSEAPIClient) -> List[str]:
+def trading_days(client: TWSEAPIClient) -> list[str]:
     """The YYYYMMDD days the download page offers, newest first. Raises ``UpstreamFormatError`` when it links
     none (a redesigned page)."""
     page = client.fetch_bytes(PAGE_URL, headers=TAIFEX_HEADERS, timeout=60, cache_ttl=PAGE_CACHE_TTL)
@@ -70,14 +69,14 @@ def _rows(client: TWSEAPIClient, day: str):
     return column_index(lines[0].split(","), FIELDS, SOURCE), lines[1:]
 
 
-def trades(client: TWSEAPIClient, day: str, contract: str) -> List[Trade]:
+def trades(client: TWSEAPIClient, day: str, contract: str) -> list[Trade]:
     """``contract``'s single-month trades on trading day ``day`` (one of ``trading_days``), in file order (night
     session, then day session); calendar spreads are left out. Raises ``UpstreamFormatError`` if the header changed
     or one of its rows does not read as numbers."""
     col, lines = _rows(client, day)
     code, month, hhmmss, price, volume = (col[f] for f in FIELDS[1:])
     width = max(col.values()) + 1
-    out: List[Trade] = []
+    out: list[Trade] = []
     for line in lines:
         cells = line.split(",")
         if len(cells) < width:
@@ -94,7 +93,7 @@ def trades(client: TWSEAPIClient, day: str, contract: str) -> List[Trade]:
     return out
 
 
-def products(client: TWSEAPIClient, day: str) -> List[str]:
+def products(client: TWSEAPIClient, day: str) -> list[str]:
     """Every product code traded on ``day``, sorted."""
     col, lines = _rows(client, day)
     code = col["商品代號"]

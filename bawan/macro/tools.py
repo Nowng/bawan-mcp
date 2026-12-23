@@ -58,7 +58,7 @@ def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
 
     @mcp.tool
     @handle_api_errors()
-    def macro_sync_status() -> list[dict]:
+    def macro_sync_status() -> dict:
         """查詢各來源最近一次同步狀態、列數統計與最後成功時間。同步前建議先看這裡判斷資料新鮮度。
 
         回傳：各來源狀態列（來源、最後成功時間、列數等）

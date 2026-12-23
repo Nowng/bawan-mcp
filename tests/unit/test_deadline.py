@@ -1,6 +1,8 @@
 import time
+
 import pytest
-from bawan.platform.deadline import time_budget, request_timeout, budget_exceeded
+
+from bawan.platform.deadline import request_timeout, time_budget
 from bawan.platform.errors import DeadlineExceeded
 
 

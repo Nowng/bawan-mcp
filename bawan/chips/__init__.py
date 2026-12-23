@@ -17,9 +17,17 @@ if TYPE_CHECKING:
 
 def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"] = None) -> None:
     """Register the chips tool group's MCP tools."""
-    from . import (block_trades_detail, foreign_holdings_history, institutional,
-                   institutional_amounts, margin_balance, short_sale_lending, insiders,
-                   otc_institutional_summary, shareholding_distribution)
+    from . import (
+        block_trades_detail,
+        foreign_holdings_history,
+        insiders,
+        institutional,
+        institutional_amounts,
+        margin_balance,
+        otc_institutional_summary,
+        shareholding_distribution,
+        short_sale_lending,
+    )
 
     block_trades_detail.register_tools(registrar, client)
     foreign_holdings_history.register_tools(registrar, client)

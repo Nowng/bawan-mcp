@@ -16,7 +16,6 @@ from bawan.platform.api_client import TWSEAPIClient
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
 
-
 EXPECTED_TOOLS = {
     "get_taiwan_island_index_history",
     "get_taiwan_50_index_history",

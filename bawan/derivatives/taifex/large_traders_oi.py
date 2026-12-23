@@ -9,15 +9,20 @@ Neither page has a contract filter (any extra field is ignored), so every reques
 commodities (~340 futures, ~36 options) and filtering is local.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.formatters import cap_rows, plain
 from ...platform.decorators import handle_api_errors
+from ...platform.formatters import cap_rows, plain
 from ...platform.params import TradingDate
 from ...sources.taifex.helpers import fetch_period
-from ...sources.taifex.large_traders import LargeTraderPosition, futures_large_traders, option_large_traders
+from ...sources.taifex.large_traders import (
+    LargeTraderPosition,
+    futures_large_traders,
+    option_large_traders,
+)
 
 # The payload doesn't shrink with a contract filter (~1,100 futures rows per day), and a full
 # year is rejected by the options page, so keep spans short.
@@ -40,7 +45,7 @@ def _positions(r: LargeTraderPosition) -> str:
             f"前十大: 多 {plain(r.top10_buy)} / 空 {plain(r.top10_sell)} | 市場總未平倉: {plain(r.market_oi)}")
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool

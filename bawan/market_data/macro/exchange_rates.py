@@ -5,19 +5,20 @@ module picks the currencies and the days. CBC refreshes the file about monthly, 
 weeks may be missing.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
-from ...sources.cbc.exchange_rates import exchange_rates
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import plain
 from ...platform.params import TradingDate
-from ...platform.decorators import handle_api_errors
+from ...sources.cbc.exchange_rates import exchange_rates
 
 DEFAULT_DAYS = 10
 MAX_DAYS = 120
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register CBC exchange-rate tools."""
     _client = client or TWSEAPIClient.get_instance()
 

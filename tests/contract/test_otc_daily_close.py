@@ -10,13 +10,11 @@ the faithful port of ``TWSEMCPServer/tools/otc/daily_close.py``.
 import asyncio
 from decimal import Decimal
 
-import pytest
 from fastmcp import FastMCP
 
 from bawan.market_data.otc import daily_close
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.tpex.daily_quotes import ALL_SECURITIES, STOCKS_AND_ETFS, OtcQuote, OtcQuoteDay
-
 
 TOOL_NAMES = {"get_otc_daily"}
 TPEX_DAILY_CLOSE_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"

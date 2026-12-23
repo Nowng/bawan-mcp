@@ -26,7 +26,6 @@ from bawan.platform.factory import MSG_NO_DATA, create_list_tool
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
 
-
 # --- normalize_local_application (EARS #1: shifted-row remap) ---
 
 

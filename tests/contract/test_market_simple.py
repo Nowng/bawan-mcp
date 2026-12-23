@@ -15,19 +15,18 @@ import json
 from fastmcp import FastMCP
 
 from bawan.market_data.market import register_tools as register_market_group
-from bawan.market_data.market.simple import register_tools
 from bawan.market_data.market.simple import (
     register_dividend_schedule_tools,
     register_etf_tools,
     register_foreign_tools,
     register_other_tools,
+    register_tools,
 )
 from bawan.platform.api_client import TWSEAPIClient
 from bawan.platform.factory import MSG_NO_DATA
 from bawan.platform.pagination import MSG_TOTAL_RECORDS
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server
-
 
 SIMPLE_TOOLS = {
     "get_foreign_investment_by_industry",

@@ -81,8 +81,8 @@ def monthly_returns(returns: pd.Series) -> pd.DataFrame:
         return pd.DataFrame()
     index = pd.DatetimeIndex(pd.to_datetime(returns.index))
     acc: dict[tuple[int, int], float] = {}
-    for (year, month), value in zip(zip(index.year, index.month),
-                                    returns.tolist()):
+    for (year, month), value in zip(zip(index.year, index.month, strict=True),
+                                    returns.tolist(), strict=True):
         if pd.isna(value):
             continue
         acc[(year, month)] = acc.get((year, month), 1.0) * (1.0 + float(value))
@@ -157,7 +157,7 @@ def _format_stats(stats: dict) -> list[tuple[str, str]]:
 def _equity_figure(equity: pd.Series, *, embed_plotlyjs: bool) -> str:
     fig = go.Figure(go.Scatter(x=list(equity.index), y=equity.tolist(),
                                mode="lines", name="equity"))
-    fig.update_layout(margin=dict(t=24, b=24), yaxis_title="equity",
+    fig.update_layout(margin={"t": 24, "b": 24}, yaxis_title="equity",
                       showlegend=False)
     return fig.to_html(full_html=False, include_plotlyjs=embed_plotlyjs)
 
@@ -165,7 +165,7 @@ def _equity_figure(equity: pd.Series, *, embed_plotlyjs: bool) -> str:
 def _drawdown_figure(dd: pd.Series) -> str:
     fig = go.Figure(go.Scatter(x=list(dd.index), y=dd.tolist(),
                                fill="tozeroy", name="drawdown"))
-    fig.update_layout(margin=dict(t=24, b=24), yaxis_title="drawdown",
+    fig.update_layout(margin={"t": 24, "b": 24}, yaxis_title="drawdown",
                       showlegend=False)
     return fig.to_html(full_html=False, include_plotlyjs=False)
 
@@ -176,9 +176,9 @@ def _heatmap_figure(monthly: pd.DataFrame) -> str:
         x=_MONTH_LABELS,
         y=[str(y) for y in monthly.index],
         colorscale="RdYlGn",
-        colorbar=dict(title="return"),
+        colorbar={"title": "return"},
     ))
-    fig.update_layout(margin=dict(t=24, b=24))
+    fig.update_layout(margin={"t": 24, "b": 24})
     return fig.to_html(full_html=False, include_plotlyjs=False)
 
 

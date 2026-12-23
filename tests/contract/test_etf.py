@@ -17,7 +17,6 @@ from bawan.market_data import etf as etf_group
 from bawan.market_data.etf import daily_nav, holdings, info, monthly_stats
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 
-
 ETF_TOOLS = {
     "get_etf_daily_nav",
     "get_etf_holdings",
@@ -331,15 +330,15 @@ def test_records_returns_dicts():
 
 
 def test_number_and_net_flow():
-    r = dict(zip(MONTHLY_HEADER, MONTHLY_ROW_0050))
+    r = dict(zip(MONTHLY_HEADER, MONTHLY_ROW_0050, strict=True))
     assert monthly_stats._number(r, monthly_stats.COL_SCALE) == 100000000000.0
     assert monthly_stats._number({}, monthly_stats.COL_SCALE) == 0.0  # blank → 0
     assert monthly_stats.net_flow(r) == 5000000000.0 - 3000000000.0
 
 
 def test_format_month_with_and_without_prev():
-    r = dict(zip(MONTHLY_HEADER, MONTHLY_ROW_0050))
-    prev = dict(zip(MONTHLY_HEADER, MONTHLY_ROW_0050_PAST))
+    r = dict(zip(MONTHLY_HEADER, MONTHLY_ROW_0050, strict=True))
+    prev = dict(zip(MONTHLY_HEADER, MONTHLY_ROW_0050_PAST, strict=True))
     line = monthly_stats.format_month("202606", r, prev)
     assert "2026-06" in line and "規模 1,000.0 億" in line
     assert "較前月 +12,000" in line  # holders 250000 - 238000

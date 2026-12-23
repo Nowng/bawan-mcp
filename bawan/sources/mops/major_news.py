@@ -16,15 +16,15 @@ Dates are ROC as published ("115/09/10"); 主旨 keeps its line breaks. Columns 
 2010–2026.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 from ...platform.api_client import TWSEAPIClient
 from ...platform.date_helper import roc_year_of
 from ...platform.errors import UpstreamFormatError
-from .client import leaf_titles, mops_post
-
 from ..columns import column_index
+from .client import leaf_titles, mops_post
 
 LIST_FIELDS = ("公司代號", "公司名稱", "發言日期", "發言時間", "主旨", "詳細資料")
 DETAIL_FIELDS = ("發言日期", "發言時間", "發言人", "發言人職稱", "主旨", "符合條款", "事實發生日", "說明")
@@ -34,7 +34,7 @@ DETAIL_FIELDS = ("發言日期", "發言時間", "發言人", "發言人職稱",
 class NewsLink:
     """詳細資料: where the full text is."""
     api_name: str                # t05st01_detail / t05st02_detail
-    parameters: Dict[str, Any]   # companyId, marketKind (sii / otc / rotc / pub), enterDate, serialNumber
+    parameters: dict[str, Any]   # companyId, marketKind (sii / otc / rotc / pub), enterDate, serialNumber
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ class Announcement:
     date: str                    # 發言日期 as published, ROC ("115/09/10")
     time: str                    # 發言時間 ("14:16:41")
     subject: str                 # 主旨, line breaks kept
-    link: Optional[NewsLink]     # None when the row has no usable 詳細資料
+    link: NewsLink | None     # None when the row has no usable 詳細資料
 
     @property
     def market(self) -> str:
@@ -55,7 +55,7 @@ class Announcement:
 @dataclass(frozen=True)
 class CompanyNews:
     name: str                    # companyAbbreviation; "" when MOPS leaves it out
-    announcements: List[Announcement]  # in MOPS's order
+    announcements: list[Announcement]  # in MOPS's order
 
 
 @dataclass(frozen=True)
@@ -70,7 +70,7 @@ class AnnouncementDetail:
     text: str                    # 說明, line breaks kept
 
 
-def _columns(result: Dict[str, Any], fields: Sequence[str], source: str):
+def _columns(result: dict[str, Any], fields: Sequence[str], source: str):
     names = leaf_titles(result.get("titles") or [])
     col = column_index(names, fields, source)
     rows = result.get("data") or []
@@ -80,13 +80,13 @@ def _columns(result: Dict[str, Any], fields: Sequence[str], source: str):
     return col, rows
 
 
-def _link(cell) -> Optional[NewsLink]:
+def _link(cell) -> NewsLink | None:
     if not isinstance(cell, dict) or not cell.get("apiName"):
         return None
     return NewsLink(api_name=str(cell["apiName"]), parameters=dict(cell.get("parameters") or {}))
 
 
-def _announcements(result: Dict[str, Any], source: str) -> List[Announcement]:
+def _announcements(result: dict[str, Any], source: str) -> list[Announcement]:
     if not result.get("data"):
         return []
     col, rows = _columns(result, LIST_FIELDS, source)
@@ -100,7 +100,7 @@ def _announcements(result: Dict[str, Any], source: str) -> List[Announcement]:
     ) for r in rows]
 
 
-def company_news(client: TWSEAPIClient, code: str, roc_year: int) -> Optional[CompanyNews]:
+def company_news(client: TWSEAPIClient, code: str, roc_year: int) -> CompanyNews | None:
     """``code``'s announcements in ROC year ``roc_year``, or None when MOPS has none. Raises
     ``UpstreamFormatError`` if the titles changed."""
     result = mops_post(client, "t05st01", {"companyId": code, "year": str(roc_year), "month": "all",
@@ -111,14 +111,14 @@ def company_news(client: TWSEAPIClient, code: str, roc_year: int) -> Optional[Co
                        announcements=_announcements(result, "t05st01"))
 
 
-def market_news(client: TWSEAPIClient, date: str) -> List[Announcement]:
+def market_news(client: TWSEAPIClient, date: str) -> list[Announcement]:
     """Every announcement MOPS lists for ``date`` (YYYYMMDD); empty when there are none. Raises
     ``UpstreamFormatError`` if the titles changed."""
     result = mops_post(client, "t05st02", {"year": str(roc_year_of(date)), "month": date[4:6], "day": date[6:]})
     return _announcements(result, "t05st02") if result else []
 
 
-def news_detail(client: TWSEAPIClient, link: NewsLink) -> Optional[AnnouncementDetail]:
+def news_detail(client: TWSEAPIClient, link: NewsLink) -> AnnouncementDetail | None:
     """The full text behind ``link``, or None when MOPS has none. Raises ``UpstreamFormatError`` if the titles
     changed."""
     result = mops_post(client, link.api_name, link.parameters)

@@ -19,7 +19,12 @@ from fastmcp import FastMCP
 
 from bawan.market_data.company import basic_info
 from bawan.platform.api_client import TWSEAPIClient
-from bawan.platform.factory import MSG_NO_DATA, MSG_NO_DATA_FOR_CODE, create_company_tool, create_list_tool
+from bawan.platform.factory import (
+    MSG_NO_DATA,
+    MSG_NO_DATA_FOR_CODE,
+    create_company_tool,
+    create_list_tool,
+)
 from bawan.platform.pagination import MSG_NO_MATCHING_DATA, MSG_OFFSET_OUT_OF_RANGE
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from tests.helpers import scripted_server

@@ -1,4 +1,4 @@
-from bawan.platform.formatters import format_list_response, cap_rows
+from bawan.platform.formatters import cap_rows, format_list_response
 
 
 def test_format_list_response_empty_returns_no_matching():

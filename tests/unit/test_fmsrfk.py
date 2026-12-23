@@ -14,7 +14,12 @@ import pytest
 from bawan.platform.date_helper import taipei_today
 from bawan.platform.errors import UpstreamFormatError
 from bawan.sources.caching import year_cache_ttl
-from bawan.sources.twse.fmsrfk import FMSRFK_URL, MonthlyTrading, MonthlyTradingYear, monthly_trading
+from bawan.sources.twse.fmsrfk import (
+    FMSRFK_URL,
+    MonthlyTrading,
+    MonthlyTradingYear,
+    monthly_trading,
+)
 
 _FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "twse"
 

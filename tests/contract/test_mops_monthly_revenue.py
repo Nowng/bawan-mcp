@@ -24,7 +24,6 @@ from bawan.market_data.mops.monthly_revenue import (
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.mops.monthly_revenue import MonthlyRevenue, RevenueItem
 
-
 TOOL_NAMES = {"get_company_monthly_revenue"}
 MONTH_FORMAT_ERROR = '月份格式錯誤，請使用 YYYYMM（西元），例如 "202601"'
 

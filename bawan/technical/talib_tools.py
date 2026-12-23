@@ -433,7 +433,7 @@ async def technical_compute_indicator(
         dates = [d.date().isoformat() if hasattr(d, "date") else str(d) for d in df.index]
         series: dict[str, list[float | None]] = {}
         first_valid: dict[str, str | None] = {}
-        for name, arr in zip(spec.outputs, outputs):
+        for name, arr in zip(spec.outputs, outputs, strict=True):
             arr = np.asarray(arr, dtype=float)
             series[name] = [None if np.isnan(v) else float(v) for v in arr]
             first = next((i for i, v in enumerate(arr) if not np.isnan(v)), None)

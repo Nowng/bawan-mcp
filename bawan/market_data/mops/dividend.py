@@ -6,12 +6,14 @@ listed companies; this covers OTC/emerging/public companies and quarterly divide
 
 import re
 from datetime import date
-from typing import Literal, Optional
+from typing import Literal
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
-from ...sources.mops.client import mops_post, leaf_titles, to_roc_year
+from ...sources.mops.client import leaf_titles, mops_post, to_roc_year
 
 MAX_YEARS = 10
 
@@ -59,7 +61,7 @@ def format_dividend_rows(section: dict, label: str) -> list:
     return lines
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register MOPS dividend history tools."""
     _client = client or TWSEAPIClient.get_instance()
 

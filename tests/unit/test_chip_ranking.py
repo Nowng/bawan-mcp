@@ -9,31 +9,32 @@ from datetime import datetime
 from bawan.chips.ranking import rank, week_start, yi
 
 _ROWS = [("a", 10), ("b", 30), ("c", -5), ("d", 0), ("e", -40)]
-_VALUE = lambda r: r[1]
+def _value(r):
+    return r[1]
 
 
 def test_rank_buy_side_largest_net_buy_first():
-    assert [r[0] for r in rank(_ROWS, _VALUE, "buy")] == ["b", "a"]
+    assert [r[0] for r in rank(_ROWS, _value, "buy")] == ["b", "a"]
 
 
 def test_rank_sell_side_largest_net_sell_first():
     # Ascending: the most negative net sells first; sellers only.
-    assert [r[0] for r in rank(_ROWS, _VALUE, "sell")] == ["e", "c"]
+    assert [r[0] for r in rank(_ROWS, _value, "sell")] == ["e", "c"]
 
 
 def test_rank_abs_largest_magnitude_first():
-    assert [r[0] for r in rank(_ROWS, _VALUE, "abs")] == ["e", "b", "a", "c"]
+    assert [r[0] for r in rank(_ROWS, _value, "abs")] == ["e", "b", "a", "c"]
 
 
 def test_zero_rows_excluded_on_every_side():
-    assert "d" not in [r[0] for r in rank(_ROWS, _VALUE, "buy")]
-    assert "d" not in [r[0] for r in rank(_ROWS, _VALUE, "sell")]
-    assert "d" not in [r[0] for r in rank(_ROWS, _VALUE, "abs")]
+    assert "d" not in [r[0] for r in rank(_ROWS, _value, "buy")]
+    assert "d" not in [r[0] for r in rank(_ROWS, _value, "sell")]
+    assert "d" not in [r[0] for r in rank(_ROWS, _value, "abs")]
 
 
 def test_rank_empty_input_is_empty_on_every_side():
     for side in ("buy", "sell", "abs"):
-        assert rank([], _VALUE, side) == []
+        assert rank([], _value, side) == []
 
 
 def test_yi_formats_yuan_to_two_decimals_with_grouping():

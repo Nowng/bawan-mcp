@@ -7,15 +7,17 @@ Neither has an OpenAPI counterpart among our tools. Buybacks come from the t35sc
 """
 
 from datetime import timedelta
-from typing import Literal, Optional
+from typing import Literal
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.date_helper import taipei_today
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import format_list_response, printed
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT
 from ...platform.params import Limit, Offset, TradingDate
-from ...platform.decorators import handle_api_errors
-from ...platform.date_helper import taipei_today
 from ...sources.mops.client import mops_legacy_post, parse_html_tables, to_roc_year
 from ...sources.mops.t35sc09 import Buyback, treasury_buybacks
 
@@ -26,7 +28,7 @@ DEFAULT_BUYBACK_DAYS = 90
 NO_DATA_TEXT = "查無資料"
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool

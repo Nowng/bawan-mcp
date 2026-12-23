@@ -7,12 +7,11 @@ Ported from TWSEMCPServer ``utils/institutional.py`` and renamed to ``ranking.py
 the module is a ranking helper, not an institutional-data client.
 """
 
+from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
-from typing import Callable, List, Literal, Sequence, TypeVar, Union
+from typing import Literal
 
 from ..platform.parse import int_or_none
-
-Row = TypeVar("Row")
 
 SORT_LABELS = {"total": "三大法人合計", "foreign": "外資", "trust": "投信", "dealer": "自營商"}
 SIDES = {"abs": "買賣超絕對值", "buy": "買超", "sell": "賣超"}
@@ -24,7 +23,7 @@ Side = Literal["abs", "buy", "sell"]                        # SIDES
 Period = Literal["day", "week", "month"]                    # PERIODS
 
 
-def rank(rows: Sequence[Row], value: Callable[[Row], int], side: str) -> List[Row]:
+def rank[Row](rows: Sequence[Row], value: Callable[[Row], int], side: str) -> list[Row]:
     """Rows ordered by ``value``: largest net buy first, largest net sell first, or by |value|.
 
     ``buy`` / ``sell`` keep only rows on that side, so a 買超 ranking never shows sellers.
@@ -36,7 +35,7 @@ def rank(rows: Sequence[Row], value: Callable[[Row], int], side: str) -> List[Ro
     return sorted((r for r in rows if value(r) != 0), key=lambda r: abs(value(r)), reverse=True)
 
 
-def yi(amount: Union[str, int, None]) -> str:
+def yi(amount: str | int | None) -> str:
     """"-68,513,664,272" or -68513664272 (元) → "-685.14 億"."""
     return f"{(int_or_none(amount) or 0) / 1e8:,.2f} 億"
 

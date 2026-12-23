@@ -7,8 +7,8 @@ description) lives here once.
 Provenance: ported from TWSEMCPServer ``toolkit/factory.py``. See spec ``bawan.platform.factory``.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Optional
 
 from fastmcp import FastMCP
 
@@ -55,11 +55,11 @@ class ListToolSpec:
     # Renders one row (the Strategy)
     formatter: DataFormatter
     # Row field the ``name`` argument substring-filters on; None means no ``name`` argument
-    filter_field: Optional[str] = None
+    filter_field: str | None = None
     # How the ``name`` argument is described to the model
     name_hint: str = "名稱關鍵字（選填）"
     # Applied to every row before filtering, for sources whose rows need repairing first
-    normalize: Optional[Callable[[TWSEDataItem], TWSEDataItem]] = None
+    normalize: Callable[[TWSEDataItem], TWSEDataItem] | None = None
 
     @property
     def description(self) -> str:
@@ -74,7 +74,7 @@ class ListToolSpec:
 def create_company_tool(
     mcp: FastMCP,
     spec: CompanyToolSpec,
-    client: Optional[TWSEAPIClient] = None,
+    client: TWSEAPIClient | None = None,
 ) -> Callable[[str], str]:
     """Register ``spec`` as a company lookup tool and return the registered function."""
     _client = client or TWSEAPIClient.get_instance()
@@ -96,7 +96,7 @@ def create_company_tool(
 def create_list_tool(
     mcp: FastMCP,
     spec: ListToolSpec,
-    client: Optional[TWSEAPIClient] = None,
+    client: TWSEAPIClient | None = None,
 ) -> Callable[..., str]:
     """Register ``spec`` as a list tool and return the registered function."""
     _client = client or TWSEAPIClient.get_instance()

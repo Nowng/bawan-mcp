@@ -5,17 +5,18 @@ the same 1382 stocks and values as this endpoint's 每日收盤行情 table, whi
 last bid/ask and P/E, and accepts past dates.
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import printed
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
 from ...platform.params import Limit, Offset, TradingDate
-from ...platform.decorators import handle_api_errors
 from ...sources.twse.mi_index import stock_quotes
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE all-stocks daily close tools."""
     _client = client or TWSEAPIClient.get_instance()
 

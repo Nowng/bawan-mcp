@@ -191,8 +191,12 @@ class TestTreasuryAndGuaranteesLegacyPages:
                             b.bought_amount, b.average_price, b.pct_of_issued), f"數字格式已變更：{b}"
 
     def test_buyback_range_without_data_says_so(self):
-        """沒有案件的區間回「查無所需資料」頁，gateway 回 None（工具回查無）；改了措辭會變成非預期頁面的錯誤."""
-        assert gateway_or_skip(treasury_buybacks, "rotc", "20250101", "20251231") is None
+        """沒有案件的區間回「查無所需資料」頁，gateway 回 None（工具回查無）；改了措辭會變成非預期頁面的錯誤.
+
+        用未來區間（結構上必然沒有案件）：舊前提「2025 年 rotc 必無資料」已過時 ——
+        2026-12-23 實測 rotc 20250101-20251231 有 2 筆 live 資料。
+        """
+        assert gateway_or_skip(treasury_buybacks, "rotc", "20270101", "20271231") is None
 
     def test_lending_and_guarantee_tables(self):
         html = self._legacy("ajax_t05st11", {"co_id": "2317", "isnew": "false", "year": FIXED_ROC_YEAR, "month": "06"})

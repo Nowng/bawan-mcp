@@ -9,18 +9,23 @@ the 60-day list."""
 
 from dataclasses import dataclass
 from datetime import date
-from typing import TYPE_CHECKING, Annotated, List, Optional, Tuple, Union, cast
+from typing import TYPE_CHECKING, Annotated, cast
 
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
 from pydantic import Field
 
+from ..market_data.services.price_series import (
+    adjust_bars,
+    fetch_daily_bars,
+    fetch_exright_events,
+    months_back,
+)
 from ..platform.api_client import TWSEAPIClient
 from ..platform.date_helper import taipei_today
 from ..platform.decorators import handle_api_errors
 from ..platform.structured import output_schema, structured_reply
 from .indicators import bollinger, kd, macd, rsi, sma
-from ..market_data.services.price_series import adjust_bars, fetch_daily_bars, fetch_exright_events, months_back
 
 if TYPE_CHECKING:
     from ..platform.registry import ToolRegistrar
@@ -41,11 +46,11 @@ class AdjustedBar:
     """一個交易日；價格已依該日之後到今天的每次除權息往前還原。"""
 
     day: Day
-    open: Annotated[Optional[float], Field(description="還原開盤價（元）")]
-    high: Annotated[Optional[float], Field(description="還原最高價（元）")]
-    low: Annotated[Optional[float], Field(description="還原最低價（元）")]
-    close: Annotated[Optional[float], Field(description="還原收盤價（元）")]
-    raw_close: Annotated[Optional[float], Field(description="原始（未還原）收盤價（元）")]
+    open: Annotated[float | None, Field(description="還原開盤價（元）")]
+    high: Annotated[float | None, Field(description="還原最高價（元）")]
+    low: Annotated[float | None, Field(description="還原最低價（元）")]
+    close: Annotated[float | None, Field(description="還原收盤價（元）")]
+    raw_close: Annotated[float | None, Field(description="原始（未還原）收盤價（元）")]
     volume: Annotated[float, Field(description="成交量（股）")]
 
 
@@ -67,8 +72,8 @@ class AdjustedPriceHistory:
     code: Code
     name: Name
     market: MarketName
-    adjustments: Annotated[List[Adjustment], Field(description="查詢期間第一天至今的除權息事件，由舊到新；空＝還原價等於原始價")]
-    bars: Annotated[List[AdjustedBar], Field(description="每個交易日，由舊到新")]
+    adjustments: Annotated[list[Adjustment], Field(description="查詢期間第一天至今的除權息事件，由舊到新；空＝還原價等於原始價")]
+    bars: Annotated[list[AdjustedBar], Field(description="每個交易日，由舊到新")]
 
 
 @dataclass(frozen=True)
@@ -77,22 +82,22 @@ class IndicatorDay:
 
     day: Day
     close: Annotated[float, Field(description="收盤價（元；adjusted 為 true 時是還原權息價）")]
-    ma5: Annotated[Optional[float], Field(description="5 日均線")]
-    ma10: Annotated[Optional[float], Field(description="10 日均線")]
-    ma20: Annotated[Optional[float], Field(description="20 日均線")]
-    ma60: Annotated[Optional[float], Field(description="60 日均線")]
-    k: Annotated[Optional[float], Field(description="KD(9,3,3) 的 K")]
-    d: Annotated[Optional[float], Field(description="KD(9,3,3) 的 D")]
-    rsi14: Annotated[Optional[float], Field(description="RSI(14)")]
-    dif: Annotated[Optional[float], Field(description="MACD(12,26,9) 的 DIF")]
-    macd: Annotated[Optional[float], Field(description="MACD(12,26,9) 的訊號線（DIF 的 9 日 EMA）")]
-    osc: Annotated[Optional[float], Field(description="MACD 柱狀體＝DIF－MACD")]
-    bollinger_upper: Annotated[Optional[float], Field(description="布林通道(20,2) 上軌")]
-    bollinger_middle: Annotated[Optional[float], Field(description="布林通道(20,2) 中軌（20 日均線）")]
-    bollinger_lower: Annotated[Optional[float], Field(description="布林通道(20,2) 下軌")]
+    ma5: Annotated[float | None, Field(description="5 日均線")]
+    ma10: Annotated[float | None, Field(description="10 日均線")]
+    ma20: Annotated[float | None, Field(description="20 日均線")]
+    ma60: Annotated[float | None, Field(description="60 日均線")]
+    k: Annotated[float | None, Field(description="KD(9,3,3) 的 K")]
+    d: Annotated[float | None, Field(description="KD(9,3,3) 的 D")]
+    rsi14: Annotated[float | None, Field(description="RSI(14)")]
+    dif: Annotated[float | None, Field(description="MACD(12,26,9) 的 DIF")]
+    macd: Annotated[float | None, Field(description="MACD(12,26,9) 的訊號線（DIF 的 9 日 EMA）")]
+    osc: Annotated[float | None, Field(description="MACD 柱狀體＝DIF－MACD")]
+    bollinger_upper: Annotated[float | None, Field(description="布林通道(20,2) 上軌")]
+    bollinger_middle: Annotated[float | None, Field(description="布林通道(20,2) 中軌（20 日均線）")]
+    bollinger_lower: Annotated[float | None, Field(description="布林通道(20,2) 下軌")]
     volume: Annotated[float, Field(description="成交量（股）")]
-    volume_ma5: Annotated[Optional[float], Field(description="5 日均量（股）")]
-    volume_ma20: Annotated[Optional[float], Field(description="20 日均量（股）")]
+    volume_ma5: Annotated[float | None, Field(description="5 日均量（股）")]
+    volume_ma20: Annotated[float | None, Field(description="20 日均量（股）")]
 
 
 @dataclass(frozen=True)
@@ -105,14 +110,14 @@ class TechnicalIndicators:
     adjusted: Annotated[bool, Field(description="是否以還原權息價計算")]
     sample_start: Annotated[date, Field(description="計算所用樣本的第一個交易日（西元）")]
     sample_days: Annotated[int, Field(description="計算所用樣本的交易日數")]
-    days: Annotated[List[IndicatorDay], Field(description="最近的交易日，由舊到新；最後一筆是最新一日")]
+    days: Annotated[list[IndicatorDay], Field(description="最近的交易日，由舊到新；最後一筆是最新一日")]
 
 
-def _fmt(v: Optional[float], digits: int = 2) -> str:
+def _fmt(v: float | None, digits: int = 2) -> str:
     return "-" if v is None else f"{v:,.{digits}f}"
 
 
-def parse_months(start_month: str, end_month: str) -> Tuple[Union[Tuple[int, int], str, None], int]:
+def parse_months(start_month: str, end_month: str) -> tuple[tuple[int, int] | str | None, int]:
     """(end (y, m), month count) for YYYYMM inputs, defaulting to the last 3 months (end None);
     (the Chinese error, 0) for a bad span."""
     if not start_month:
@@ -135,7 +140,7 @@ def parse_months(start_month: str, end_month: str) -> Tuple[Union[Tuple[int, int
     return (ey, em), count
 
 
-def register_tools(mcp: "ToolRegistrar", client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: "ToolRegistrar", client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool(output_schema=output_schema(AdjustedPriceHistory))
@@ -208,9 +213,9 @@ def register_tools(mcp: "ToolRegistrar", client: Optional[TWSEAPIClient] = None)
             bars = adjust_bars(bars, fetch_exright_events(_client, market, code.strip(), bars[0].day, taipei_today().date()))
 
         # Days without a high, low or close were dropped above.
-        closes = cast(List[float], [b.close for b in bars])
-        highs = cast(List[float], [b.high for b in bars])
-        lows = cast(List[float], [b.low for b in bars])
+        closes = cast(list[float], [b.close for b in bars])
+        highs = cast(list[float], [b.high for b in bars])
+        lows = cast(list[float], [b.low for b in bars])
         volumes = [b.volume for b in bars]
         mas = {n: sma(closes, n) for n in MA_PERIODS}
         vol_ma5, vol_ma20 = sma(volumes, 5), sma(volumes, 20)

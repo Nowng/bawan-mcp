@@ -403,7 +403,7 @@ _READ_ONLY_TOOLS = (
 )  # all 14: nothing persists server-side (see module docstring), so nothing is non-read-only.
 
 
-def register(mcp: "ToolRegistrar") -> None:
+def register(mcp: ToolRegistrar) -> None:
     """Register all 14 `backtesting_*` tools, or zero of them with one clear warning log if the
     `[backtesting]` extra isn't installed -- the phase's availability contract. Never raises
     either way."""

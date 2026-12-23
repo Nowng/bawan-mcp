@@ -1,6 +1,5 @@
 """Unit tests for the app entrypoint (argparse, dotenv, main exit codes)."""
 
-import sys
 
 import pytest
 

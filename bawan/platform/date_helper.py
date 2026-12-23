@@ -9,7 +9,6 @@ Provenance: ported from TWSEMCPServer ``utils/date_helper.py``. See spec
 """
 
 from datetime import date, datetime, timedelta, timezone
-from typing import Optional
 
 _TAIPEI = timezone(timedelta(hours=8))
 
@@ -52,7 +51,7 @@ def slash_date(ymd: str) -> str:
     return f"{ymd[:4]}/{ymd[4:6]}/{ymd[6:]}"
 
 
-def parse_roc_date(text: str) -> Optional[date]:
+def parse_roc_date(text: str) -> date | None:
     """'115/09/01' or '115年09月01日' → date(2026, 9, 1); None when it is not such a date."""
     parts = str(text).replace("年", "/").replace("月", "/").replace("日", "").strip().split("/")
     try:

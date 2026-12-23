@@ -16,8 +16,9 @@ constants co-located here (see ``formatters.py``). See spec
 ``bawan.platform.pagination``.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Generic, List, Optional, Sequence, TypeVar
+from typing import TypeVar
 
 from .errors import InvalidArgument
 
@@ -36,7 +37,7 @@ class Page:
 
     limit: int
     offset: int = 0
-    max_limit: Optional[int] = None
+    max_limit: int | None = None
 
     def __post_init__(self):
         if self.limit < 1 or (self.max_limit is not None and self.limit > self.max_limit):
@@ -50,10 +51,10 @@ class Page:
 
 
 @dataclass(frozen=True)
-class Paged(Generic[T]):
+class Paged[T]:
     """The rows of one page, and how to tell the reader where they sit."""
 
-    rows: List[T]
+    rows: list[T]
     total: int
     offset: int
     limit: int

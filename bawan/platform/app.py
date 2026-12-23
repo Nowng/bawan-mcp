@@ -9,7 +9,6 @@ monkeypatch.
 import argparse
 import logging
 import sys
-from typing import List, Optional
 
 from dotenv import find_dotenv, load_dotenv
 
@@ -26,7 +25,7 @@ def load_env_file() -> None:
         load_dotenv(path, override=False)
 
 
-def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments: transport (stdio|http), host, and port."""
     parser = argparse.ArgumentParser(prog="bawan", description="bawan MCP server")
     parser.add_argument("--transport", choices=("stdio", "http"), default="stdio",
@@ -38,7 +37,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: Optional[List[str]] = None) -> None:
+def main(argv: list[str] | None = None) -> None:
     """Entry point: parse args, load env, build the server, and run it."""
     args = parse_args(argv)
     load_env_file()

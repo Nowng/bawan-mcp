@@ -1,16 +1,17 @@
 """OTC odd-lot (零股) trading data from TPEx openapi."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
 from ...platform.params import Limit, Offset
-from ...platform.decorators import handle_api_errors
 
 TPEX_ODD_LOT_URL = "https://www.tpex.org.tw/openapi/v1/tpex_odd_stock"
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register OTC odd-lot trading tools."""
     _client = client or TWSEAPIClient.get_instance()
 

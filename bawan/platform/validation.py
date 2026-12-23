@@ -10,13 +10,13 @@ are already ``ToolError`` (platform/decorators.py).
 """
 
 import re
+from collections.abc import Mapping
 from datetime import date
-from typing import Any, Mapping, Optional
+from typing import Any
 
 import pydantic
 from fastmcp.exceptions import ToolError, ValidationError
 from fastmcp.server.middleware import Middleware, MiddlewareContext
-
 
 # Replies keep the sources' ROC (民國) dates — 115/09/30, 115年09月30日, 1150930 — so a client that passes
 # one back as a date parameter gets the Gregorian value it meant, worked out.
@@ -25,7 +25,7 @@ _ROC_COMPACT = re.compile(r"^\s*(\d{3})(\d{2})(\d{2})\s*$")
 _GREGORIAN_SEPARATED = re.compile(r"^\s*(\d{4})\s*[/.\-年]\s*(\d{1,2})\s*[/.\-月]\s*(\d{1,2})\s*日?\s*$")
 
 
-def _ymd(year: int, month: int, day: int) -> Optional[str]:
+def _ymd(year: int, month: int, day: int) -> str | None:
     try:
         return f"{date(year, month, day):%Y%m%d}"
     except ValueError:

@@ -9,14 +9,12 @@ driven against monkeypatched source gateways. Verifies the faithful port of
 import asyncio
 from decimal import Decimal
 
-import pytest
 from fastmcp import FastMCP
 
 from bawan.market_data.otc import valuation_holdings
 from bawan.platform.registry import RegisteredTools, ToolRegistrar
 from bawan.sources.tpex.pe_qry_date import OtcValuation, OtcValuationReport
 from bawan.sources.tpex.qfii import OtcForeignHolding, OtcForeignHoldingDay
-
 
 TOOL_NAMES = {"get_otc_valuation", "get_otc_foreign_holdings"}
 
@@ -38,16 +36,18 @@ def _fn(mcp, name):
 
 
 def _valuation(**kw):
-    base = dict(code="1240", name="茂生農經", pe=Decimal("11.78"), dividend_per_share=Decimal("3.40000000"),
-                dividend_year="113", dividend_yield=Decimal("5.15"), pb=Decimal("1.17"), fiscal="113Q3")
+    base = {"code": "1240", "name": "茂生農經", "pe": Decimal("11.78"),
+            "dividend_per_share": Decimal("3.40000000"), "dividend_year": "113",
+            "dividend_yield": Decimal("5.15"), "pb": Decimal("1.17"), "fiscal": "113Q3"}
     base.update(kw)
     return OtcValuation(**base)
 
 
 def _holding(**kw):
-    base = dict(rank=1, code="8455", name="大拓-KY", issued_shares=25219056, available_shares=3059750,
-                held_shares=22159306, available_pct=Decimal("12.13"), held_pct=Decimal("87.86"),
-                limit_pct=Decimal("100"), note="")
+    base = {"rank": 1, "code": "8455", "name": "大拓-KY", "issued_shares": 25219056,
+            "available_shares": 3059750, "held_shares": 22159306,
+            "available_pct": Decimal("12.13"), "held_pct": Decimal("87.86"),
+            "limit_pct": Decimal("100"), "note": ""}
     base.update(kw)
     return OtcForeignHolding(**base)
 

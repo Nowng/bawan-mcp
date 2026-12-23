@@ -588,7 +588,7 @@ class BacktestingService(_ExtendedBacktestingMixin):
             values = pd.to_numeric(entries, errors="coerce").fillna(0.0).astype(float)
             return [
                 {"ticker": symbol, "date": idx.strftime("%Y-%m-%d"), "value": float(v)}
-                for idx, v in zip(frame.index, values)
+                for idx, v in zip(frame.index, values, strict=True)
             ]
 
         return await self._run(_impl())

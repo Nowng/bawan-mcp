@@ -10,8 +10,9 @@ the function renamed because all four references export the same name ``register
 - ``register_other_tools``             <- ``tools/other.py``
 """
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 from ...platform.factory import MSG_NO_DATA
@@ -23,7 +24,7 @@ from ...platform.formatters import (
 )
 
 
-def register_foreign_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_foreign_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     # Use injected client or fallback to singleton
     _client = client or TWSEAPIClient.get_instance()
 
@@ -39,7 +40,7 @@ def register_foreign_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None)
         return format_multiple_records(data) if data else ""
 
 
-def register_dividend_schedule_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_dividend_schedule_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     # Use injected client or fallback to singleton
     _client = client or TWSEAPIClient.get_instance()
 
@@ -59,7 +60,7 @@ def register_dividend_schedule_tools(mcp: FastMCP, client: Optional[TWSEAPIClien
             return format_multiple_records(data) if data else ""
 
 
-def register_etf_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_etf_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     # Use injected client or fallback to singleton
     _client = client or TWSEAPIClient.get_instance()
 
@@ -71,12 +72,12 @@ def register_etf_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> 
         return format_multiple_records(data) if data else ""
 
 
-def register_other_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_other_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register other tools with the MCP instance."""
-    
+
     # Use injected client or fallback to singleton
     _client = client or TWSEAPIClient.get_instance()
-    
+
     @mcp.tool
     @handle_api_errors()
     def get_central_depository_bond_redemption() -> str:
@@ -84,7 +85,7 @@ def register_other_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -
         data = _client.fetch_data("/exchangeReport/BFI61U")
         if not data:
             return MSG_NO_DATA.format(data_type="中央登錄公債補息")
-        
+
         formatter = create_simple_list_formatter("Name", "Code", "StartingDate")
         return format_list_response(data, "中央登錄公債補息資料", formatter)
 
@@ -95,18 +96,18 @@ def register_other_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -
         data = _client.fetch_data("/holidaySchedule/holidaySchedule")
         if not data:
             return MSG_NO_DATA.format(data_type="有價證券集中交易市場開（休）市日期")
-        
+
         def formatter(item):
             name = item.get("Name", "N/A")
             date = item.get("Date", "N/A")
             weekday = item.get("Weekday", "N/A")
             description = item.get("Description", "N/A")
             return f"- {date} ({weekday}) {name}: {description}\n"
-        
+
         return format_list_response(data, "有價證券集中交易市場開（休）市日期", formatter, limit=50)
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register the simple market tools (thin ports of four reference modules)."""
     register_foreign_tools(mcp, client)
     register_dividend_schedule_tools(mcp, client)

@@ -13,16 +13,16 @@ listed here and a single-code lookup shows all of its fields.
 
 import html
 import re
-from typing import Dict, List, Optional
 
 from fastmcp import FastMCP
-from ...sources.tpex.etf import ETF_TYPES, EtfType, tpex_etf_detail, tpex_etfs
+
 from ...platform.api_client import TWSEAPIClient
+from ...platform.decorators import handle_api_errors
 from ...platform.formatters import format_list_response
 from ...platform.pagination import DEFAULT_DISPLAY_LIMIT
-from ...platform.decorators import handle_api_errors
 from ...platform.params import Limit, Offset
 from ...sources.sitca.client import available_months, query_rows
+from ...sources.tpex.etf import ETF_TYPES, EtfType, tpex_etf_detail, tpex_etfs
 
 FUND_BASIC_ENDPOINT = "/opendata/t187ap47_L"
 # t187ap47_L metadata fields not worth echoing.
@@ -39,7 +39,7 @@ def _fmt_ymd(text: str) -> str:
     return text
 
 
-def sitca_info_records(rows: List[List[str]]) -> List[Dict[str, str]]:
+def sitca_info_records(rows: list[list[str]]) -> list[dict[str, str]]:
     """SITCA etf_info2 rows → dicts keyed by its header, funds without a 證券代號 dropped."""
     if not rows:
         return []
@@ -48,18 +48,18 @@ def sitca_info_records(rows: List[List[str]]) -> List[Dict[str, str]]:
     return [r for r in records if r.get("證券代號", "-") not in ("", "-")]
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register ETF basic-info tools."""
     _client = client or TWSEAPIClient.get_instance()
 
-    def _sitca_info() -> List[Dict[str, str]]:
+    def _sitca_info() -> list[dict[str, str]]:
         ym = available_months(_client, "etf_info.aspx")[0]
         return sitca_info_records(query_rows(_client, "etf_info2.aspx", ym))
 
-    def _tpex_type(code: str) -> Optional[EtfType]:
+    def _tpex_type(code: str) -> EtfType | None:
         return next((t for t in ETF_TYPES if any(e.code == code for e in tpex_etfs(_client, t))), None)
 
-    def _tpex_detail_lines(code: str) -> List[str]:
+    def _tpex_detail_lines(code: str) -> list[str]:
         etf_type = _tpex_type(code)
         if etf_type is None:
             return []
@@ -130,7 +130,7 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
                                 "分類": r.get("基金類型", ""), "追蹤指數": html.unescape(r.get("標的指數/追蹤指數名稱", "")),
                                 "成立日": _fmt_ymd(r.get("成立日期", "")), "名稱": html.unescape(r.get("基金中文名稱", ""))})
 
-        def match(r: Dict[str, str]) -> bool:
+        def match(r: dict[str, str]) -> bool:
             if issuer and issuer not in r["經理公司"] and issuer not in r["名稱"]:
                 return False
             if category and category not in r["分類"]:
@@ -140,7 +140,7 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
 
         records = sorted((r for r in records if match(r)), key=lambda r: r["代號"])
 
-        def fmt(r: Dict[str, str]) -> str:
+        def fmt(r: dict[str, str]) -> str:
             line = f"- {r['代號']} {r['簡稱']}"
             for key in ("經理公司", "分類", "追蹤指數", "成立日"):
                 if r[key]:

@@ -8,12 +8,13 @@ and the futures page additionally carried 臺灣中型100期貨, which openapi o
 """
 
 from collections import OrderedDict
-from typing import List, Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.formatters import cap_rows, plain
 from ...platform.decorators import handle_api_errors
+from ...platform.formatters import cap_rows, plain
 from ...platform.params import TradingDate
 from ...sources.taifex.helpers import fetch_period, is_contract_code
 from ...sources.taifex.institutional import (
@@ -29,10 +30,10 @@ MAX_SPAN_DAYS = 92
 MAX_OUTPUT_ROWS = 300
 
 
-def format_trader_rows(rows: List[ContractPositions], value_unit: str, side_labels=("多", "空")) -> List[str]:
+def format_trader_rows(rows: list[ContractPositions], value_unit: str, side_labels=("多", "空")) -> list[str]:
     """Render ``ContractPositions`` grouped by date and contract (and CALL / PUT on the calls/puts page)."""
     long_, short_ = side_labels
-    groups: "OrderedDict[tuple, list]" = OrderedDict()
+    groups: OrderedDict[tuple, list] = OrderedDict()
     for r in rows:
         key = (f"{r.day:%Y/%m/%d}", r.contract) + ((r.call_put,) if r.call_put else ())
         groups.setdefault(key, []).append(r)
@@ -53,7 +54,7 @@ def format_trader_rows(rows: List[ContractPositions], value_unit: str, side_labe
     return lines
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     def _query(gateway, contract: str, start_date: str, end_date: str):

@@ -1,7 +1,11 @@
-from bawan.platform.errors import (
-    DeadlineExceeded, InvalidArgument, UpstreamFormatError, UpstreamUnavailable,
-)
 import requests.exceptions
+
+from bawan.platform.errors import (
+    DeadlineExceeded,
+    InvalidArgument,
+    UpstreamFormatError,
+    UpstreamUnavailable,
+)
 
 
 def test_exception_hierarchy():

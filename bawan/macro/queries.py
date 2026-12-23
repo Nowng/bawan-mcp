@@ -70,7 +70,7 @@ def get_observations(
         sql += " AND date <= ?"
         args.append(end)
     if dims:
-        for slot, v in zip(("dim1", "dim2", "dim3", "dim4"), dims):
+        for slot, v in zip(("dim1", "dim2", "dim3", "dim4"), dims, strict=False):
             if v is None:
                 continue  # wildcard: slot not constrained
             sql += f" AND {slot} = ?"

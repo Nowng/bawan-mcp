@@ -18,9 +18,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-talib = pytest.importorskip("talib")
-
 from .parity_data import flat_close, synthetic_ohlcv
+
+talib = pytest.importorskip("talib")
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "parity_golden.json"
 

@@ -8,27 +8,28 @@ Rows come from the gateway (sources/twse/t86.py) as InstitutionalFlow, the recor
 """
 
 import re
-from typing import List, Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ..platform.api_client import TWSEAPIClient
+from ..platform.decorators import handle_api_errors
 from ..platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
 from ..platform.params import Limit, Offset, TradingDate
-from ..platform.decorators import handle_api_errors
-from .ranking import SIDES, SORT_LABELS, Investor, Side, rank
 from ..sources.institutional import Trades
 from ..sources.twse.t86 import t86_flows
+from .ranking import SIDES, SORT_LABELS, Investor, Side, rank
 
 # "stock" is ALLBUT0999 minus ETFs: on both markets every ETF code starts with 00 and every
 # 00 code is an ETF (checked 2026-10-16 against T86 0099P and TPEx sect EE).
 CATEGORIES = {"": "ALLBUT0999", "stock": "ALLBUT0999", "etf": "0099P", "all": "ALL"}
 
 
-def _section(heading: str, trades: Trades) -> List[str]:
+def _section(heading: str, trades: Trades) -> list[str]:
     return [heading, f"  買進：{trades.buy:,} 股", f"  賣出：{trades.sell:,} 股", f"  買賣超：{trades.net:,} 股", ""]
 
 
-def select_type(category: str) -> Optional[str]:
+def select_type(category: str) -> str | None:
     """T86 selectType for a category: default (no warrants), etf, all, or an industry code."""
     category = category.strip().lower()
     if category in CATEGORIES:
@@ -36,7 +37,7 @@ def select_type(category: str) -> Optional[str]:
     return category.upper() if re.fullmatch(r"[0-9a-z]{2,7}", category) else None
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE listed stocks institutional investor tools."""
     _client = client or TWSEAPIClient.get_instance()
 

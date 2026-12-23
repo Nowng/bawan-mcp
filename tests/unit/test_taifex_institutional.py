@@ -84,7 +84,6 @@ def test_institutional_totals_parses():
 
 
 def test_institutional_totals_no_data_is_none():
-    fields = ("日期", "身份別") + inst.long_short_fields("百萬元")
     client = _StubClient("<!DOCTYPE HTML>DateTime error")
     assert inst.institutional_totals(client, date(2025, 1, 3), date(2025, 1, 3)) is None
 

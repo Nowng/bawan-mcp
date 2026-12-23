@@ -6,12 +6,13 @@ but could not reach further back.
 """
 
 from datetime import timedelta
-from typing import Optional
+
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+
 from ...platform.api_client import TWSEAPIClient
-from ...platform.formatters import plain
 from ...platform.decorators import handle_api_errors
+from ...platform.formatters import plain
 from ...platform.params import TradingDate
 from ...sources.taifex.helpers import parse_date_range, taipei_today
 from ...sources.taifex.put_call_ratio import put_call_ratios
@@ -20,7 +21,7 @@ from ...sources.taifex.put_call_ratio import put_call_ratios
 MAX_SPAN_DAYS = 30
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TAIFEX put/call ratio tools."""
     _client = client or TWSEAPIClient.get_instance()
 

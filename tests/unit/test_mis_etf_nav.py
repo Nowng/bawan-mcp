@@ -14,7 +14,6 @@ import pytest
 from bawan.sources.mis.etf_nav import (
     CACHE_TTL,
     MIS_ALL_ETF_URL,
-    EtfNav,
     fetch_etf_nav,
     parse_all_etf,
 )

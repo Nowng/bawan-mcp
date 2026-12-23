@@ -11,11 +11,10 @@ The columns changed twice; every layout is read by name:
 - 19 fields (since 2017-12-18): 外資 split into 外陸資(不含外資自營商) and 外資自營商
 """
 
-from typing import Callable, List, Optional, Tuple
+from collections.abc import Callable
 
 from ...platform.api_client import TWSEAPIClient
 from ...platform.errors import UpstreamFormatError
-
 from ..caching import day_cache_ttl
 from ..columns import column_index
 from ..institutional import FlowDay, InstitutionalFlow, Trades, shares
@@ -39,7 +38,7 @@ DEALER_NET = "自營商買賣超股數"
 TOTAL_NET = "三大法人買賣超股數"
 
 
-def t86_flows(client: TWSEAPIClient, select_type: str = "ALLBUT0999", date: str = "") -> Optional[FlowDay]:
+def t86_flows(client: TWSEAPIClient, select_type: str = "ALLBUT0999", date: str = "") -> FlowDay | None:
     """Every security's 三大法人 flows on ``date`` (YYYYMMDD; "" = latest day); None when TWSE has none."""
     params = {"response": "json", "selectType": select_type}
     if date:
@@ -57,7 +56,7 @@ def t86_flows(client: TWSEAPIClient, select_type: str = "ALLBUT0999", date: str 
     return FlowDay(date=str(resp.get("date") or ""), title=str(resp.get("title") or ""), flows=flows)
 
 
-def _row_parser(published_fields) -> Callable[[List[str]], InstitutionalFlow]:
+def _row_parser(published_fields) -> Callable[[list[str]], InstitutionalFlow]:
     """A reader for rows of whichever layout ``published_fields`` describes."""
     fields = [str(f).strip() for f in published_fields or []]
     split_foreign = FOREIGN_EX_DEALER[0] in fields
@@ -67,11 +66,11 @@ def _row_parser(published_fields) -> Callable[[List[str]], InstitutionalFlow]:
     groups += [DEALER_SELF, DEALER_HEDGE] if split_dealer else [DEALER]
     col = column_index(fields, ["證券代號", "證券名稱", DEALER_NET, TOTAL_NET, *(n for g in groups for n in g)], SOURCE)
 
-    def parse(r: List[str]) -> InstitutionalFlow:
+    def parse(r: list[str]) -> InstitutionalFlow:
         if len(r) != len(fields):
             raise UpstreamFormatError(f"T86 資料列有 {len(r)} 欄，欄位有 {len(fields)} 個：{r}")
 
-        def counts(group) -> Tuple[int, int, int]:
+        def counts(group) -> tuple[int, int, int]:
             buy, sell, net = (shares(r[col[name]], SOURCE, name) for name in group)
             return buy, sell, net
 

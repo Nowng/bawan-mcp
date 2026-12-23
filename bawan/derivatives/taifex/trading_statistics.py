@@ -1,7 +1,9 @@
 """TAIFEX annual and monthly trading volume statistics."""
 
-from typing import Literal, Optional
+from typing import Literal
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 from ...sources.taifex.helpers import TAIFEX_HEADERS
@@ -15,7 +17,7 @@ _MONTHLY_STATS_URLS = {
 }
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool
@@ -39,7 +41,7 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
             contract = contract.upper()
             filtered = [x for x in data if x.get("Contract", "").upper() == contract]
             if not filtered:
-                contracts = sorted(set(x.get("Contract", "") for x in data))
+                contracts = sorted({x.get("Contract", "") for x in data})
                 return f"查無契約 {contract}。可用代碼：{', '.join(contracts)}"
             data = filtered
 

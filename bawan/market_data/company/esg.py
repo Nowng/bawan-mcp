@@ -1,14 +1,15 @@
 """Company ESG and governance tools."""
 
-from typing import List, Optional
+
 from fastmcp import FastMCP
+
 from ...platform.api_client import TWSEAPIClient
 from ...platform.decorators import handle_api_errors
 from ...platform.factory import CompanyToolSpec, create_company_tool
 from ...platform.formatters import has_meaningful_data
 
 # P3e port: verbatim entries from TWSEMCPServer/tools/company/esg.py:10-11 (spec node bawan.marketdata.company-governance-info); impl-map R1 — gap list only.
-P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
+P3E_COMPANY_TOOLS: list[CompanyToolSpec] = [
     CompanyToolSpec("/opendata/t187ap46_L_9", "get_company_governance_info",
                     "根據股票代號查詢上市公司公司治理資訊。"),
 ]
@@ -16,7 +17,7 @@ P3E_COMPANY_TOOLS: List[CompanyToolSpec] = [
 # KF-D port: verbatim entries from TWSEMCPServer/tools/company/esg.py:12-49 — the SIMPLE_ESG_TOOLS
 # entries deferred by the P2a conflict-#1 scope decision (L_9 already ported as P3E_COMPANY_TOOLS
 # above). Do not reformat. Spec node bawan.marketdata.company-esg-remainder-batch.
-EXTRA_COMPANY_TOOLS: List[CompanyToolSpec] = [
+EXTRA_COMPANY_TOOLS: list[CompanyToolSpec] = [
     CompanyToolSpec("/opendata/t187ap46_L_8", "get_company_climate_management",
                     "根據股票代號查詢上市公司氣候相關議題管理資訊。"),
     CompanyToolSpec("/opendata/t187ap46_L_19", "get_company_risk_management",
@@ -57,28 +58,28 @@ EXTRA_COMPANY_TOOLS: List[CompanyToolSpec] = [
                     "根據股票代號查詢上市公司溫室氣體排放資訊。"),
 ]
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register company ESG tools with the MCP instance."""
-    
+
     # Use injected client or fallback to singleton
     _client = client or TWSEAPIClient.get_instance()
-    
+
     # Complex tools with custom logic below
-    
+
     @mcp.tool
     @handle_api_errors()
     def get_companies_with_anticompetitive_losses() -> str:
         """查詢所有已申報反競爭行為法律訴訟損失的上市公司（排除零值及N/A）。"""
         data = _client.fetch_data("/opendata/t187ap46_L_20")
         filtered_data = [
-            item for item in data 
-            if isinstance(item, dict) and 
+            item for item in data
+            if isinstance(item, dict) and
             has_meaningful_data(item, "因與反競爭行為條例相關的法律訴訟而造成的金錢損失總額(仟元)")
         ]
-        
+
         if not filtered_data:
             return "目前沒有公司報告反競爭行為法律訴訟的金錢損失。"
-        
+
         result = f"共有 {len(filtered_data)} 家公司報告反競爭行為法律訴訟的金錢損失：\n\n"
         for item in filtered_data:
             company_code = item.get("公司代號", "N/A")
@@ -86,7 +87,7 @@ def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None
             loss_amount = item.get("因與反競爭行為條例相關的法律訴訟而造成的金錢損失總額(仟元)", "N/A")
             report_year = item.get("報告年度", "N/A")
             result += f"- {company_name} ({company_code}): {loss_amount} 千元 (報告年度: {report_year})\n"
-        
+
         return result
 
     @mcp.tool

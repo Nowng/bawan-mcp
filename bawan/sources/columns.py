@@ -1,13 +1,14 @@
 """Find columns by the names an endpoint publishes (its ``fields``), not by position."""
 
-from typing import Any, Dict, List, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from ..platform.errors import UpstreamFormatError
 
 
 def qualified_fields(
-    fields: Sequence[Any], groups: Sequence[Dict[str, Any]], source: str
-) -> List[str]:
+    fields: Sequence[Any], groups: Sequence[dict[str, Any]], source: str
+) -> list[str]:
     """Each column's name prefixed with its group title ("融券/前日餘額"); untitled groups keep the bare name.
 
     TWSE replies whose groups repeat a field name (TWT93U's 前日餘額, TWTASU's 數量 / 金額) list the groups
@@ -30,8 +31,8 @@ def qualified_fields(
 
 
 def column_index(
-    fields: Optional[Sequence[str]], required: Sequence[str], source: str
-) -> Dict[str, int]:
+    fields: Sequence[str] | None, required: Sequence[str], source: str
+) -> dict[str, int]:
     """Position of each ``required`` column in ``fields``; raises if any is missing (or ``fields`` is).
 
     TWSE's rwd / exchangeReport replies list their column names in ``fields``. Looking columns up

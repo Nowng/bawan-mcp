@@ -10,7 +10,7 @@ Both reply with text and with the same data as structured content (``ScreenerRes
 from dataclasses import dataclass
 from datetime import date, datetime
 from statistics import median
-from typing import TYPE_CHECKING, Annotated, List, Literal, Optional
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastmcp.exceptions import ToolError
 from fastmcp.tools import ToolResult
@@ -53,15 +53,15 @@ class StockValuation:
     code: Annotated[str, Field(description="股票代號")]
     name: Annotated[str, Field(description="公司簡稱")]
     market: Annotated[str, Field(description="上市 或 上櫃")]
-    close: Annotated[Optional[float], Field(description="收盤價（元）")]
-    change: Annotated[Optional[float], Field(description="漲跌（元，下跌為負）")]
-    change_pct: Annotated[Optional[float], Field(description="漲跌幅（%，下跌為負）")]
-    pe: Annotated[Optional[float], Field(description="本益比；虧損或無資料為 null")]
-    pb: Annotated[Optional[float], Field(description="股價淨值比")]
-    dividend_yield: Annotated[Optional[float], Field(description="殖利率（%）")]
+    close: Annotated[float | None, Field(description="收盤價（元）")]
+    change: Annotated[float | None, Field(description="漲跌（元，下跌為負）")]
+    change_pct: Annotated[float | None, Field(description="漲跌幅（%，下跌為負）")]
+    pe: Annotated[float | None, Field(description="本益比；虧損或無資料為 null")]
+    pb: Annotated[float | None, Field(description="股價淨值比")]
+    dividend_yield: Annotated[float | None, Field(description="殖利率（%）")]
     dividend_year: Annotated[str, Field(description="殖利率所用的股利年度（民國年，例如 114）；空字串＝無")]
     fiscal: Annotated[str, Field(description="本益比、淨值比所用的財報年／季（民國，上市如 115/2、上櫃如 115Q2）；空字串＝無")]
-    volume: Annotated[Optional[float], Field(description="成交量（股）")]
+    volume: Annotated[float | None, Field(description="成交量（股）")]
 
     @classmethod
     def of(cls, s: StockSnapshot) -> "StockValuation":
@@ -69,8 +69,8 @@ class StockValuation:
                    s.dividend_year, s.fiscal, s.volume)
 
 
-ListedDate = Annotated[Optional[date], Field(description="上市資料日（西元）；未查上市或無資料為 null")]
-OtcDate = Annotated[Optional[date], Field(description="上櫃資料日（西元）；未查上櫃或無資料為 null")]
+ListedDate = Annotated[date | None, Field(description="上市資料日（西元）；未查上市或無資料為 null")]
+OtcDate = Annotated[date | None, Field(description="上櫃資料日（西元）；未查上櫃或無資料為 null")]
 
 
 @dataclass(frozen=True)
@@ -84,7 +84,7 @@ class ScreenerResult:
     sort_by: Annotated[str, Field(description="排序依據（yield、pe、pb、change、volume）")]
     total: Annotated[int, Field(description="符合條件的股票數（分頁前）")]
     offset: Annotated[int, Field(description="本頁第一筆在全部結果中的位置（0 起算）")]
-    stocks: Annotated[List[StockValuation], Field(description="本頁的股票，依 sort_by 排序；該指標為 null 的排在最後")]
+    stocks: Annotated[list[StockValuation], Field(description="本頁的股票，依 sort_by 排序；該指標為 null 的排在最後")]
 
 
 @dataclass(frozen=True)
@@ -106,25 +106,25 @@ class PeerComparison:
     listed_date: ListedDate
     otc_date: OtcDate
     peer_count: Annotated[int, Field(description="上市＋上櫃同業家數（含該股）")]
-    median_pe: Annotated[Optional[float], Field(description="同業本益比中位數")]
-    median_pb: Annotated[Optional[float], Field(description="同業股價淨值比中位數")]
-    median_dividend_yield: Annotated[Optional[float], Field(description="同業殖利率中位數（%）")]
-    pe_rank: Annotated[Optional[Rank], Field(description="本益比由低到高的名次；該股無本益比為 null")]
-    pb_rank: Annotated[Optional[Rank], Field(description="股價淨值比由低到高的名次；該股無淨值比為 null")]
-    dividend_yield_rank: Annotated[Optional[Rank], Field(description="殖利率由高到低的名次；該股無殖利率為 null")]
+    median_pe: Annotated[float | None, Field(description="同業本益比中位數")]
+    median_pb: Annotated[float | None, Field(description="同業股價淨值比中位數")]
+    median_dividend_yield: Annotated[float | None, Field(description="同業殖利率中位數（%）")]
+    pe_rank: Annotated[Rank | None, Field(description="本益比由低到高的名次；該股無本益比為 null")]
+    pb_rank: Annotated[Rank | None, Field(description="股價淨值比由低到高的名次；該股無淨值比為 null")]
+    dividend_yield_rank: Annotated[Rank | None, Field(description="殖利率由高到低的名次；該股無殖利率為 null")]
     sort_by: Annotated[str, Field(description="peers 的排序依據（yield、pe、pb、change、volume）")]
-    peers: Annotated[List[StockValuation], Field(description="依 sort_by 排序的前 limit 家同業；該股不在其中時附在最後")]
+    peers: Annotated[list[StockValuation], Field(description="依 sort_by 排序的前 limit 家同業；該股不在其中時附在最後")]
     not_shown: Annotated[int, Field(description="排序在 limit 之後、未列出的同業家數")]
 
 
-def _day(text: Optional[str]) -> Optional[date]:
+def _day(text: str | None) -> date | None:
     try:
         return datetime.strptime(text or "", "%Y%m%d").date()
     except ValueError:
         return None
 
 
-def _fmt(v: Optional[float], suffix: str = "") -> str:
+def _fmt(v: float | None, suffix: str = "") -> str:
     return "-" if v is None else f"{v:,.2f}{suffix}"
 
 
@@ -136,7 +136,7 @@ def format_row(s: StockValuation, marker: str = "") -> str:
     )
 
 
-def sort_rows(rows: List[StockSnapshot], sort_by: str) -> List[StockSnapshot]:
+def sort_rows(rows: list[StockSnapshot], sort_by: str) -> list[StockSnapshot]:
     """Sort by the chosen metric; stocks without that metric go last."""
     attr, desc = SORTS[sort_by]
     have = [s for s in rows if getattr(s, attr) is not None]
@@ -144,7 +144,7 @@ def sort_rows(rows: List[StockSnapshot], sort_by: str) -> List[StockSnapshot]:
     return sorted(have, key=lambda s: getattr(s, attr), reverse=desc) + missing
 
 
-def register_tools(mcp: "ToolRegistrar", client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: "ToolRegistrar", client: TWSEAPIClient | None = None) -> None:
     _client = client or TWSEAPIClient.get_instance()
 
     @mcp.tool(output_schema=output_schema(ScreenerResult))
@@ -234,7 +234,7 @@ def register_tools(mcp: "ToolRegistrar", client: Optional[TWSEAPIClient] = None)
             values = [getattr(s, attr) for s in peers if getattr(s, attr) is not None]
             return median(values) if values else None
 
-        def rank(attr, low_first) -> Optional[Rank]:
+        def rank(attr, low_first) -> Rank | None:
             values = sorted((s for s in peers if getattr(s, attr) is not None),
                             key=lambda s: getattr(s, attr), reverse=not low_first)
             pos = next((i for i, s in enumerate(values) if s.code == code), None)
@@ -251,7 +251,7 @@ def register_tools(mcp: "ToolRegistrar", client: Optional[TWSEAPIClient] = None)
             max(len(ordered) - limit, 0),
         )
 
-        def place(r: Optional[Rank]) -> str:
+        def place(r: Rank | None) -> str:
             return "-" if r is None else f"{r.position}/{r.of}"
 
         lines = [

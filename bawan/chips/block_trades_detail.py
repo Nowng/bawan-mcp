@@ -1,16 +1,17 @@
 """TWSE block trade (鉅額交易) daily detail, per-transaction, from BFIAUU (sources/twse/bfiauu.py)."""
 
-from typing import Optional
+
 from fastmcp import FastMCP
+
 from ..platform.api_client import TWSEAPIClient
-from ..platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
-from ..platform.formatters import printed
-from ..platform.params import Limit, Offset, RequiredTradingDate
 from ..platform.decorators import handle_api_errors
+from ..platform.formatters import printed
+from ..platform.pagination import DEFAULT_DISPLAY_LIMIT, Page
+from ..platform.params import Limit, Offset, RequiredTradingDate
 from ..sources.twse.bfiauu import block_trades
 
 
-def register_tools(mcp: FastMCP, client: Optional[TWSEAPIClient] = None) -> None:
+def register_tools(mcp: FastMCP, client: TWSEAPIClient | None = None) -> None:
     """Register TWSE block trade detail tools."""
     _client = client or TWSEAPIClient.get_instance()
 

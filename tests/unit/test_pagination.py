@@ -1,4 +1,5 @@
 import pytest
+
 from bawan.platform.errors import InvalidArgument
 from bawan.platform.pagination import Page
 
