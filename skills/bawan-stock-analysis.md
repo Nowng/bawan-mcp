@@ -131,7 +131,7 @@ portfolio_optimize(tickers=["2330", "2454", "2881"], objective="max_sharpe")
 五、相對強弱：vs 大盤、vs 同業各一句。
 六、期貨疊加（或「無股票期貨」）：未沖銷趨勢＋大戶方向＋保證金註記。
 七、風險警告：注意股/處置股/暫停/當沖限制（若無，寫「無」）。
-八、與基本面交叉檢查：引用 bawan-stock-fundamental-analysis.md 結論或註明「未執行」。
+八、與基本面交叉檢查：引用 bawan-stock-fundamental-analysis.md 結論或註明「未執行」；法人預估面可加 `get_analyst_consensus(symbol="代號")`（Yahoo 第三方彙總目標價/評等/EPS，僅供參考、恆附來源標註）。
 ```
 
 ## 紀律（不可違反）

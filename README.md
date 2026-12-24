@@ -220,7 +220,7 @@ bawan 不是手寫的重複實作，而是以 wagui spec store 為核心的**逆
 
 1. **掃描（scan）**：以 tree-sitter 解析上游與目標倉庫，抽取函式/工具註冊等「事實」（facts.json）。
 2. **規格提取（mine）**：由事實生成 EARS 格式的需求節點（event-when-system-then 語法）；每個節點**必須引用來源**：檔案路徑＋行號範圍＋內容 sha256 digest，無效引用將被驗證程序 reject。
-3. **人工確認門（confirm gate）**：規格節點經引用驗證（citations pass）後進入 review queue，由維護者逐項 confirm/reject；reject 的回到 rework pool。目前 store 共 266 個節點（258 requirement＋6 design-decision＋2 impl-note），全部 confirmed。
+3. **人工確認門（confirm gate）**：規格節點經引用驗證（citations pass）後進入 review queue，由維護者逐項 confirm/reject；reject 的回到 rework pool。目前 store 共 775 個節點（548 requirement＋6 design-decision＋221 impl-note），769 個 confirmed、6 個 under_review（法人預估共識：3 requirement＋3 impl-note，引用已全數驗證，待維護者確認）。
 4. **實作（implement）**：每個實作階段先寫 plan（任務分解）→ TDD（先紅後綠的契約測試）→ 移植；對「簡單工具」以工廠 spec 宣告式註冊，保持與上游逐字等價。
 5. **gates 驗證**：預設測試 suite（約 3400 項，排除 live API）、integration live sweep（實際介接上游 API，最近一次 213/213 全綠）、import-linter 分層契約（13 kept / 0 broken）、ruff lint（僅 changed 路徑）。
 6. **ledger 與報告**：每個階段的決策、偏離（deviation）與裁示（ruling）記錄於 ledger；完成後產出 verification report 與 FEATURE-MAP 更新，並以 conventional commit 入庫。

@@ -7,4 +7,6 @@ dist/
 .env
 macro.db
 macro.db-journal
+bawan.db
+bawan.db-journal
 .wagui/

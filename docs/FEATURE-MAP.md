@@ -21,7 +21,7 @@
 | A5 | 匯率 / 總經指標 | `tools.macro.exchange-rates.*`（CBC）、`tools.macro.ndc-indicators.*`（PMI、景氣燈號） | 無 | **twsemcp 特有** |
 | A6 | ETF 資料 | `tools.etf.*`（NAV、 holdings(SITCA)、基本資料、月統計）、`tools.trading.etf.*` | 無 | **twsemcp 特有** |
 | A7 | 交易行事曆 / 休市 | `tools.other.get-market-holiday-schedule` | `market-data.service.default-calendar`（依 symbol 尾碼） | **重疊 → twsemcp 優先**（TW 曆法） |
-| A8 | 美股/全球資料（yfinance、Finviz movers、VIX） | 無 | `market-data.fetchers.*`、`service.get-market-overview`、`get-movers`、`types.fear-level-from-vix` | **不在 bawan 網域 → 不採用** |
+| A8 | 美股/全球資料（yfinance、Finviz movers、VIX） | 無 | `market-data.fetchers.*`、`service.get-market-overview`、`get-movers`、`types.fear-level-from-vix` | **不在 bawan 網域 → 不採用**（2026-12-24 例外追加：Yahoo Finance quoteSummary 法人預估共識 `get_analyst_consensus`（bawan.analyst），僅限台股代號之第三方彙總預估，非行情類） |
 
 ## B. 衍生品（期貨 / 選擇權）— bawan 核心，全部 twsemcp
 
