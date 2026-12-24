@@ -42,10 +42,11 @@ def _expiry(days: int = 91) -> str:
 # --- 註冊 ---------------------------------------------------------------------
 
 
-def test_register_registers_four_readonly_tools():
+def test_register_registers_five_readonly_tools():
     registrar = _FakeRegistrar()
     tools.register(registrar)
     assert sorted(registrar.tool_names) == [
+        "options_compute_payoffs",
         "options_greeks",
         "options_implied_volatility",
         "options_iv_surface",

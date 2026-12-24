@@ -179,7 +179,32 @@ async def options_iv_surface_live(
         return {"status": "error", "error": str(exc)}
 
 
+def options_compute_payoffs(
+    legs: list[dict[str, Any]],
+    underlying_price: float,
+    price_grid: list[float] | None = None,
+) -> dict[str, Any]:
+    """期權組合到期損益曲線（Black-76 域純 numpy 延伸：只算到期內在價值、無 I/O）。
+
+    legs: 非空 list[dict]，每腿 {type: 'call'|'put'|'stock', side: 'long'|'short',
+    strike: float（stock 腿免）, expiry: 'YYYY-MM-DD'（stock 腿免）, premium?: float,
+    quantity?: int=1}。v1 約束：所有非 stock 腿必須同一 expiry；premium 省略＝0
+    （純內在價值，回傳標 premium_source='intrinsic'），不做理論權利金推算（裁示 1）。
+    stock 腿 premium 欄位＝持股成本。underlying_price: 標的價——語意為 TXO 期貨價
+    （裁示 6），現金交割。price_grid: 自選評估價列；省略時 strikes ±10% 展開 201 點。
+    回傳 {points:[{price,pnl}...], breakevens, max_profit, max_loss, legs_normalized,
+    premium_source, underlying_price}；max_profit/max_loss 為 grid 掃描極值。
+    """
+    try:
+        from bawan.derivatives.options.payoff import compute_payoffs
+
+        return compute_payoffs(legs, underlying_price, price_grid)
+    except Exception as exc:  # noqa: BLE001 — 工具契約：任何失敗都轉 {"status":"error"}
+        return {"status": "error", "error": str(exc)}
+
+
 _READ_ONLY_TOOLS = [
+    options_compute_payoffs,
     options_implied_volatility,
     options_greeks,
     options_iv_surface,
@@ -188,6 +213,6 @@ _READ_ONLY_TOOLS = [
 
 
 def register(registrar: ToolRegistrar) -> None:
-    """Register the four read-only options tools on `mcp`."""
+    """Register the read-only options tools on `mcp`."""
     for fn in _READ_ONLY_TOOLS:
         registrar.tool(name=fn.__name__, annotations=_READ_ONLY_ANNOTATIONS)(fn)

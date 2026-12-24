@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **267 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **268 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -38,7 +38,7 @@ bawan 是台股股市 MCP 伺服器，提供 **267 支**工具，涵蓋行情、
 | 6 | 財務、估值與股利 | 14 | 財報三表、獲利能力、EPS、月營收、股利、估值、同業 |
 | 7 | ESG 與企業社會責任 | 17 | 氣候、能源、水廢、供應鏈、CSR |
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
-| 9 | 期貨與選擇權 | 21 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks |
+| 9 | 期貨與選擇權 | 22 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks、組合損益 |
 | 10 | 選股與技術分析 | 15 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
 | 11 | 投資組合管理 | 27 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度） |
 | 12 | 回測引擎 | 14 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals` |
@@ -142,7 +142,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（267 支，依分類）
+# 工具型錄（268 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1384,9 +1384,9 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
 - `offset`（int，預設 0）：跳過前 N 筆（預設 0，搭配 limit 分頁）
 
-## 9. 期貨與選擇權（21 支）
+## 9. 期貨與選擇權（22 支）
 
-期交所（TAIFEX）期貨與選擇權每日行情、三大法人期權.flow、大額交易人未平倉、Put/Call Ratio、Delta、保證金、年／月統計。注意各工具的區間上限。選擇權 IV/Greeks 四工具：前三支（`options_implied_volatility`／`options_greeks`／`options_iv_surface`）為 Black-76 純 numpy 計算（無 scipy），吃呼叫端供給的報價列與標的期貨價、無 I/O；`options_iv_surface_live` 為 live-fetch wrapper（自動抓 FinMind TXO 結算價＋TAIFEX 標的期貨價計算曲面，需 `FINMIND_API_TOKEN` 環境變數）。資料餵入沿用既有 TAIFEX／FinMind 工具。
+期交所（TAIFEX）期貨與選擇權每日行情、三大法人期權.flow、大額交易人未平倉、Put/Call Ratio、Delta、保證金、年／月統計。注意各工具的區間上限。選擇權計算五工具：前四支（`options_compute_payoffs`／`options_implied_volatility`／`options_greeks`／`options_iv_surface`）為 Black-76 域純 numpy 計算（無 scipy）、無 I/O，吃呼叫端供給的輸入；`options_iv_surface_live` 為 live-fetch wrapper（自動抓 FinMind TXO 結算價＋TAIFEX 標的期貨價計算曲面，需 `FINMIND_API_TOKEN` 環境變數）。資料餵入沿用既有 TAIFEX／FinMind 工具。
 
 
 ### get_annual_trading_volume
@@ -1518,6 +1518,15 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 查詢股票期貨保證金一覽表，顯示各股票期貨的保證金率及分組級距。 留空 stock_code 則顯示全部；可輸入股票代號（如 2330）或期貨契約代碼（如 TXF）。
 
 - `stock_code`（str）：股票代號（如 2330）或期貨契約代碼（如 CAF）。留空則顯示全部。
+
+### options_compute_payoffs
+
+期權組合到期損益（payoff）曲線：多腿組合（call／put／正股，long／short）在價列上的到期内在價值＋權利金淨額，附 breakeven 與 grid 掃描極值。純 numpy 無 I/O；v1 限同一到期日，`premium` 省略＝0（純内在價值、回傳標 `premium_source="intrinsic"`），不做理論权利金推算。错误回 `{"status": "error"}`。
+
+- `legs`（list[dict]，必填）：非空腿列，每腿 `{type: 'call'|'put'|'stock', side: 'long'|'short', strike: float（stock 腿免）, expiry: 'YYYY-MM-DD'（stock 腿免）, premium?: float, quantity?: int=1}`；所有非 stock 腿必須同一 expiry；stock 腿 premium 欄位＝持股成本
+- `underlying_price`（float，必填）：標的价（正數；語意為 TXO 標的期貨價，現金交割）
+- `price_grid`（list[float]，選填）：自選評估價列（≥1 點）；省略時 strikes ±10% 展開 201 點
+- 回傳：`points`（[{price, pnl}…]）、`breakevens`、`max_profit`／`max_loss`（grid 掃描極值，非理論未受界限極值）、`legs_normalized`、`premium_source`（"user"／"intrinsic"）、`underlying_price`
 
 ### options_implied_volatility
 
