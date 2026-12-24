@@ -4,7 +4,7 @@
 - 權威來源：`../../../docs/design/2026-12-18-bawan-ta-algo-roadmap-plan.md` §4 Phase 3（使用者裁決 m15401 全數拍板；3b 盤中即時暫緩、不建 spec）
 - 基準：master 1356f05、243 tools、suite 3170 passed/221 deselected/1 xfailed、verify_citations 276/276
 - Spec 節點（wagui store root=`stock/.wagui/stores/bawan`）：`bawan.taalgo.factor-toolkit`、`bawan.taalgo.task-scheduler`、`bawan.taalgo.options-iv-greeks` 三節點**已存在且 confirmed**；body 為 umbrella 級，實作細節以本計畫＋spec note 沉澱。
-- 外部證據：`bawan/p2e-options-dataprobe.md`（2026-12-18 探測）——FinMind `TaiwanOptionDaily` 免費層可取（6,660 列/日、settlement 齐備）；TAIFEX 既有整合 10 模組可直接用（`daily_market_report.get_daily_options_market_report`、`options_analytics.get_options_delta` 官方 delta 交叉驗證）。**探測結論：完整 IV 曲面可交付，降級預案不觸發。**
+- 外部證據：`bawan/p2e-options-dataprobe.md`（2026-12-18 探測）——FinMind `TaiwanOptionDaily` 免費層可取（6,660 列/日、settlement 齊備）；TAIFEX 既有整合 10 模組可直接用（`daily_market_report.get_daily_options_market_report`、`options_analytics.get_options_delta` 官方 delta 交叉驗證）。**探測結論：完整 IV 曲面可交付，降級預案不觸發。**
 - ⚠️ 探測更正：spec body 稱「BSM 引擎（已存在）」——實測 repo **無任何 BSM/Black-Scholes 模組**（grep `black_scholes|norm.cdf|scipy.stats` 零命中）。3c 需自建 **Black-76** 引擎（TAIFEX 期權標的為 TX 期貨，正確模型為 Black-76 非 BSM）；scipy 已在 .venv（vectorbt 引入）。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:test-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -29,9 +29,9 @@
 
 ## Review Focus（spec 暗示但無任務測試覆蓋、最可能咬人的輸入）
 
-1. **3a 因子面板含 NaN/重複 (ticker,date)**：IC 計算須 dropna 對齊、重複鍵須明确裁決（保留後值或報錯）——測試釘死。
-2. **3a 前視報酬跨邊界**：最後 h 日無前視報酬 → 該日不进 IC 序列，不得 silently 填 0。
-3. **3d cron 表達式非法**（如 `@everybogus`）→ error payload，不得炸 server；排程執行期例外 → 记录進 job 狀態、不中斷排程器。
+1. **3a 因子面板含 NaN/重複 (ticker,date)**：IC 計算須 dropna 對齊、重複鍵須明確裁決（保留後值或報錯）——測試釘死。
+2. **3a 前視報酬跨邊界**：最後 h 日無前視報酬 → 該日不進 IC 序列，不得 silently 填 0。
+3. **3d cron 表示式非法**（如 `@everybogus`）→ error payload，不得炸 server；排程執行期例外 → 記錄進 job 狀態、不中斷排程器。
 4. **3d 同名 job 重複 add** → 明確裁決（覆蓋或 ValueError）——測試釘死。
 5. **3c OTM 選擇權無 IV 解**（權利金 < 內含價值或完全無時間價值）→ 回傳 null＋reason，不得擲未捕捉例外；T≤0（到期日）→ error payload。
 6. **3c 標的期貨價 F 缺失**（非交易日/資料延遲）→ error payload 指明缺哪一輸入。
@@ -43,10 +43,10 @@
 
 ### 設計（方法論逆向自 stefan-jansen/alphalens-reloaded；零執行期依賴）
 - **新 domain `bawan/factor/`**：`types.py`／`engine.py`（純計算）／`service.py`（IO seam：價格面板向 market_data 既有 bounded gather 取用）／`tools.py`（薄殼＋error payload）。
-- **輸入契约**：factor panel 以 records 傳入 `[{ticker, date, value}, ...]`（JSON 原生）；cell 上限 50,000 → 超限 error payload。價格向內由 service 向 market_data 取 close 面板（既有 seam），封閉區間裁決同 screener 慣例。
-- **engine.py 純函數**（全部吃 `factor: pd.DataFrame`（index=date、columns=ticker）＋`close: pd.DataFrame` 同構）：
-  - `forward_returns(close, horizon)` → `close.shift(-h)/close - 1`（最後 h 日自然 NaN，不进統計）。
-  - `information_coefficient(factor, fwd)` → 逐日 Spearman rank corr 序列＋summary：ic_mean、ic_std、**icir = mean/std**、t-stat、覆盖率（有效日數/請求日數）。
+- **輸入契約**：factor panel 以 records 傳入 `[{ticker, date, value}, ...]`（JSON 原生）；cell 上限 50,000 → 超限 error payload。價格向內由 service 向 market_data 取 close 面板（既有 seam），封閉區間裁決同 screener 慣例。
+- **engine.py 純函式**（全部吃 `factor: pd.DataFrame`（index=date、columns=ticker）＋`close: pd.DataFrame` 同構）：
+  - `forward_returns(close, horizon)` → `close.shift(-h)/close - 1`（最後 h 日自然 NaN，不進統計）。
+  - `information_coefficient(factor, fwd)` → 逐日 Spearman rank corr 序列＋summary：ic_mean、ic_std、**icir = mean/std**、t-stat、覆蓋率（有效日數/請求日數）。
   - `quantile_returns(factor, fwd, n_quantiles=5)` → 逐日按因子值分桶、各桶前視報酬均值＋**spread = top − bottom**；nan 桶跳過。
   - `factor_decay(factor, close, horizons=[1,5,10,21])` → 各 horizon 的 ic_mean/icir 曲線（衰減表）。
   - `rank_autocorrelation(factor, periods)` → 相鄰 rebalance 期權重 rank 相關（turnover 代理：1 − autocorr）。
@@ -69,9 +69,9 @@
 ## §3D cron 排程系統（task scheduler）
 
 ### 設計
-- **`bawan/platform/scheduler.py`**：APScheduler `BackgroundScheduler` 延遲啟動（首次 add_job 時 start）；job registry（name → cron、task、args、status、last_run/last_error）；task registry：具名可呼叫任務，先註冊 `noop`（探针）＋既有可呼叫服務函數白名單（如 screener 執行、followup 檢查——以既有 service 函數為限，不新造分析邏輯）。
-- **裁決**：同名 add → ValueError（不靜默覆蓋，Review Focus #4）；cron 非法 → ValueError；job 執行期例外 → 写進 job.last_error、排程器 continues。
-- **持久化**：in-memory 為準＋可选 JSON 快照（data dir `scheduler_state.json`，重啟還原 job 定義不還原執行歷史）——最小實作，先 in-memory，快照列為 note 記錄的延伸項。
+- **`bawan/platform/scheduler.py`**：APScheduler `BackgroundScheduler` 延遲啟動（首次 add_job 時 start）；job registry（name → cron、task、args、status、last_run/last_error）；task registry：具名可呼叫任務，先註冊 `noop`（探針）＋既有可呼叫服務函式白名單（如 screener 執行、followup 檢查——以既有 service 函式為限，不新造分析邏輯）。
+- **裁決**：同名 add → ValueError（不靜默覆蓋，Review Focus #4）；cron 非法 → ValueError；job 執行期例外 → 寫進 job.last_error、排程器 continues。
+- **持久化**：in-memory 為準＋可選 JSON 快照（data dir `scheduler_state.json`，重啟還原 job 定義不還原執行歷史）——最小實作，先 in-memory，快照列為 note 記錄的延伸項。
 - **availability contract**：apscheduler 缺席（未裝 extra `[scheduler]`）→ 零工具註冊＋一句 warning（照 portfolio-opt 前例）；`pyproject.toml` 新 extra。
 - **tools.py 4 支**：`scheduler_add_job(name, task, cron, args={})`、`scheduler_list_jobs()`、`scheduler_remove_job(name)`、`scheduler_run_now(name)`（手動觸發、同步回傳結果/錯誤）。
 - registration contract：246→250（有 extra 時）。
@@ -93,12 +93,12 @@
 - **IV solver 裁決**：BrentQ on f(σ)=price(σ)−market；bracket [1e-4, 5.0]；無解（OTM 時間價值不足）→ `iv=None`＋reason；round-trip price→IV→price 誤差 <1e-8 為測試斷言。
 - **tools.py 2 支**：
   - `options_iv_greeks(underlying, strikes?, ...)` — 單契約：輸入 F/K/T/r/type/市價（或給定 IV）→ Black-76 理論價＋全套 Greeks；市價模式另回傳解出的 IV。
-  - `options_iv_surface(date)` — 指定日 TX 選擇權鏈快照 → 逐履約價 IV 表（smile）＋ATM IV＋官方 delta 交叉驗證欄位（roadmap 指定驗證路徑）；無成交契約 naturally 跳過（探測報告：settlement>0 才计）。
+  - `options_iv_surface(date)` — 指定日 TX 選擇權鏈快照 → 逐履約價 IV 表（smile）＋ATM IV＋官方 delta 交叉驗證欄位（roadmap 指定驗證路徑）；無成交契約 naturally 跳過（探測報告：settlement>0 才計）。
 - registration contract：250→252。
 
 ### 測試（tests/derivatives/test_options*.py）
-- [ ] Black-76 封閉解：已知參數手算 golden（call/put parity：C−P＝disc×(F−K)）。
-- [ ] IV round-trip：任意合法參數 price→IV→price <1e-8。
+- [ ] Black-76 封閉解：已知引數手算 golden（call/put parity：C−P＝disc×(F−K)）。
+- [ ] IV round-trip：任意合法引數 price→IV→price <1e-8。
 - [ ] OTM 無解、T≤0、F/K 非法 → error/null payload（Review Focus #5、#6）。
 - [ ] Greeks 極限：深 ITM delta→±1、gamma 對稱、vega>0。
 - [ ] service：fake TAIFEX seam；官方 delta vs 計算 delta 交叉驗證欄位存在且誤差小（合成資料）。

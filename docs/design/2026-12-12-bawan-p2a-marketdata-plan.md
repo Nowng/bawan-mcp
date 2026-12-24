@@ -298,7 +298,7 @@ P2a is **green** only when ALL hold; any miss → **blocked**, stop and report:
 
 **Spec:** P1 gap (Conflict #4); needed by `stock-monthly-yearly-history`, `taiex-index-history`, most OTC tools. **Reference:** `TWSEMCPServer/utils/date_helper.py`.
 **Files:** MODIFY `bawan/platform/date_helper.py` (additive — keep `taipei_today`); test `tests/unit/test_date_helper_ext.py`.
-**Interfaces (add):** `roc_date(...)`, `roc_to_ad(roc) -> str/date`, `ad_to_roc(...) -> str`, `slash_date(...)`, `parse_roc_date(...) -> date`, `roc_day(...) -> str` (ROC-year ↔ AD conversion + ROC day formatting;民国 year ≤200 → +1911, matching P1 `validation.py` ROC convention). *Exact signatures ported from reference `utils/date_helper.py`.*
+**Interfaces (add):** `roc_date(...)`, `roc_to_ad(roc) -> str/date`, `ad_to_roc(...) -> str`, `slash_date(...)`, `parse_roc_date(...) -> date`, `roc_day(...) -> str` (ROC-year ↔ AD conversion + ROC day formatting;民國 year ≤200 → +1911, matching P1 `validation.py` ROC convention). *Exact signatures ported from reference `utils/date_helper.py`.*
 **TDD:** (1) write `test_date_helper_ext.py` — assert `roc_to_ad`/`ad_to_roc` round-trip known dates (e.g. 民國 112 → 2023), `parse_roc_date` parses `112/01/15`, `roc_day` formats a date to ROC day string, edge cases (year boundary, ≤200 ROC) → RED. (2) port helpers → GREEN. (3) commit.
 **Done:** all six helpers match reference; `taipei_today` untouched; test green.
 **Notes:** additive to a P1 module — do not change existing `taipei_today` behavior or its test.

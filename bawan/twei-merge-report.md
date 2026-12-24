@@ -3,7 +3,7 @@
 Date: 2026-12-17. Task: merge twei（同作者 MIT 總經 MCP server）into bawan。
 Executor: orchestrator inline (native, sole writer).
 User rulings: 評估報告後四項裁示（2026-12-17）＝ ①命名（初版 m14535：方案 B 加 `twei_` 防撞名；
-**修訂 m15163：全部 15 支統一 `macro_` 前綴**，實測 237 支 0 撞名）②落點 `bawan/macro/` ③twei repo 凍存歸檔 ④合併後重新 sync 兼作行為驗證。
+**修訂 m15163：全部 15 支統一 `macro_` 字首**，實測 237 支 0 撞名）②落點 `bawan/macro/` ③twei repo 凍存歸檔 ④合併後重新 sync 兼作行為驗證。
 放行：「1. 確認。開始往下進行」。
 Spec nodes（stock store，9 支 `bawan.macro.twei-merge.*`：naming-constraint、storage-sync、
 parsers、query-tools-batch、analytics-tools-batch、cbc-cert-constraint、signal-governance-constraint、
@@ -15,7 +15,7 @@ twei 15 支 MCP tool → `bawan/macro/tools.py`（fastmcp 4.1.3 + ToolRegistrar 
 `discover_tool_modules()` 自動發現，registry 零修改）。核心堆疊原樣移植（pure sqlite3＋pandas，
 框架無關）：`bawan/macro/{db,queries,analytics,normalize,sync,parsers}.py`。
 
-命名（裁示①，修訂 m15163）— 全部 15 支統一 `macro_` 前綴（實測與原 222 支 0 撞名；原 `bawan_twei_`／`bawan_` 案已撤）：
+命名（裁示①，修訂 m15163）— 全部 15 支統一 `macro_` 字首（實測與原 222 支 0 撞名；原 `bawan_twei_`／`bawan_` 案已撤）：
 
 | twei 原名 | bawan 新名 | | twei 原名 | bawan 新名 |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ twei 15 支 MCP tool → `bawan/macro/tools.py`（fastmcp 4.1.3 + ToolRegistrar 
 | describe_indicator | `macro_describe_indicator` | | | |
 
 衝突檢查：與原 222 支 0 exact-name collision；語義重疊 3 處均互補（NDC 燈號雙軌、整體 vs 個股估值、
-大盤 vs 個股情緒），skill 文件已交叉引用指引（見 §4）。
+大盤 vs 個股情緒），skill 檔案已交叉引用指引（見 §4）。
 
 ## 2. 行為等價驗證（裁示④：重新 sync）
 
@@ -39,7 +39,7 @@ twei 15 支 MCP tool → `bawan/macro/tools.py`（fastmcp 4.1.3 + ToolRegistrar 
 - **等價全等**：各源 indicator/obs counts delta=0（indicator 200/8/34/19/18/7/12）；樣本觀測同值
   （EG43M01=2.01@2026-10-01、BP01D01=25853.0@2026-11-30、EF03M01=26.56@2026-10-01）；
   ndc latest 3 列全同；cbc 2024 聚合 digest（85054 列, sum 63743769524.4368）全等。
-- **15/15 tools live smoke OK**（build_server()+call_tool 實打）：7 支儀表板全回預期旗標
+- **15/15 tools live smoke OK**（build_server()+call_tool 實打）：7 支儀錶板全回預期旗標
   （business_cycle phase=expansion、credit_expanding、listed:valuation_expensive ERP pct 0.0、
   margin_expanding/cash_inflow、rate_gap_widening…），查詢 7 支（FTS 搜尋、describe、序列、比較、latest）
   與 derive（op=spread）正常。
@@ -48,32 +48,32 @@ twei 15 支 MCP tool → `bawan/macro/tools.py`（fastmcp 4.1.3 + ToolRegistrar 
 ## 3. 測試與 gates
 
 - 移植 twei 測試 105 支（fixtures replay，不依賴 live DB）＋新寫 fastmcp 註冊契約 18 支
-  （15 支參數化名稱/描述驗證＋3 支 registrar 整合）＝ **tests/macro 123 passed**。
+  （15 支引數化名稱/描述驗證＋3 支 registrar 整合）＝ **tests/macro 123 passed**。
 - 預設 suite（offline＋contract）全綠（見 ledger 當日記錄；本次 docs-only 變更後再跑確認，結果記於 ledger）。
 - import-linter 8 條契約 kept / 0 broken（`bawan.macro` 納入分層）；ruff changed 路徑全過。
-- Python 3.13.14 實測 compileall＋全 suite 通過（twei 原聲明 ≥3.14，移植時對齊 bawan ≥3.12）。
+- Python 3.13.14 實測 compileall＋全 suite 透過（twei 原宣告 ≥3.14，移植時對齊 bawan ≥3.12）。
 - 已知 cosmetic：sync 回傳 dict 與 `list[dict]` 型別註解不一致的 pydantic UserWarning（不影響行為，
   列為未來 erratum 候選，未裁示不改）。
 
-## 4. 文件合併（spec：docs-merge）
+## 4. 檔案合併（spec：docs-merge）
 
 - `README.md`：工具計數 222→237、功能域表加 `macro`、分類總覽加總經列、資料來源表加 5 個新源
   （securities/mol/bot/customs/stocks）＋cbc/ndc 描述擴充、環境變數加 `BAWAN_MACRO_DB`、
   故障排除加快取同步列、階段史加 twei 合併、版權章加 twei attribution。
-- `skills/bawan-mcp.md`：新增 **§14 總經資料（twei 合併快取）（15 支）**完整工具型錄（參數＋範例）、
+- `skills/bawan-mcp.md`：新增 **§14 總經資料（twei 合併快取）（15 支）**完整工具型錄（引數＋範例）、
   索引表第 14 列、playbooks 清單、日期慣例例外（macro 用 `YYYY-MM-DD`）。
-- `skills/bawan-macro-analysis.md`（新）：自 twei playbook 移植，工具名全換新前綴、
+- `skills/bawan-macro-analysis.md`（新）：自 twei playbook 移植，工具名全換新字首、
   加「資料前提」（sync_status 查 freshness）與 cross-ref 分工（本 playbook 管總經位置、
   bawan-market-overview 管大盤技術/籌碼）。
-- `skills/bawan-market-overview.md` Step 7：加 3 支 macro 儀表板工具＋指引「完整總經脈絡改用
+- `skills/bawan-market-overview.md` Step 7：加 3 支 macro 儀錶板工具＋指引「完整總經脈絡改用
   bawan-macro-analysis.md 七步框架」。
 - 雙軌指引（NDC 燈號）：`get_business_cycle_indicators`（即時 API 版）與 `macro_business_cycle`
-  （本地快取儀表板版）互存；文件明示日常分析以 macro 版為準、交叉驗證用 API 版。
+  （本地快取儀錶板版）互存；檔案明示日常分析以 macro 版為準、交叉驗證用 API 版。
 
 ## 5. twei repo 凍存（spec：repo-freeze）
 
-原 repo（`stock/twei/`）加凍存聲明後保留 git history 歸檔；程式碼以 copy＋attribution 進入
-`bawan/macro`（上游著作權聲明見 README §6）。凍存後不再維護，後續總經演化只在 bawan 進行。
+原 repo（`stock/twei/`）加凍存宣告後保留 git history 歸檔；程式碼以 copy＋attribution 進入
+`bawan/macro`（上游著作權宣告見 README §6）。凍存後不再維護，後續總經演化只在 bawan 進行。
 
 ## 6. Commits（bawan-mcp）
 

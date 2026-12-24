@@ -1,13 +1,13 @@
 # bawan 個股基本面分析 Playbook
 
 > **用途**：分析單一股票的基本面：業務與產業、成長性、獲利能力、財務結構、估值、股利與治理風險，產出結構化的基本面報告。
-> **讀者**：小型語言模型。照步驟呼叫工具，不要跳步、不要憑記憶編造數據。
-> **參數與工具明細**：全部以 `bawan-mcp.md` 為準；本文件只講分析流程與判讀規則。
+> **讀者**：小型語言模型。照步驟呼叫工具，不要跳步、不要憑記憶編造資料。
+> **引數與工具明細**：全部以 `bawan-mcp.md` 為準；本檔案只講分析流程與判讀規則。
 
 ## 分析方法論（來源）
 
 1. **報告結構**（CFA Institute Research Challenge  equity research 模板；M&I / WallStreetPrep 研究報告大綱）：投資觀點 → 公司與產業 → 財務分析（成長、獲利、現金流、資本結構）→ 估值 → 風險。報告必須有明確立場（審慎看多／中立／審慎看空）與理由。
-2. **公司分析的本質**（AnalystPrep / CFA 課程要領）：公司分析＝對「未來財務結果」形成並論證觀點；所有歷史數據都要導向對將來的判斷，不是數字羅列。
+2. **公司分析的本質**（AnalystPrep / CFA 課程要領）：公司分析＝對「未來財務結果」形成並論證觀點；所有歷史資料都要導向對將來的判斷，不是數字羅列。
 3. **盈餘品質**（學術審計與財務分析通則）：淨利必須與 Operating Cash Flow 互證；應收與存貨相對營收異常膨脹＝盈餘品質警訊。
 4. **相對估值**（sell-side 實務）：P/E、P/B 與同業中位數、自身歷史區間比較，不用絕對閾值。
 5. **月營收領先性**（公開資訊觀測站申報規定）：月營收於每月 10 日前申報，早於季報（約 25 天後），是短線最早的基本面訊號。
@@ -38,7 +38,7 @@ get_company_monthly_revenue(code="代號", start_month="24個月前YYYYMM", end_
 get_company_income_statement(code="代號")                      # 最新一季綜合損益表
 get_company_income_statement(code="代號", year="前一年", season=N)  # 回溯 4–8 季
 get_company_profitability_analysis(code="代號")                # 營益分析（部門／產品別）
-get_company_profitability_analysis_summary()                     # 摘要（全體公司營益排行；以 order_by/order_direction/limit 調整，無個股篩選參數）
+get_company_profitability_analysis_summary()                     # 摘要（全體公司營益排行；以 order_by/order_direction/limit 調整，無個股篩選引數）
 get_company_eps_statistics(code="代號")                        # 各產業 EPS 統計
 ```
 判讀規則：
@@ -54,7 +54,7 @@ get_company_cash_flow_statement(code="代號")  # 現金流量表
 get_company_lending_and_guarantees(code="代號")  # 背書保證與資金貸與
 ```
 判讀規則：
-- 負債比、流動比是否惡化；短債占比過高＝流動性風險。
+- 負債比、流動比是否惡化；短債佔比過高＝流動性風險。
 - **盈餘品質**（方法論 3）：近 4 季 Operating CF 合計 vs 稅後淨利合計；OCF 長期低於淨利＝警訊。
 - 背書保證與資金貸與餘額異常增大＝關係人風險，須在報告列為風險項。
 
@@ -92,7 +92,7 @@ get_company_daily_insider_trades_untransferred(code="代號") # 內部人未過�
 ```text
 get_company_major_news(code="代號")     # 重大訊息
 get_investor_conferences()              # 投資人說明會（若存在）
-get_company_shareholder_meeting_dates(name="公司名稱")  # 股東會日期（參數為公司名稱關鍵字，非代號）
+get_company_shareholder_meeting_dates(name="公司名稱")  # 股東會日期（引數為公司名稱關鍵字，非代號）
 ```
 
 ## 輸出結構（固定模板，依 CFA Research Challenge 大綱）
@@ -106,13 +106,13 @@ get_company_shareholder_meeting_dates(name="公司名稱")  # 股東會日期（
 六、估值：P/E、P/B vs 同業，相對判斷＋一句理由。
 七、股東報酬：配息連續性、殖利率、除息日曆。
 八、紅旗與風險：違規／訴訟/內部人賣出/財務異常（若無，寫「未發現」）。
-九、催化劑：法說會、股東會、月營收公布日。
+九、催化劑：法說會、股東會、月營收公佈日。
 ```
 
 ## 紀律（不可違反）
 
-- 所有數字必須來自工具回傳；工具沒有給的數字（如分析師目標價）寫「無此數據」，嚴格禁止編造。
+- 所有數字必須來自工具回傳；工具沒有給的數字（如分析師目標價）寫「無此資料」，嚴格禁止編造。
 - 每個論點都要附來源工具與期別（某年某季）。
 - 估值判斷必須有參照（同業或自身歷史），不給孤立閾值結論。
-- 上櫃公司：財報三表等工具若僅限上市，先呼叫確認，無數據則註明限制。
+- 上櫃公司：財報三表等工具若僅限上市，先呼叫確認，無資料則註明限制。
 - 本 playbook 產出「基本面觀點」；技術面結論引用 `bawan-stock-analysis.md`，情緒面引用 `bawan-stock-sentiment-analysis.md`，不在此重覆。

@@ -4,13 +4,13 @@
 
 **Goal:** 把 risk 引擎的輸出持久化到 SQLite,新增 snapshot 趨勢查詢、每日告警去重、ack 工作流三個 MCP 工具。
 
-**Architecture:** data.py 加兩張表(pf_risk_snapshots append-only、pf_risk_alerts 每日 upsert+ack)+五個 helper(_extract_target_key + 四個 CRUD);service.py 加三個 orchestration 方法(save_risk_snapshot / get_alert_history / acknowledge_risk_alert,沿用 read/write session 模式);新檔 tools_risk.py 放三個工具函數(自有 configure/register,跟 tools_journal.py 模式);types.py 加三個 Pydantic model。service_risk.py 不改動(純計算函數已足夠)。
+**Architecture:** data.py 加兩張表(pf_risk_snapshots append-only、pf_risk_alerts 每日 upsert+ack)+五個 helper(_extract_target_key + 四個 CRUD);service.py 加三個 orchestration 方法(save_risk_snapshot / get_alert_history / acknowledge_risk_alert,沿用 read/write session 模式);新檔 tools_risk.py 放三個工具函式(自有 configure/register,跟 tools_journal.py 模式);types.py 加三個 Pydantic model。service_risk.py 不改動(純計算函式已足夠)。
 
 **Tech Stack:** Python ≥3.12、SQLAlchemy Core(Table/Metadata,非 ORM)、Pydantic v2、pytest、FastMCP ToolRegistrar、import-linter layers 契約。
 
 **Spec:** `docs/superpowers/specs/2026-12-23-portfolio-risk-persistence-design.md`(commit 01e7c66,已核准)
 
-**環境注意:** 一律用 `.venv/bin/ruff`(0.17.1);測試指令前綴 `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest`。portfolio 測試目錄是 `tests/portfolio/`(設計文件誤寫 tests/unit/,以實際慣例為準)。
+**環境注意:** 一律用 `.venv/bin/ruff`(0.17.1);測試指令字首 `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest`。portfolio 測試目錄是 `tests/portfolio/`(設計檔案誤寫 tests/unit/,以實際慣例為準)。
 
 ---
 
@@ -21,8 +21,8 @@
 | `bawan/portfolio/types.py` | 修改 | +RiskSnapshotSaved、+RiskAlertRecord、+AlertHistoryResult |
 | `bawan/portfolio/data.py` | 修改 | +PF_RISK_SNAPSHOTS、+PF_RISK_ALERTS 表;+_extract_target_key、+insert_risk_snapshot、+upsert_risk_alerts、+list_alert_history、+acknowledge_alert |
 | `bawan/portfolio/service.py` | 修改 | +save_risk_snapshot、+get_alert_history、+acknowledge_risk_alert(PortfolioService 方法) |
-| `bawan/portfolio/tools_risk.py` | 新增 | 三個工具函數 + configure/register |
-| `bawan/portfolio/tools.py` | 修改 | register() 尾端呼叫 tools_risk.register(registrar)(避免 505 行檔再膨脹,函數本体在 tools_risk.py) |
+| `bawan/portfolio/tools_risk.py` | 新增 | 三個工具函式 + configure/register |
+| `bawan/portfolio/tools.py` | 修改 | register() 尾端呼叫 tools_risk.register(registrar)(避免 505 行檔再膨脹,函式本體在 tools_risk.py) |
 | `bawan/portfolio/__init__.py` | 修改 | wiring:import tools_risk + configure(portfolio) |
 | `pyproject.toml` | 修改 | importlinter tools 層 colon 列加 tools_risk |
 | `tests/portfolio/test_data.py` | 修改 | 新表 CRUD/upsert/ack 重置測試 |
@@ -136,7 +136,7 @@ class AlertHistoryResult(BaseModel):
     alerts: list[RiskAlertRecord]
 ```
 
-- [ ] **Step 4: 跑測試確認通過**
+- [ ] **Step 4: 跑測試確認透過**
 
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests/portfolio/test_types.py -q`
 Expected: PASS。
@@ -192,7 +192,7 @@ def test_pf_risk_snapshots_columns(factory):
     assert expected == cols
 ```
 
-注意:factory fixture 回傳 sessionmaker,`factory.kw["bind"]` 拿 engine;若現有 fixture 未暴露此型別,改用測試內自建 engine(参考 test_data.py 頂部現有 pattern)。
+注意:factory fixture 回傳 sessionmaker,`factory.kw["bind"]` 拿 engine;若現有 fixture 未暴露此型別,改用測試內自建 engine(參考 test_data.py 頂部現有 pattern)。
 
 - [ ] **Step 2: 跑測試確認失敗**
 
@@ -246,7 +246,7 @@ PF_RISK_ALERTS = Table(
 
 注意:確認 data.py 既有 import 已有 `uuid` 模組(PF_PORTFOLIOS default=uuid.uuid4 在用);若無,加 `import uuid`。`Date`/`Integer`/`JSON` 從 sqlalchemy import。
 
-- [ ] **Step 4: 跑測試確認通過**
+- [ ] **Step 4: 跑測試確認透過**
 
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests/portfolio/test_data.py -q -k risk`
 Expected: PASS。
@@ -395,7 +395,7 @@ def test_acknowledge_alert_sets_fields(factory):
 - [ ] **Step 2: 跑測試確認失敗**
 
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests/portfolio/test_data.py -q -k "snapshot or alert"`
-Expected: ImportError(函數不存在)。
+Expected: ImportError(函式不存在)。
 
 - [ ] **Step 3: 實作 helper**
 
@@ -539,9 +539,9 @@ def acknowledge_alert(session: Session, alert_id: uuid.UUID, acknowledged_by: st
     return _row_to_alert_record(row)
 ```
 
-注意:`Session` type 已在 data.py import(:57)。`update`/`select`/`insert` 已 import(:37-53)。datetime/date/UTC import 需確認(data.py 頂部若無 `from datetime import ...` 則加)。ack 重置在 Python 端判斷 escalation 條件后用一般 update+values(不需要 SQL CASE)。
+注意:`Session` type 已在 data.py import(:57)。`update`/`select`/`insert` 已 import(:37-53)。datetime/date/UTC import 需確認(data.py 頂部若無 `from datetime import ...` 則加)。ack 重置在 Python 端判斷 escalation 條件後用一般 update+values(不需要 SQL CASE)。
 
-`_extract_target_key` 的定義與測試見 Task 4(放 data.py 模組級私有函數,避免 data→service 反向 import 違反 layers 契約)。
+`_extract_target_key` 的定義與測試見 Task 4(放 data.py 模組級私有函式,避免 data→service 反向 import 違反 layers 契約)。
 
 ---
 
@@ -551,7 +551,7 @@ def acknowledge_alert(session: Session, alert_id: uuid.UUID, acknowledged_by: st
 - Modify: `bawan/portfolio/data.py`(helper 區,insert_risk_snapshot 之前)
 - Test: `tests/portfolio/test_data.py`
 
-**架構決定:** `_extract_target_key` 放 data.py 模組級私有函數(純字串邏輯)。data.py import service_risk 會違反 layers 契約(data 層 < service 層),所以不从 service_risk import。Task 3 的 upsert_risk_alerts 直接用這個同模組函數。
+**架構決定:** `_extract_target_key` 放 data.py 模組級私有函式(純字串邏輯)。data.py import service_risk 會違反 layers 契約(data 層 < service 層),所以不從 service_risk import。Task 3 的 upsert_risk_alerts 直接用這個同模組函式。
 
 - [ ] **Step 1: 寫失敗測試**
 
@@ -583,7 +583,7 @@ def _extract_target_key(details: dict) -> str:
     return "portfolio"
 ```
 
-- [ ] **Step 4: 跑測試確認通過**
+- [ ] **Step 4: 跑測試確認透過**
 
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests/portfolio/test_data.py -q`
 Expected: 全 PASS。
@@ -605,11 +605,11 @@ git commit -m "feat(portfolio): add _extract_target_key for alert dedup"
 
 **模式**:沿用 add_position 的 read/write session 模式。save_risk_snapshot = pre-read(positions+prices)→ compute dashboard+alerts → write transaction(lock_portfolio + insert snapshot + upsert alerts)。list/ack 用 read_only_session_scope / session_scope。
 
-**命名決定(避免方法名与 data 函數同名衝突遞迴)**:service 方法取名 `save_risk_snapshot` / `get_alert_history` / `acknowledge_risk_alert`;data 函數保持 `insert_risk_snapshot` / `upsert_risk_alerts` / `list_alert_history` / `acknowledge_alert`。
+**命名決定(避免方法名與 data 函式同名衝突遞迴)**:service 方法取名 `save_risk_snapshot` / `get_alert_history` / `acknowledge_risk_alert`;data 函式保持 `insert_risk_snapshot` / `upsert_risk_alerts` / `list_alert_history` / `acknowledge_alert`。
 
 - [ ] **Step 1: 寫失敗測試**
 
-在 `tests/portfolio/test_service.py` 加(参考既有 fixture 模式:DatabaseSettings(url=sqlite tmp)→create_engine_from_settings→ensure_schema(engine,METADATA)→PortfolioService(engine, StubMarketData(...))):
+在 `tests/portfolio/test_service.py` 加(參考既有 fixture 模式:DatabaseSettings(url=sqlite tmp)→create_engine_from_settings→ensure_schema(engine,METADATA)→PortfolioService(engine, StubMarketData(...))):
 
 ```python
 import asyncio
@@ -643,27 +643,27 @@ async def test_save_risk_snapshot_persists_row(tmp_path):
 async def test_save_risk_snapshot_appends_but_alerts_dedupe(tmp_path):
     """同日兩筆 snapshot 各自 append(append-only);同 alert 同日去重。"""
     # 建 service + position(同上),save 兩次
-    # assert: PF_RISK_SNAPSHOTS 2 列;PF_RISK_ALERTS 同 (type,target,date) 仅 1 列,
-    #         第二筆 alerts_deduped >= 第一筆 alerts_upserted 中重复者
+    # assert: PF_RISK_SNAPSHOTS 2 列;PF_RISK_ALERTS 同 (type,target,date) 僅 1 列,
+    #         第二筆 alerts_deduped >= 第一筆 alerts_upserted 中重複者
 
 
 async def test_get_alert_history_via_service(tmp_path):
-    # save 一次产生 alert 后:
+    # save 一次產生 alert 後:
     # result = await service.get_alert_history("default", "default")
     # assert isinstance(result, AlertHistoryResult); result.alert_count == len(result.alerts)
     # 帶 filters: alert_type="concentration" / unacked_only=True / date_from / date_to / limit
 
 
 async def test_acknowledge_risk_alert_via_service(tmp_path):
-    # save 产生 alert 后:
+    # save 產生 alert 後:
     # history = await service.get_alert_history("default", "default")
     # rec = await service.acknowledge_risk_alert("default", "default", history.alerts[0].id, "reviewer")
     # assert rec.acknowledged_by == "reviewer" and rec.acknowledged_at
-    # 再 get_alert_history(unacked_only=True) 看不到该 alert
+    # 再 get_alert_history(unacked_only=True) 看不到該 alert
     # 不存在的 id → None
 ```
 
-(完整 body 由實作者依既有 test_service.py fixture 補全;上方为骨架与斷言方向。async 測試需確認 pytest asyncio mode — 跟隨檔內既有 async 測試的 marker/模式。)
+(完整 body 由實作者依既有 test_service.py fixture 補全;上方為骨架與斷言方向。async 測試需確認 pytest asyncio mode — 跟隨檔內既有 async 測試的 marker/模式。)
 
 - [ ] **Step 2: 跑測試確認失敗**
 
@@ -673,7 +673,7 @@ Expected: AttributeError(save_risk_snapshot 不存在)。
 - [ ] **Step 3: 實作**
 
 `bawan/portfolio/service.py` import 區擴充:
-- :40 data import 列加 `insert_risk_snapshot, upsert_risk_alerts, list_alert_history, acknowledge_alert, lock_portfolio, get_or_create_portfolio`(lock_portfolio/get_or_create_portfolio 若已 import 则沿用)
+- :40 data import 列加 `insert_risk_snapshot, upsert_risk_alerts, list_alert_history, acknowledge_alert, lock_portfolio, get_or_create_portfolio`(lock_portfolio/get_or_create_portfolio 若已 import 則沿用)
 - types import 加 `RiskSnapshotSaved, RiskAlertRecord, AlertHistoryResult`
 
 get_risk_alerts 方法之後加三個方法:
@@ -760,12 +760,12 @@ get_risk_alerts 方法之後加三個方法:
 ```
 
 注意:
-- `acknowledge_risk_alert` 方法內呼叫 `acknowledge_alert(session, ...)` 是 data 函數(方法名不同,不遞迴)。
-- `get_alert_history` 方法內呼叫 `list_alert_history(...)` 是 data 函數(方法名不同,不遞迴)。
-- alert_id 非法 UUID 時 `_uuid.UUID()` 会 raise ValueError — 工具層负责 catching(見 Task 6)。
+- `acknowledge_risk_alert` 方法內呼叫 `acknowledge_alert(session, ...)` 是 data 函式(方法名不同,不遞迴)。
+- `get_alert_history` 方法內呼叫 `list_alert_history(...)` 是 data 函式(方法名不同,不遞迴)。
+- alert_id 非法 UUID 時 `_uuid.UUID()` 會 raise ValueError — 工具層負責 catching(見 Task 6)。
 - datetime/date/UTC/asyncio import 確認服務檔頂部已有(:28-29)。
 
-- [ ] **Step 4: 跑測試確認通過**
+- [ ] **Step 4: 跑測試確認透過**
 
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests/portfolio/test_service.py -q`
 Expected: 全 PASS。
@@ -889,7 +889,7 @@ async def test_risk_alert_acknowledge_invalid_uuid():
     result = await tools.portfolio_risk_alert_acknowledge(alert_id="not-a-uuid", acknowledged_by="rev")
     assert result["status"] == "error"
 ```
-注意:工具函數本體在 tools_risk.py,但測試透過 `tools.portfolio_risk_snapshot_save` 呼叫(因為 tools.py register 時引用 tools_risk 的函數;測試端從 tools import 或從 tools_risk import — 跟隨檔內既有 journal 工具測試的 import 模式決定。若既有 journal 測試是 `from bawan.portfolio import tools_journal` 直接測,則本測試也直接測 tools_risk。)
+注意:工具函式本體在 tools_risk.py,但測試透過 `tools.portfolio_risk_snapshot_save` 呼叫(因為 tools.py register 時引用 tools_risk 的函式;測試端從 tools import 或從 tools_risk import — 跟隨檔內既有 journal 工具測試的 import 模式決定。若既有 journal 測試是 `from bawan.portfolio import tools_journal` 直接測,則本測試也直接測 tools_risk。)
 
 7. annotation 測試:
 ```python
@@ -907,7 +907,7 @@ async def test_risk_tools_annotations():
 - [ ] **Step 2: 跑測試確認失敗**
 
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests/portfolio/test_tools.py -q -k "risk_snapshot or risk_alerts or acknowledge or twenty_five"`
-Expected: FAIL(工具未註冊/函數不存在)。
+Expected: FAIL(工具未註冊/函式不存在)。
 
 - [ ] **Step 3: 實作 tools_risk.py**
 
@@ -1002,7 +1002,7 @@ async def portfolio_risk_alert_acknowledge(
         return {"status": "error", "error": str(exc)}
 ```
 
-注意:date_from/date_to 解析失敗会 raise ValueError → 被 except 捕获回 error(與既有工具 error 模式一致)。invalid UUID 在 service 層 `_uuid.UUID()` raise → 同樣被捕获。
+注意:date_from/date_to 解析失敗會 raise ValueError → 被 except 捕獲回 error(與既有工具 error 模式一致)。invalid UUID 在 service 層 `_uuid.UUID()` raise → 同樣被捕獲。
 
 **wiring 三處:**
 
@@ -1012,7 +1012,7 @@ async def portfolio_risk_alert_acknowledge(
 ```python
     tools_risk.register(register)
 ```
-   并在 tools_risk.py 加 register:
+   並在 tools_risk.py 加 register:
 ```python
 _READ_ANNOTATIONS = {"read_only_hint": True}
 _WRITE_ANNOTATIONS = {"read_only_hint": False, "destructive_hint": False, "idempotent_hint": False}
@@ -1023,7 +1023,7 @@ def register(register) -> None:
     register.tool(name=portfolio_risk_alerts_list.__name__, annotations=_READ_ANNOTATIONS)(portfolio_risk_alerts_list)
     register.tool(name=portfolio_risk_alert_acknowledge.__name__, annotations=_WRITE_ANNOTATIONS)(portfolio_risk_alert_acknowledge)
 ```
-   (register 參數名對齊既有 registrar 用法 — 检查 tools.py register() 内 registrar.tool 的實際簽名後对齐;若 registrar 是 ToolRegistrar 物件且有 .tool(name=..., annotations=...) 方法,直接用。)
+   (register 引數名對齊既有 registrar 用法 — 檢查 tools.py register() 內 registrar.tool 的實際簽名後對齊;若 registrar 是 ToolRegistrar 物件且有 .tool(name=..., annotations=...) 方法,直接用。)
 
 2. `bawan/portfolio/__init__.py`(:55-73 wiring 區):
 ```python
@@ -1039,9 +1039,9 @@ def register(register) -> None:
 ```
 "bawan.portfolio.tools : bawan.portfolio.tools_journal : bawan.portfolio.tools_risk"
 ```
-   (colon = 同層互 import 允许;tools_risk 与 tools/tools_journal 同層。)
+   (colon = 同層互 import 允許;tools_risk 與 tools/tools_journal 同層。)
 
-- [ ] **Step 4: 跑測試確認通過**
+- [ ] **Step 4: 跑測試確認透過**
 
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests/portfolio/test_tools.py -q`
 Expected: 全 PASS(25 tools)。
@@ -1084,7 +1084,7 @@ Expected: 全 PASS(deselected integration)。基線:之前 3413 passed + 本次�
 Run: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/pytest tests -q -m integration`
 Expected: 全 PASS(基線 212 passed / 8 skipped)。
 
-- [ ] **Step 6: 最终 commit(若有 format 修正)**
+- [ ] **Step 6: 最終 commit(若有 format 修正)**
 
 ```bash
 git add -A
@@ -1093,16 +1093,16 @@ git commit -m "chore(portfolio): risk persistence regression fixes"
 
 ---
 
-## Self-Review 對照設計文件
+## Self-Review 對照設計檔案
 
 | 設計要求 | 落點 |
 |---|---|
-| pf_risk_snapshots append-only + (portfolio_id, captured_at) 趨勢查詢 | Task 2 表(captured_at index;复合趨勢 index 留給 Phase 2 實際查詢需求,單一 index 已够 Phase 1) |
+| pf_risk_snapshots append-only + (portfolio_id, captured_at) 趨勢查詢 | Task 2 表(captured_at index;複合趨勢 index 留給 Phase 2 實際查詢需求,單一 index 已夠 Phase 1) |
 | pf_risk_alerts UniqueConstraint 4 欄 + upsert | Task 2 表 + Task 3 upsert_risk_alerts |
 | ack 重置僅 warning→critical | Task 3 upsert_risk_alerts ack_reset 條件 + 測試 |
 | 3 工具讀寫分離 hint | Task 6 annotations(list=read, save/ack=write) |
-| threshold 來自 PortfolioSettings 不硬編碼 | 計算复用既有 service_risk.get_risk_dashboard/get_risk_alerts(已讀 settings),本計劃新碼無新閾值 |
+| threshold 來自 PortfolioSettings 不硬編碼 | 計算複用既有 service_risk.get_risk_dashboard/get_risk_alerts(已讀 settings),本計劃新碼無新閾值 |
 | target_key 從 details 萃取 | Task 4 _extract_target_key(ticker→sector→position_id→"portfolio") |
-| Phase 2 接口留 | snapshot 表含 VaR/total_value 序列;beta 資料源未建(設計已註明 #4 前置) |
+| Phase 2 介面留 | snapshot 表含 VaR/total_value 序列;beta 資料源未建(設計已註明 #4 前置) |
 
-**型別一致性檢查:** RiskSnapshotSaved 欄位(Task 1 定義)↔ service.py _write 回傳(Task 5)↔ 工具 model_dump(Task 6)— 一致。RiskAlertRecord ↔ _row_to_alert_record(Task 3)— 一致。service 方法名 save_risk_snapshot/get_alert_history/acknowledge_risk_alert ↔ StubService(Task 6)— 一致。data 函數名 insert_risk_snapshot/upsert_risk_alerts/list_alert_history/acknowledge_alert ↔ service import(Task 5)— 一致。
+**型別一致性檢查:** RiskSnapshotSaved 欄位(Task 1 定義)↔ service.py _write 回傳(Task 5)↔ 工具 model_dump(Task 6)— 一致。RiskAlertRecord ↔ _row_to_alert_record(Task 3)— 一致。service 方法名 save_risk_snapshot/get_alert_history/acknowledge_risk_alert ↔ StubService(Task 6)— 一致。data 函式名 insert_risk_snapshot/upsert_risk_alerts/list_alert_history/acknowledge_alert ↔ service import(Task 5)— 一致。

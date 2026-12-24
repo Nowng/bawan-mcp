@@ -12,19 +12,19 @@
 
 ## Global Constraints
 
-- **数据源：** 仅使用现有 `PortfolioMarketDataSource.get_price_history()` 接口
-- **性能：** 批次并行 fetch（asyncio.gather），无快取层
-- **精度：** float 计算，符合现有 risk.py 风格
-- **架构：** 必须通过 layers 契約測試（technical layer 不能依赖 portfolio layer）
-- **默认参数：** window_days=30, confidence=0.95, 基准=SPY
+- **資料來源：** 僅使用現有 `PortfolioMarketDataSource.get_price_history()` 介面
+- **效能：** 批次並行 fetch（asyncio.gather），無快取層
+- **精度：** float 計算，符合現有 risk.py 風格
+- **架構：** 必須透過 layers 契約測試（technical layer 不能依賴 portfolio layer）
+- **預設引數：** window_days=30, confidence=0.95, 基準=SPY
 
 ## Review Focus
 
-1. **空持仓处理：** 组合为空时应返回 0 或明确错误，而非崩溃
-2. **历史数据不足：** 请求窗口超过可用历史时应返回明确错误信息
-3. **API 失败处理：** price history fetch 失败时应记录警告并返回错误（符合现有风格）
-4. **Beta 计算边界：** 方差为 0 或数据不足时应返回 None 而非除零错误
-5. **权重归一化：** 组合权重应正确归一化（总和=1），避免浮点误差累积
+1. **空持倉處理：** 組合為空時應返回 0 或明確錯誤，而非崩潰
+2. **歷史資料不足：** 請求視窗超過可用歷史時應返回明確錯誤資訊
+3. **API 失敗處理：** price history fetch 失敗時應記錄警告並返回錯誤（符合現有風格）
+4. **Beta 計算邊界：** 方差為 0 或資料不足時應返回 None 而非除零錯誤
+5. **權重歸一化：** 組合權重應正確歸一化（總和=1），避免浮點誤差累積
 
 ---
 

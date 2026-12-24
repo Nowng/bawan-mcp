@@ -4,31 +4,31 @@
 狀態：待使用者 review
 
 **For agentic workers:** 每個 task 獨立完成、獨立 commit；步驟是checkbox逐項執行；測試先行
-（先寫失敗測試→跑確認失敗→實作→跑確認通過→commit）。遇到與本計劃不符的實況，停下來回報，
+（先寫失敗測試→跑確認失敗→實作→跑確認透過→commit）。遇到與本計劃不符的實況，停下來回報，
 不要自行變更設計。
 
 ## Goal
 
 新增 `get_analyst_consensus(symbol)` MCP 工具（Yahoo Finance quoteSummary v10：法人共識
-EPS 預估、目標價、評等、覆蓋人數），附 watchlist 覆蓋盤點腳本 `python -m bawan.analyst.audit`。
+EPS 預估、目標價、評等、覆蓋人數），附 watchlist 覆蓋盤點指令碼 `python -m bawan.analyst.audit`。
 
 ## Architecture
 
 - `bawan/sources/yahoo_analyst/`：Yahoo 專用客戶端（cookie+crumb 握手、quoteSummary 抓取、
-  純函數 parse、後綴解析 .TW→.TWO fallback）。重用 `TWSEAPIClient.fetch_bytes()` 獲得
+  純函式 parse、字尾解析 .TW→.TWO fallback）。重用 `TWSEAPIClient.fetch_bytes()` 獲得
   throttle/breaker/cache/single-flight（throttle_key → yahoo.com 獨立節流桶）。
 - `bawan/analyst/`：新 tool-domain 套件（`register_tools(registrar, client)` 模式）＋
-  `audit.py` 覆蓋盤點腳本。
+  `audit.py` 覆蓋盤點指令碼。
 - `bawan/platform/registry.py`：`SOURCES` 加 `yahoo`、`SOURCE_TAGS` 加 `bawan.analyst → {yahoo}`。
 
 ## Tech Stack
 
 Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient）、SQLAlchemy
-（僅 audit 腳本讀 watchlist 表）、pytest（markers: offline/integration）、ruff（line-length 100）。
+（僅 audit 指令碼讀 watchlist 表）、pytest（markers: offline/integration）、ruff（line-length 100）。
 
 ## Spec
 
-- 設計文件：`docs/superpowers/specs/2026-12-24-analyst-consensus-design.md`（D1–D7 決策與理由）
+- 設計檔案：`docs/superpowers/specs/2026-12-24-analyst-consensus-design.md`（D1–D7 決策與理由）
 - wagui spec store：`.wagui/stores/bawan/` nodes `bawan.analyst.consensus`、
   `bawan.analyst.coverage-audit`、`bawan.analyst.source-tag`
 - 實測 fixture：`tests/fixtures/yahoo_analyst/quoteSummary_2330_tw.json`、
@@ -41,7 +41,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
 - 不新增第三方依賴（requests 已經由 TWSEAPIClient 引入）。
 - 型態類別一律 `@dataclass(frozen=True)`（repo 慣例）。
 - 工具註冊必須經 `ToolRegistrar`（`register_tools(registrar, client=None)` 籤名），
-  不直接裸用 FastMCP（否則丟 output_schema=None/READ_ONLY/tags 默認值）。
+  不直接裸用 FastMCP（否則丟 output_schema=None/READ_ONLY/tags 預設值）。
 - pytest 預設 `-m "not integration"`；真實 API 測試必須標 `@pytest.mark.integration`。
 - 除 `registry.py`（SOURCES/SOURCE_TAGS 兩行）與 `tests/macro/test_tools_registration.py`
   （工具總數斷言）外，不修改其他網域程式碼。
@@ -61,7 +61,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
 5. Decimal 轉換必須 `Decimal(str(raw))`，不可 `Decimal(raw)`。
 6. `audit.py` 跨網域 import（`bawan.portfolio.watchlist`）須附註釋說明理由
    （import-linter 無契約禁止；先例 research→technical 有 P3c R6 註解除外說明）。
-7. **代號轉換正確性（用戶 m00330 特別指示）**：`resolve_symbol` 嚴禁 stripping 英數字——
+7. **代號轉換正確性（使用者 m00330 特別指示）**：`resolve_symbol` 嚴禁 stripping 英數字——
    `00713B` 只產生 `00713B.TW`/`00713B.TWO` 候選（實測 `00713.TW` 是另一檔 ETF，
    去字母會拿到錯資料）；watchlist 的 String(10) 可存英數代號，audit 路徑同樣適用此規則。
 
@@ -118,18 +118,18 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
   def parse_consensus(payload: dict, symbol: str) -> AnalystConsensus: ...
   def resolve_symbol(symbol: str) -> tuple[str, ...]: ...
       # "2330" → ("2330.TW", "2330.TWO")；"2330.TW" → ("2330.TW",)；
-      # "00713B" → ("00713B.TW", "00713B.TWO")——英數代號照字加後綴，
+      # "00713B" → ("00713B.TW", "00713B.TWO")——英數代號照字加字尾，
       # 嚴禁去字母（實測 00713.TW 是另一檔 ETF＝元大高股息低波動，
       # ≠ 00713B 債券 ETF；去字母會拿到錯標的資料，見設計 D3）。
-      # 輸入先 strip().upper()；已含 .TW/.TWO 後綴照字用；其他後綴原樣單元素回傳。
+      # 輸入先 strip().upper()；已含 .TW/.TWO 字尾照字用；其他字尾原樣單元素回傳。
 
   class YahooAnalystClient:
       def __init__(self, api_client: TWSEAPIClient | None = None) -> None: ...
       def get_consensus(self, symbol: str) -> AnalystConsensus | None: ...
       # None = Yahoo 查無此代號（所有候選都 404）；200 但欄位 null = 命中但稀疏（由上層判斷）。
-      # 其他上遊錯誤（非 JSON、網絡失敗）直接拋出（經 TWSEAPIClient/requests 異常）。
+      # 其他上遊錯誤（非 JSON、網路失敗）直接丟擲（經 TWSEAPIClient/requests 異常）。
   ```
-- `bawan/sources/yahoo_analyst/__init__.py` 導出：`AnalystConsensus, EpsEstimate,
+- `bawan/sources/yahoo_analyst/__init__.py` 匯出：`AnalystConsensus, EpsEstimate,
   RatingDistribution, YahooAnalystClient`。
 
 **Steps:**
@@ -154,7 +154,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
 - [ ] 3. 實作 `bawan/sources/yahoo_analyst/client.py`：dataclasses、`parse_consensus`
   （raw/fmt dict 取 `raw` → `Decimal(str(raw))`；缺失/null → None；eps 期序固定
   `0q, +1q, 0y, +1y`）、`resolve_symbol`。
-- [ ] 4. 跑 `pytest tests/analyst/test_client.py -x` 確認 parse/resolve 測試通過。
+- [ ] 4. 跑 `pytest tests/analyst/test_client.py -x` 確認 parse/resolve 測試透過。
 - [ ] 5. 寫握手/fetch 失敗測試（monkeypatch `TWSEAPIClient.fetch_bytes` 回假 bytes）：
   - 成功路徑：handshake（GET `https://fc.yahoo.com/` 取 cookie → GET getcrumb 取 crumb）後
     GET quoteSummary（URL 含 `modules=financialData,earningsTrend,recommendationTrend&crumb=`）
@@ -162,7 +162,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
   - fallback：`.TW` 請求回 `{"quoteSummary":{"error":{"code":"Not Found","httpStatus":404}}}`、
     `.TWO` 回正常 payload → `get_consensus("3529")` 回 `.TWO` 的共識。
   - 全 404：兩候選都回 Not Found → `get_consensus("9999")` 回 `None`。
-  - 非 JSON body（如 `b"<html>blocked</html>"`）→ 拋出（非靜默 None）。
+  - 非 JSON body（如 `b"<html>blocked</html>"`）→ 丟擲（非靜默 None）。
   - 握手快取：連續兩次 `get_consensus` 只握手一次（fetch_bytes 呼叫次數斷言）。
 - [ ] 6. 跑測試確認失敗，實作 `YahooAnalystClient`：
   - 專屬 `requests.Session`（cookie jar）＋`threading.Lock` 保護 `_ensure_handshake()`；
@@ -174,7 +174,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
 - [ ] 7. 寫 `tests/analyst/test_live.py`：`@pytest.mark.integration` 真實 smoke——
   `get_consensus("2330")` 非 None 且 `analyst_count` 為正整數（不硬斷言數值）。
 - [ ] 8. `pytest tests/analyst/ -x`（非 integration）全綠；`ruff check bawan/sources/yahoo_analyst tests/analyst`。
-- [ ] 9. Commit：`feat(sources): Yahoo analyst consensus 客戶端（quoteSummary v10＋後綴解析）`。
+- [ ] 9. Commit：`feat(sources): Yahoo analyst consensus 客戶端（quoteSummary v10＋字尾解析）`。
 
 ## Task 2: MCP 工具 get_analyst_consensus（bawan/analyst/）
 
@@ -192,8 +192,8 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
   ```python
   # bawan/analyst/tools.py
   def format_consensus(consensus: AnalystConsensus) -> str: ...
-      # 中文格式化（純函數，可測）：覆蓋人數、評等（key 映射中文＋recommendationMean/5）、
-      # 評等分布（近月）、目標價 mean/median/high/low、現價與隱含空間、分期 EPS 預估
+      # 中文格式化（純函式，可測）：覆蓋人數、評等（key 對映中文＋recommendationMean/5）、
+      # 評等分佈（近月）、目標價 mean/median/high/low、現價與隱含空間、分期 EPS 預估
       # （0q/+1q/0y/+1y 的 avg 與家數、yearAgoEps 成長）、尾行來源標註＋快照時間。
   def register_tools(registrar: "ToolRegistrar", client=None) -> None:
       # 內部 @registrar.tool + @handle_api_errors() 註冊 get_analyst_consensus(symbol: str) -> str
@@ -207,7 +207,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
   `tests/contract/` 現有寫法——先讀一個現有 contract test 照搬骨架）：
   - 工具 `get_analyst_consensus` 有註冊；tags == `{"yahoo"}`。
   - `format_consensus`（用 fixture parse 出的共識）：輸出含「Yahoo Finance」「第三方彙總」、
-    目標價數字、EPS 數字、快照時間；不含原始英文 key（如 `strong_buy` 未映射）。
+    目標價數字、EPS 數字、快照時間；不含原始英文 key（如 `strong_buy` 未對映）。
   - miss 路徑：fake client 回 None → 工具拋 `InvalidArgument`（或 `handle_api_errors`
     轉 ToolError）且中文訊息含「Yahoo 查無此代號」。
 - [ ] 2. 跑測試確認失敗。
@@ -220,7 +220,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
   `pytest tests/macro -x`。
 - [ ] 7. Commit：`feat(analyst): get_analyst_consensus 工具＋yahoo source tag`。
 
-## Task 3: watchlist 覆蓋盤點腳本（bawan/analyst/audit.py）
+## Task 3: watchlist 覆蓋盤點指令碼（bawan/analyst/audit.py）
 
 **Files:**
 - Create: `bawan/analyst/audit.py`
@@ -228,7 +228,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
 
 **Interfaces:**
 - Consumes: Task 1 的 `YahooAnalystClient.get_consensus`；
-  `bawan.portfolio.watchlist.WATCHLISTS / WATCHLIST_ITEMS`（跨網域 import，加注釋：
+  `bawan.portfolio.watchlist.WATCHLISTS / WATCHLIST_ITEMS`（跨網域 import，加註釋：
   「僅讀表定義；import-linter 無契約禁止 analyst→portfolio 資料層；先例 P3c R6」）；
   `bawan.platform.db.read_only_session_scope / create_engine_from_settings`；
   `bawan.platform.config` settings（engine 組法對齊 `bawan/screening/__init__.py:24-30`）。
@@ -253,7 +253,7 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
       # 表不存在 → 拋 ValueError（中文：watchlist 尚未建立）
   def format_audit_report(rows: list[AuditRow]) -> str: ...  # 表格＋末尾 hit/thin/miss 統計與覆蓋率
 
-  # __main__: argparse --watchlist NAME（預設讀全部 watchlist 匯總）或位置參數 symbols...
+  # __main__: argparse --watchlist NAME（預設讀全部 watchlist 匯總）或位置引數 symbols...
   # python -m bawan.analyst.audit --watchlist <name>
   ```
 
@@ -266,13 +266,13 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
   - `collect_watchlist_symbols`：in-memory sqlite ＋ `ensure_schema(METADATA)` ＋ 插入
     watchlist/items → 取回 symbols 字母序去重；空 watchlist → ValueError 中文。
 - [ ] 2. 跑測試確認失敗。
-- [ ] 3. 實作 `audit.py`（純函數＋`__main__` DB 讀取；DB 讀取部分以 `collect_watchlist_symbols`
+- [ ] 3. 實作 `audit.py`（純函式＋`__main__` DB 讀取；DB 讀取部分以 `collect_watchlist_symbols`
   保持可測）。
 - [ ] 4. `pytest tests/analyst/test_audit.py -x` 全綠。
 - [ ] 5. 真實煙測（可選、需網路）：`python -m bawan.analyst.audit 2330 3529 9999`
   確認輸出 hit/thin/miss 合理（若本機 bawan.db 無 watchlist 表則只用命令列模式）。
 - [ ] 6. `ruff check bawan/analyst tests/analyst`。
-- [ ] 7. Commit：`feat(analyst): watchlist 法人共識覆蓋盤點腳本`。
+- [ ] 7. Commit：`feat(analyst): watchlist 法人共識覆蓋盤點指令碼`。
 
 ## Task 4: 全量回歸＋integration smoke＋wagui 收尾
 
@@ -299,9 +299,9 @@ Python 3.12、FastMCP（ToolRegistrar 模式）、requests（經 TWSEAPIClient�
 ## Self-Review 記錄
 
 - **Spec coverage**：設計 D1（analyst 套件）→ Task 2；D2（sources 客戶端）→ Task 1；
-  D3（後綴解析）→ Task 1；D4（工具）→ Task 2；D5（registry tag）→ Task 2；
+  D3（字尾解析）→ Task 1；D4（工具）→ Task 2；D5（registry tag）→ Task 2；
   D6（audit）→ Task 3；D7（Decimal/標註）→ Global Constraints＋Task 1/2 測試。
-  用戶兩個需求（共識工具＋覆蓋盤點）分別對應 Task 1-2 與 Task 3。✓
+  使用者兩個需求（共識工具＋覆蓋盤點）分別對應 Task 1-2 與 Task 3。✓
 - **Type consistency**：`AnalystConsensus`/`EpsEstimate`/`RatingDistribution`/`AuditRow`
   在 Task 1/2/3 間籤名一致；`get_consensus` 回 `AnalystConsensus | None` 貫穿三層。✓
 - **步驟粒度**：每步單一動作＋可檢查結果（測試跑/綠/commit）。✓

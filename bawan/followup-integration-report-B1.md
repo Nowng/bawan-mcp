@@ -1,6 +1,6 @@
 # follow-up B — IF-B1 報告（integration gate 地基）
 
-日期：2026-12-16　執行：native inline（主会话唯一.writer）　依據：`bawan/2026-12-15-bawan-integration-ksection-design.md` §1、`bawan/followup-integration-{impl-map,porting-contract}.md`
+日期：2026-12-16　執行：native inline（主會話唯一.writer）　依據：`bawan/2026-12-15-bawan-integration-ksection-design.md` §1、`bawan/followup-integration-{impl-map,porting-contract}.md`
 
 ## 範圍
 
@@ -33,6 +33,6 @@ IF-B1 = live-drift 整合測試層的地基：`integration` marker、`block_netw
 
 - `gateway_or_skip`（ref :118）與 `fetch_bytes_or_skip`（NDC 二進位下載用）未移植——依 contract Deferred，IF-B2（gateway）與 IF-B3（NDC）需要時再移植並重跑 diff self-check。
 - 教訓：`ref[12]` 自帶結尾 `\n`，header 分隔用單一 `\n`；`ruff --fix` 會動行號，任何 fix 後必須重算 extraction region 再 diff。
-- Repo-wide `ruff check tests/` 存在數百個**既有** lint 問題（tests/unit/test_mops_*、test_taifex_* 等，UP035/UP006/FURB157/I001 類）——非本任务範圍，未觸碰。
+- Repo-wide `ruff check tests/` 存在數百個**既有** lint 問題（tests/unit/test_mops_*、test_taifex_* 等，UP035/UP006/FURB157/I001 類）——非本任務範圍，未觸碰。
 
 Commit：見 git log（`test(integration): IF-B1 foundation — integration marker, scoped block_network, fetch_or_skip port + unit tests`）。

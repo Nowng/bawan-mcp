@@ -1,6 +1,6 @@
 # follow-up B — IF-B5 報告（全 family live regression + 結案）
 
-日期：2026-12-16　執行：native inline（主会话唯一 writer）　依據：`bawan/followup-integration-impl-map.md` §6 驗收
+日期：2026-12-16　執行：native inline（主會話唯一 writer）　依據：`bawan/followup-integration-impl-map.md` §6 驗收
 
 ## 範圍
 
@@ -50,20 +50,20 @@ Skip 明細（13）：
 | 3 | `test_taifex.py`（DailyOptionsDelta openapi、callsAndPutsDateDown、trades） | 上游 read timeout——WAF 解 Block 後 TAIFEX 仍在恢復中（Run 2 全程 524s vs Run 1 210s 同源）；helpers transient 分類學如設計 skip |
 | 8 | `tests/portfolio/test_service_concurrency.py`（既有，非 IF-B） | 本地 PostgreSQL initdb 不可用（環境限制，P2 期即已存在） |
 
-**0 failed**——驗收「green 或每 family 明確 skip 原因」成立：所有非 green 項目皆有如上明確原因，且全部屬 transient／環境／無 token，無一是介面 drift 未被記錄者。
+**0 failed**——驗收「green 或每 family 明確 skip 原因」成立：所有非 green 專案皆有如上明確原因，且全部屬 transient／環境／無 token，無一是介面 drift 未被記錄者。
 
 ## 發現（drift／transient／skip 原因）
 
-1. **TAIFEX www host WAF 403（transient，非 drift，已解）**：sweep 期間 `https://www.taifex.com.tw/cht/3/futDataDown` 回 403，bawan circuit breaker 對 `taifex.com.tw` 開啟 30s。實測**纯 curl**（`--noproxy '*'` 直連與經 env proxy 皆然）root 與 futDataDown 均 403 → TAIFEX 端對本出口 IP 的 rate-limit/WAF 阻塞，與客戶端程式碼無關；`openapi.taifex.com.tw`（不同 host）不受影響（302 正常）。時間線：首次 403 ≈15:24，+4／+12／+23 分鐘探測仍 403，**≈15:58（+34min）解除（root 200）**；重跑唯一 failure → 1 passed。**分類學忠實**：helpers 只 skip 5xx／connection／空串流，4xx 一律 fail（與 ref `tests/helpers.py` 相同語意）——WAF 阻塞因此如实浮現為 failure 而非被吞掉，这是設計行為。家族健康度另有證據：`f4de130` 家族首跑 21 green。處置：等待冷卻後重跑（Run 2 完成）；不改測試、不加 skip。
-2. **Anue category endpoint 422 drift（已記錄為 strict xfail 探測器）**：`GET /media/api/v1/newslist/category/{slug}` 對所有探測組合（twstock/finance/all slug；page/limit 單用、+zone、+time、/newslist 無 category=404、v2 路徑=422）回「422 參數無效」→ 上游介面已變。`test_anue.py` 以 strict `xfail` 記錄（上游修復時會 XPASS 逼我們更新），search endpoint 仍 green。
+1. **TAIFEX www host WAF 403（transient，非 drift，已解）**：sweep 期間 `https://www.taifex.com.tw/cht/3/futDataDown` 回 403，bawan circuit breaker 對 `taifex.com.tw` 開啟 30s。實測**純 curl**（`--noproxy '*'` 直連與經 env proxy 皆然）root 與 futDataDown 均 403 → TAIFEX 端對本出口 IP 的 rate-limit/WAF 阻塞，與客戶端程式碼無關；`openapi.taifex.com.tw`（不同 host）不受影響（302 正常）。時間線：首次 403 ≈15:24，+4／+12／+23 分鐘探測仍 403，**≈15:58（+34min）解除（root 200）**；重跑唯一 failure → 1 passed。**分類學忠實**：helpers 只 skip 5xx／connection／空串流，4xx 一律 fail（與 ref `tests/helpers.py` 相同語意）——WAF 阻塞因此如實浮現為 failure 而非被吞掉，這是設計行為。家族健康度另有證據：`f4de130` 家族首跑 21 green。處置：等待冷卻後重跑（Run 2 完成）；不改測試、不加 skip。
+2. **Anue category endpoint 422 drift（已記錄為 strict xfail 探測器）**：`GET /media/api/v1/newslist/category/{slug}` 對所有探測組合（twstock/finance/all slug；page/limit 單用、+zone、+time、/newslist 無 category=404、v2 路徑=422）回「422 引數無效」→ 上游介面已變。`test_anue.py` 以 strict `xfail` 記錄（上游修復時會 XPASS 逼我們更新），search endpoint 仍 green。
 3. **TPEx FIXED_DATE 移植 bug（IF-B3 期間發現並修正，`ab22a38`）**：ref `tests/integration/...` 的 `FIXED_DATE = "2025/01/03"`（斜線，`od -c` ground truth）；初次移植寫成 dash 格式，`replace("/","")` 不變、`slash_date` 產出垃圾字串，上游**靜默**回最新資料而非報錯 → 測試以誤導性方式失敗。教訓：移植日期／常數 literal 必須 `od -c` 驗證位元組。
-4. **FinMind skip 原因**：環境無 `FINMIND_API_TOKEN`（STOP rule 6：不造假、不寫死 token）。測試以 `requires_finmind` marker env-gate，token 齊全的环境即自動啟用；token 只經 Authorization header 傳遞、斷言訊息永不含 secret（§7.1 redaction）。
+4. **FinMind skip 原因**：環境無 `FINMIND_API_TOKEN`（STOP rule 6：不造假、不寫死 token）。測試以 `requires_finmind` marker env-gate，token 齊全的環境即自動啟用；token 只經 Authorization header 傳遞、斷言訊息永不含 secret（§7.1 redaction）。
 
 ## 關卡結果
 
 | 關卡 | 結果 |
 |------|------|
-| Default suite（預設跑線） | **2818 passed / 0 failed / 1 skipped / 193 deselected / 1 xfailed**（155.24s）≥ 驗收线 2,747+ ✓ |
+| Default suite（預設跑線） | **2818 passed / 0 failed / 1 skipped / 193 deselected / 1 xfailed**（155.24s）≥ 驗收線 2,747+ ✓ |
 | block_network hermetic | IF-B1 已建立；本階段無新增 network 洩漏（193 支 integration 全數被預設跑線排除）✓ |
 | lint-imports | **11 kept / 0 broken** ✓ |
 | ruff（變更路徑） | 各 family commit 時均已 clean ✓ |

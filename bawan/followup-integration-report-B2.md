@@ -1,6 +1,6 @@
 # follow-up B — IF-B2 報告（第一個 family：TWSE openapi live drift）
 
-日期：2026-12-16　執行：native inline（主会话唯一.writer）　依據：`bawan/2026-12-15-bawan-integration-ksection-design.md` §4、`bawan/followup-integration-impl-map.md` §3 family #1
+日期：2026-12-16　執行：native inline（主會話唯一.writer）　依據：`bawan/2026-12-15-bawan-integration-ksection-design.md` §4、`bawan/followup-integration-impl-map.md` §3 family #1
 
 ## 範圍
 
@@ -27,7 +27,7 @@ IF-B2 = integration gate 的第一個 live family：TWSE openapi（`openapi.twse
 
 ## 註記
 
-- **ruff 設定差異（本 block 的教訓）**：bawan `[tool.ruff]` 僅 `line-length=100`／`py312`，而 uv 的 ruff 0.17.1 預設 selection 會標 UP006/UP035/I001；ref 專案的 gate 明確只選 `E4,E7,E9,F,B`（其 pyproject 註解：「Rules that catch bugs, not style」）。我先動機性跑了 `ruff format`，把 verbatim 區的 assert 折行與 helpers 空行都動了、破壞 byte-identity —— 已 `git checkout` + 重新 extraction 還原，最終只對 `field_dependencies.py` 跑 `check --fix`（5 個 UP/I001 全在該檔），**不跑** `ruff format`（非 gate 項目；ref 哲學 = bugs not style）。已 commit 的 `test_helpers_unit.py` 也被 format 碰過（純折行）—— 一併 revert，不 commit 純 format churn。
+- **ruff 設定差異（本 block 的教訓）**：bawan `[tool.ruff]` 僅 `line-length=100`／`py312`，而 uv 的 ruff 0.17.1 預設 selection 會標 UP006/UP035/I001；ref 專案的 gate 明確只選 `E4,E7,E9,F,B`（其 pyproject 註解：「Rules that catch bugs, not style」）。我先動機性跑了 `ruff format`，把 verbatim 區的 assert 折行與 helpers 空行都動了、破壞 byte-identity —— 已 `git checkout` + 重新 extraction 還原，最終只對 `field_dependencies.py` 跑 `check --fix`（5 個 UP/I001 全在該檔），**不跑** `ruff format`（非 gate 專案；ref 哲學 = bugs not style）。已 commit 的 `test_helpers_unit.py` 也被 format 碰過（純折行）—— 一併 revert，不 commit 純 format churn。
 - 欄位測試直接呼叫 `fetch_data`（忠實於 ref `test_api_schemas.py`）：connection error 會 error 而非 skip；gateway 測試走 `gateway_or_skip`，transient 才 skip。兩層語意不同是 ref 原樣。
 - connectivity 預檢：`curl openapi.twse.com.tw/v1/exchangeReport/BWIBBU_d` → HTTP 200 / 0.18s。
 - 下一步 IF-B3：families #2–#10（TWSE site/TPEx/MOPS/MIS/TDCC/NDC/CBC/SITCA/TAIFEX），NDC 二進位下載需補 `fetch_bytes_or_skip`（ref :135+）。

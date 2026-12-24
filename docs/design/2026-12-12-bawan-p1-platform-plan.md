@@ -20,7 +20,7 @@
 - **Fidelity:** every implemented behavior traces to a confirmed spec node (trace matrix below); reference-code conflicts are written back to the store as `under_review`, never bypassed.
 - **Gate (green-or-blocked, §7):** (1) `pytest` unit+contract all green (no live API); (2) fidelity trace complete; (3) no unresolved spec conflicts; (4) run artifacts + gate evidence committed. Any miss → **blocked**, stop and report.
 - **Dep versions:** `fastmcp==4.1.3` (priority-ref TWSEMCPServer pin), `mcp>=2.3.0`, `requests>=2.32.4`, `starlette>=1.9.0`, `python-dotenv`, `pydantic`; dev `pytest`, `ruff==0.17.1`. Floors mirror the priority reference; recorded in `pyproject.toml`.
-- **Messages:** user-facing tool errors are localized (Chinese), matching the spec nodes' exact strings (查無公司代號, 日期不存在, 日期/參數錯誤, offset out of range, etc.).
+- **Messages:** user-facing tool errors are localized (Chinese), matching the spec nodes' exact strings (查無公司代號, 日期不存在, 日期/引數錯誤, offset out of range, etc.).
 - **Two circuit breakers (FLAGGED for review):** the spec keeps BOTH `circuit-breaker` (node 2, from SYNC TWSEMCPServer `utils/circuit_breaker.py` — `Failure`/`check`/`success`/`failure`, per-site, rich block/HTML classification, used by `api-client`) AND `http-resilience` (node 6, from maverick `platform/http.py` — a SELF-CONTAINED `RateLimiter` + `CircuitBreaker` w/ `CircuitOpenError`/probe/half-open/generation). They are SEPARATE modules (`circuit_breaker.py` and `http.py`); each faithfully implements its node. `api-client` uses node 2's breaker; node 6 is general resilience infrastructure consumed in P2+. The plan does NOT silently merge them — if you prefer one unified breaker, that is a review-time spec change.
 - **P1 server skeleton (phasing):** `server-assembly` (node 12) describes FULL domain wiring (MarketDataService injection, settings/engine/cache resolution), but those domains + `config`/`cache`/`db` are P2+/P3 nodes. P1 `build_server()` is a SKELETON: construct `FastMCP`, `register_all_tools` (framework, no domain tools yet), `/health` route. `server-app` implements `.env` load + arg parse + the `SystemExit(1)` wrapper (tested w/ a monkeypatched `build_server` that raises); real settings/`DATABASE_URL` validation is P3. Fidelity trace marks server-assembly PARTIAL in P1 (framework part), completed P2+.
 
@@ -305,7 +305,7 @@ def test_format_list_response_empty_returns_no_matching():
 
 
 def test_format_list_response_renders_header_and_rows():
-    out = format_list_response([{"code": "2330", "name": "台積電"}], "股票")
+    out = format_list_response([{"code": "2330", "name": "臺積電"}], "股票")
     assert "共有 1 筆股票：" in out
     assert "2330" in out
 
@@ -724,12 +724,12 @@ from tests.helpers import scripted_server
 
 
 def test_fetch_company_data_returns_matching_row():
-    body = json.dumps([{"公司代號": "2330", "公司名稱": "台積電"},
+    body = json.dumps([{"公司代號": "2330", "公司名稱": "臺積電"},
                        {"公司代號": "2317", "公司名稱": "鴻海"}]).encode()
     with scripted_server((200, body, "application/json")) as (base, _srv):
         client = TWSEAPIClient(base_url=base, user_agent="test")
         row = client.fetch_company_data("/companies", "2330")
-        assert row["公司名稱"] == "台積電"
+        assert row["公司名稱"] == "臺積電"
 
 
 def test_fetch_company_data_returns_none_when_no_match():
@@ -821,7 +821,7 @@ from bawan.platform.errors import InvalidArgument
 
 @handle_api_errors()
 def bad():
-    raise InvalidArgument("參數錯誤")
+    raise InvalidArgument("引數錯誤")
 
 
 @handle_api_errors()
@@ -832,7 +832,7 @@ def boom():
 def test_invalid_argument_maps_to_tool_error_without_prefix():
     with pytest.raises(ToolError) as ei:
         bad()
-    assert "參數錯誤" in str(ei.value)
+    assert "引數錯誤" in str(ei.value)
     assert "查詢失敗" not in str(ei.value)
 
 

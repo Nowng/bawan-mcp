@@ -1,8 +1,8 @@
 # bawan 個股技術面分析 Playbook
 
-> **用途**：分析單一股票的價格趨勢、技術指標、量能與關鍵價位；若該股有股票期貨，加上市場部位數據一併研判。
-> **讀者**：小型語言模型。照步驟呼叫工具，不要跳步、不要憑記憶編造數據。
-> **參數與工具明細**：全部以 `bawan-mcp.md` 為準；本文件只講分析流程與判讀規則。
+> **用途**：分析單一股票的價格趨勢、技術指標、量能與關鍵價位；若該股有股票期貨，加上市場部位資料一併研判。
+> **讀者**：小型語言模型。照步驟呼叫工具，不要跳步、不要憑記憶編造資料。
+> **引數與工具明細**：全部以 `bawan-mcp.md` 為準；本檔案只講分析流程與判讀規則。
 > **策略研究延伸**：若需系統性驗證假說（登記→回測→factor 評估→發現），照 `bawan-research-loop.md` 走。
 
 ## 分析方法論（來源）
@@ -38,12 +38,12 @@ get_adjusted_price_history(code="代號", start_month="12個月前YYYYMM", end_m
 ### Step 2 短期K線與月線
 
 ```text
-get_stock_history(stock_no="代號", date="今日YYYYMMDD")   # 近一月日K（兩個參數都必填）
+get_stock_history(stock_no="代號", date="今日YYYYMMDD")   # 近一月日K（兩個引數都必填）
 get_stock_monthly_average(stock_no="代號")                # 本月每日收盤與月平均
 ```
 判讀規則：日線看短線態勢（近 5–10 日），月線看中線成本；股價月線之上＝中強，之下＝中弱。
 
-需要自訂頻率的週K／月K（例如近 2 年週線結構、月末收盤連線）時，用日K重採樣：
+需要自訂頻率的週K／月K（例如近 2 年週線結構、月末收盤連線）時，用日K重取樣：
 ```text
 technical_resample(symbol="代號", freq="W")    # 週線；freq="ME" 為月線
 ```
@@ -67,7 +67,7 @@ technical_get_support_resistance(ticker="代號")
 
 若部署已安裝 `[indicators]` extra（TA-Lib），可用標準指標庫補強：
 ```text
-technical_indicator_info()                    # 型錄：40 個策展函數＋參數＋暖機根數
+technical_indicator_info()                    # 型錄：40 個策展函式＋引數＋暖機根數
 technical_compute_indicator(ticker="代號", indicator="ATR")   # BBANDS/STOCH/OBV 等
 ```
 未安裝時這兩支工具不存在，照上方內建工具判讀即可，不影響報告流程。
@@ -87,7 +87,7 @@ get_industry_peers(code="代號")            # 同業估值與漲跌對比
 get_stock_price_changes(limit=50)          # 全市場漲幅排行（確認個股位置）
 get_market_index_info(category="major")    # 大盤基準
 ```
-判讀規則：個股強於大盤且強於同業＝RS 領先（動能效果支持續強）；反之落後。
+判讀規則：個股強於大盤且強於同業＝RS 領先（動能效果支援續強）；反之落後。
 
 ### Step 6 期貨部位疊加（個股有股票期貨時必做）
 
@@ -97,7 +97,7 @@ get_stock_futures_margin(stock_code="股票代號")        # 保證金率與分�
 get_large_traders_futures_oi(contract="該期貨契約")    # 大額交易人未沖銷部位（若契約名符合）
 ```
 判讀規則：
-- 若回傳「沒有股票期貨」＝該股無期貨，註明「無衍生品疊加數據」後跳過，**不得改抓其他契約冒充**。
+- 若回傳「沒有股票期貨」＝該股無期貨，註明「無衍生品疊加資料」後跳過，**不得改抓其他契約冒充**。
 - 未沖銷量增加＋股價漲＝新多資金進駐；未沖銷增加＋股價跌＝新空資金；未沖銷減少＝部位平倉（趨勢可能收尾）。
 - 保證金率調高＝交易所降槓桿，屬風險訊號。
 
@@ -123,7 +123,7 @@ portfolio_optimize(tickers=["2330", "2454", "2881"], objective="max_sharpe")
 ```
 一、結論摘要：趨勢（上升/下降/盤整）＋ 強弱（強/中/弱）＋ 一句話依據
 二、關鍵價位表：
-    | 類型 | 價位 | 來源工具 |
+    | 型別 | 價位 | 來源工具 |
     | 支撐 | ... | technical_get_support_resistance |
     | 壓力 | ... | 同上 |
 三、技術指標：RSI、MACD 各一句，註記超買超賣與交叉狀態。
@@ -136,7 +136,7 @@ portfolio_optimize(tickers=["2330", "2454", "2881"], objective="max_sharpe")
 
 ## 紀律（不可違反）
 
-- 所有數字必須來自工具回傳；沒有數據寫「無此數據」，嚴格禁止編造。
+- 所有數字必須來自工具回傳；沒有資料寫「無此資料」，嚴格禁止編造。
 - 趨勢判讀一律用還原價格；引用未還原價格時必須註記。
 - 技術訊號只能作為確認與timing，不得單獨構成「建議買進」結論（方法論 1）。
 - 上市／上櫃工具不可混用：上櫃股用 `otc_` 系列。

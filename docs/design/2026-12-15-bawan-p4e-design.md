@@ -6,7 +6,7 @@
 
 ## 變革記錄（2026-12-15 修訂）
 
-原裁定（2026-12-15 上午）：「providers 換成台股專屬，Exa/SearXNG 取消」。
+原裁定（2026-12-15 上午）：「providers 換成臺股專屬，Exa/SearXNG 取消」。
 **使用者修正**：「SearXNG 保留不要移除，因為 SearXNG 也能搜尋新聞；FinMind、Anue 兩個
 來源作為**新增**來源。」 → 本設計 v2：
 
@@ -22,7 +22,7 @@ P4b 已把 research agent 圖架構移植進 bawan，但 `providers/` 只有 `__
 `scoring.py`。P4e 補上 provider 層與 service 接線，讓研究 agent 真正可跑：
 
 1. provider 基礎設施（`base.py` timeout 分級＋健康門，verbatim）。
-2. **SearXNG provider**（保留；verbatim port，通用搜尋，可搜台股新聞）。
+2. **SearXNG provider**（保留；verbatim port，通用搜尋，可搜臺股新聞）。
 3. **FinMind provider**（新增；REST＋token，`TaiwanStockNews` 等datasets）。
 4. **Anue provider**（新增；公開 JSON，免 key）。
 5. service 層注入＋tools `configure()`＋解除 test_init guards。
@@ -68,24 +68,24 @@ P4b 已把 research agent 圖架構移植進 bawan，但 `providers/` 只有 `__
 | **A（採用，v2 修訂）** | SearXNG verbatim 保留＋Python 直寫 FinMind/Anue client＋base.py verbatim＋service 注入 | 無新 runtime 依賴；httpx 棧一致；token 經 env |
 | B | 移植 w-dwdata-hub（Node subprocess） | npm/Node 依賴；Chrome；MOPS 已覆蓋 ❌ |
 | C | 等 FinMind 官方 MCP/Skill | 外部成熟度未驗證 ❌（可 future revisit） |
-| ~~D（原 v1）~~ | ~~SearXNG/Exa 取消，纯台股來源~~ | **已被使用者裁示推翻（m09877）** |
+| ~~D（原 v1）~~ | ~~SearXNG/Exa 取消，純臺股來源~~ | **已被使用者裁示推翻（m09877）** |
 
 ## 任務分解（v2，實作前另出 impl-map＋porting-contract trio）
 
 - **P4e-A**：`providers/base.py` verbatim port＋config 確認（`FINMIND_API_TOKEN`/
-  `SEARXNG_BASE_URL` wiring）＋单元测试（timeout 分級、健康門）。
+  `SEARXNG_BASE_URL` wiring）＋單元測試（timeout 分級、健康門）。
 - **P4e-B**：`providers/searxng.py` verbatim port＋fakes 測試（403 formats 提示、
-  time-range 映射、分數正規化）。
+  time-range 對映、分數正規化）。
 - **P4e-C**：FinMind client（新聞/個股、token 缺失降級、redact）＋fakes 測試＋
   env-gated live 測試。
 - **P4e-D**：Anue client（newslist、UTC+8 正規化）＋fakes 測試。
 - **P4e-E**：`service.py` adapted port＋tools `configure()`＋解除 test_init guards＋
   全門禁。
-- **P4e-F**：文件收尾（contract、ledger、store notes、FEATURE-MAP 已於本次修訂落地）。
+- **P4e-F**：檔案收尾（contract、ledger、store notes、FEATURE-MAP 已於本次修訂落地）。
 
 ## 留給實作者（builder）決定的事
 
-- FinMind 回應→NewsArticle/搜尋結果欄位映射（content 截斷等）。
-- Anue 分頁參數與頁間延遲（对齊 w-dwdata-hub 500ms 精神）。
+- FinMind 回應→NewsArticle/搜尋結果欄位對映（content 截斷等）。
+- Anue 分頁引數與頁間延遲（對齊 w-dwdata-hub 500ms 精神）。
 - service 層 provider 順序（SearXNG/FinMind/Anue 聚合與 missing_sources 降級細節）。
 - `base.py` 對 bawan `platform/http.py` 的 import 適配明細（§1 模式）。

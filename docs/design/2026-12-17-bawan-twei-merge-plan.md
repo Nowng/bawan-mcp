@@ -12,7 +12,7 @@ twei（獨立 repo，凍存於 commit 031701e，109 tests green）是臺灣總�
 合併目標：把 twei 移植為 `bawan/macro/` 頂層網域套件，工具計數 222 → 237；
 零新依賴（httpx/pandas/mcp 皆既有）；twei 的 specs/、facts/、runs/ 保留於凍存 repo 作為歷史。
 
-## 1. 命名映射（決定①：B 方案；泛用／易撞名加 twei_ 中綴）
+## 1. 命名對映（決定①：B 方案；泛用／易撞名加 twei_ 中綴）
 
 撞名分析（vs bawan 222 支，/tmp 精確比對）：exact collision 0；
 語義近鄰：`compare`（portfolio_compare_tickers、backtesting_compare_strategies）、
@@ -29,7 +29,7 @@ get_stock_valuation_ratios）、`market_sentiment`（research_analyze_sentiment�
 | 5 | compare | **bawan_twei_compare** | 泛用＋近鄰 2 支 compare_* |
 | 6 | get_series | **bawan_twei_get_series** | 與 bawan 價格序列家族混淆風險 |
 | 7 | business_cycle | **bawan_twei_business_cycle** | 與 get_business_cycle_indicators 語義近鄰（NDC 燈號重疊） |
-| 8 | market_valuation | **bawan_twei_market_valuation** | valuation 家族拥挤（2 支近鄰） |
+| 8 | market_valuation | **bawan_twei_market_valuation** | valuation 家族擁擠（2 支近鄰） |
 | 9 | market_sentiment | **bawan_twei_market_sentiment** | sentiment 家族（research_analyze_sentiment） |
 | 10 | search_indicators | bawan_search_indicators | 名字特有（indicator catalog） |
 | 11 | describe_indicator | bawan_describe_indicator | 名字特有 |
@@ -38,9 +38,9 @@ get_stock_valuation_ratios）、`market_sentiment`（research_analyze_sentiment�
 | 14 | credit_conditions | bawan_credit_conditions | 名字特有 |
 | 15 | global_environment | bawan_global_environment | 名字特有 |
 
-規則：`bawan_` 前綴一律；原本較泛用或可能與現有 222 支撞名／混淆者，中綴 `twei_`。
+規則：`bawan_` 字首一律；原本較泛用或可能與現有 222 支撞名／混淆者，中綴 `twei_`。
 docstring 須註明與 get_business_cycle_indicators（NDC 單源燈號）的分工：
-bawan_twei_business_cycle 是 7 源儀表板（含 CBC 利率、GNP、物價、就業…），後者是 NDC 原始欄位查詢。
+bawan_twei_business_cycle 是 7 源儀錶板（含 CBC 利率、GNP、物價、就業…），後者是 NDC 原始欄位查詢。
 
 ## 2. 落點與架構（決定②）
 
@@ -58,7 +58,7 @@ bawan/macro/                  # 新頂層網域（discover_tool_modules 自動�
 
 - server 層改寫：twei 用舊版 `mcp.server.mcpserver.MCPServer`；bawan 用 fastmcp 4.1.3＋
   `ToolRegistrar`（@mcp.tool＋@handle_api_errors 風格，參照 bawan/market_data/company/esg.py）。
-  邏輯層（db/queries/analytics/sync/normalize/parsers）框架無關，原樣移植（僅改 import 前綴）。
+  邏輯層（db/queries/analytics/sync/normalize/parsers）框架無關，原樣移植（僅改 import 字首）。
 - DB 路徑：不再硬編碼 repo 內 twei.db；改 env `BAWAN_MACRO_DB`（預設 bawan 資料目錄下 macro.db）。
 - sync 入口：`python -m bawan.macro.sync`（或 pyproject script `bawan-macro-sync`）。
 - Python：twei 要求 ≥3.14，實測 3.13.14 compileall 全過；移植後以 bawan venv（3.13）測試為準。
@@ -66,9 +66,9 @@ bawan/macro/                  # 新頂層網域（discover_tool_modules 自動�
 
 ## 3. Tasks
 
-### Task 1 — Spec gate（本文件＋store 節點）
+### Task 1 — Spec gate（本檔案＋store 節點）
 - [x] 撞名分析（exact 0／近鄰 5，見 §1）
-- [x] 計劃書（本文件）
+- [x] 計劃書（本檔案）
 - [ ] store 節點 9 支（bawan.macro.twei-merge.*）：query-tools-batch、analytics-tools-batch、
       storage-sync、parsers、naming-constraint、cbc-cert-constraint、
       signal-governance-constraint、docs-merge、repo-freeze
@@ -83,7 +83,7 @@ bawan/macro/                  # 新頂層網域（discover_tool_modules 自動�
 ### Task 3 — Server 層改寫（15 支 fastmcp 工具）
 - [ ] tools.py：15 支工具按 §1 命名註冊（ToolRegistrar；@handle_api_errors）
 - [ ] DB 路徑 env 化（BAWAN_MACRO_DB）；sync CLI 入口
-- [ ] 注册驗證：build_server() 237 支、zero-warning probe
+- [ ] 註冊驗證：build_server() 237 支、zero-warning probe
 
 ### Task 4 — 測試移植
 - [ ] twei 109 tests 移植：parsers fixtures、normalize、sync replay、db、analytics（原樣）
@@ -93,14 +93,14 @@ bawan/macro/                  # 新頂層網域（discover_tool_modules 自動�
 ### Task 5 — 重新 sync＋等價驗證（決定④）
 - [ ] 空 DB 全新 sync 7 來源（live）
 - [ ] 與凍存 twei.db 抽樣比對：sync_status 列數、business_cycle／market_valuation／
-      term_structure／credit_conditions 关键數值一致（或差異可解釋＝來源更新）
+      term_structure／credit_conditions 關鍵數值一致（或差異可解釋＝來源更新）
 - [ ] 15 支工具 live smoke（各呼叫一次，結構正確）
 
-### Task 6 — 文件／skills 合併（決定③連動）
+### Task 6 — 檔案／skills 合併（決定③連動）
 - [ ] README.md：資料來源＋7 官方統計源、安裝章節加 macro sync、工具計數 222→237、
       版權章節加 twei attribution（MIT © 2026 Nowng，凍存於 stock/twei）
-- [ ] skills/bawan-mcp.md：新增分類「總經／金融統計（macro）」15 支工具＋參數＋範例；索引計數更新
-- [ ] 新 skills/bawan-macro-analysis.md：改编自 twei/skills/taiwan-macro-analysis.md
+- [ ] skills/bawan-mcp.md：新增分類「總經／金融統計（macro）」15 支工具＋引數＋範例；索引計數更新
+- [ ] 新 skills/bawan-macro-analysis.md：改編自 twei/skills/taiwan-macro-analysis.md
       （分析紀律＋七步流程＋報告模板），工具名換 §1 新名；與 bawan-market-overview.md
       cross-ref 分工（macro＝總經位置；market-overview＝大盤技術/籌碼）
 - [ ] skills/bawan-market-overview.md：Step 7 總經事件段引用 macro 工具
@@ -115,7 +115,7 @@ bawan/macro/                  # 新頂層網域（discover_tool_modules 自動�
 ## 4. 風險與對策
 
 1. fastmcp 改寫簽型轉換（list[dict]／dict|None／Annotated 驗證）→ Task 3 smoke＋schema 測試把關。
-2. NDC 燈號雙軌混淆 → §1 分工註解＋skills 指引（何时用哪支）。
+2. NDC 燈號雙軌混淆 → §1 分工註解＋skills 指引（何時用哪支）。
 3. 580MB DB 不入 git → Task 5 全新 sync＋等價比對；fixtures 測試不依賴 live DB。
 4. 3.14→3.13 語意差異 → compileall 已過；Task 4 全測試以 3.13 venv 執行。
 5. CBC 憑證鏈 workaround 資安註記 → constraint 節點＋程式碼註解保留（不擴散到其它來源）。

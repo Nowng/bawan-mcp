@@ -3,7 +3,7 @@
 Companion to `p4-porting-contract.md` (§0 fidelity, §1 import table, §2 header rule, §3 node
 table, §4 wiring, §5 tests, §6 gates, §7 BLOCKED/PENDING). Design roadmap:
 `bawan/2026-12-12-bawan-implementation-design.md:91` — P4 = research（15）＋evals（8）,
-deliverables「自建情緒指數＋綜合報告合成＋evals 界面」.
+deliverables「自建情緒指數＋綜合報告合成＋evals 介面」.
 
 **Scope correction (recon report, 2026-12-15, authoritative):** TWSEMCPServer has NO
 research/evals modules. Every P4 reference source lives in **maverick-mcp**

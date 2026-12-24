@@ -274,7 +274,7 @@ otc/history.py ×1 (get_otc_institutional + OTC_SECTS).
 Worker churn: TWO delegate runs died mid-edit (watchdog/compress); orchestrator finished
 inline — fixed _CaptureRegistrar kwarg compat (3 files, _CaptureMCP precedent),
 TOOL_NAMES/TOOLS/HISTORY_GROUP_TOOLS +1 each (+renames), retired KNOWN_GAP to
-frozenset() with bidirectional integrity assert, fixed 當→当 comment slip + EOF newline
+frozenset() with bidirectional integrity assert, fixed 當→當 comment slip + EOF newline
 in exright_indices.py. ORCHESTRATOR VERIFIED: fidelity diffs CLEAN (otc verbatim; exright
 verbatim after fix); probe 164 tools; lint-imports 8 kept / 0 broken; full suite
 2313 passed / 4 skipped / 8 deselected / 1 xfailed, zero failures.

@@ -3,7 +3,7 @@
 Design/plan（權威）：../../../docs/design/2026-12-22-bawan-rtk-integration-design.md ＋ 同日期 plan.md。
 User authorization：m00427（草案過關：Q-A 增加常用策略、Q-B 成交時機選 2、Q-C sweep 排序鍵→Sharpe、Q-D reports/ 檔名 timestamp+策略+symbol）＋「A+B 照設計做」＋「Native」（執行模式＝本 session 直接執行，non-subagent）。
 Baseline：master 1e9a8db、254 tools、12 prompt 範本（run_backtest_workflow 選裝，未安裝時 11）。
-Source repo：/mnt/md0/raid0_home/sensei/works/temp/vectorbt/parallel-rtk（rdk 上游移植來源）；RD-Agent 語彙僅作 B1–B3 設計参照。
+Source repo：/mnt/md0/raid0_home/sensei/works/temp/vectorbt/parallel-rtk（rdk 上游移植來源）；RD-Agent 語彙僅作 B1–B3 設計參照。
 慣例：direct commit master（沿用本 repo 既有裁示）；每 task TDD（red→green→gates→commit）。
 
 ## 工具數軌跡
@@ -23,16 +23,16 @@ Prompts：12 →(T5 B3)→ **13**（9 工具使用＋4 工作流程；run_backte
 `feat(backtest): port bbands_breakout + stochastic_cross strategies from parallel-rtk (rtk Task 2)`（10 files、+464/−20；+13 test defs）。
 
 - `bawan/backtest/templates/`：14 型（＋bbands_breakout、＋stochastic_cross）；`signals.py` helpers `_hold_state/_crossed_above/_crossed_below/_state_transitions`（rtk verbatim 語義）；parser 分支（bbands 插在 "band" 前）；`service.list_strategies(strategy_name=None)` 過濾；tools.py passthrough。
-- **成交時機＝用戶裁示 Q-B 選 2**：次日開盤成交（刻意偏離 vectorbt 同日收盤語義；equivalence/parity 比對僅適用指標報酬語義）。
+- **成交時機＝使用者裁示 Q-B 選 2**：次日開盤成交（刻意偏離 vectorbt 同日收盤語義；equivalence/parity 比對僅適用指標報酬語義）。
 - 測試 `tests/backtest/test_rtk_strategies.py`（14 parity）。GOLDEN_RUNS 新策略 pinned（實際跑 generate_signals＋run_backtest 計算，不可推導）：bbands_breakout (5,5,−0.1117662059368029,5)、stochastic_cross (1,0,−0.02640636026402135,1)。
 - 驗證：backtest+contract 1281 passed；全套件 **3363 passed 0 failed**。
-- 【偏離】工具參數預設 `None` 非計劃的 `""`；錯誤訊息 `"Unknown strategy: {name}"` 非計劃的 `"Strategy '<name>' not found"`。
+- 【偏離】工具引數預設 `None` 非計劃的 `""`；錯誤訊息 `"Unknown strategy: {name}"` 非計劃的 `"Strategy '<name>' not found"`。
 
 ## Task 3 — A4 backtesting_generate_report（commit 9580e82）
 
 `feat(backtest): add backtesting_generate_report tool (rtk A4 port)`（8 files、+657/−15；+16 test defs）。
 
-- `bawan/backtest/reporting.py`＋Jinja2 模板：plotly equity/drawdown/交易標記、自包含 HTML；圖表資料不離開模組（回傳僅 path＋stats）；bawan 型 BacktestResult→rtk stats 鍵映射（annual_return→annualized_return、sharpe_ratio→sharpe、sortino_ratio→…）；plotly/jinja2 lazy import（模塊 import graph 維持 vectorbt-free，gate 內才 resolve）。
+- `bawan/backtest/reporting.py`＋Jinja2 模板：plotly equity/drawdown/交易標記、自包含 HTML；圖表資料不離開模組（回傳僅 path＋stats）；bawan 型 BacktestResult→rtk stats 鍵對映（annual_return→annualized_return、sharpe_ratio→sharpe、sortino_ratio→…）；plotly/jinja2 lazy import（模組 import graph 維持 vectorbt-free，gate 內才 resolve）。
 - pyproject `[backtesting]` extra ＋ `jinja2>=3.1`；uv.lock relock（plotly 7.2.0、jinja2 3.1.6 已在 venv）。
 - 測試 `tests/backtest/test_reporting.py`；全套件綠（macro 計數 254→256 同步）。
 - 【偏離】`_drawdown_figure` 改收 drawdown Series（rtk 收 equity 內部計算；設計要求 drawdown dict→Series Conversion 要有用途）；工具簽名複製 run_backtest 全簽名＋`out_dir="reports"`（CWD 相對 Path）；報告檔名＝timestamp＋策略＋symbol（Q-D 裁示）。
@@ -56,12 +56,12 @@ Prompts：12 →(T5 B3)→ **13**（9 工具使用＋4 工作流程；run_backte
 - 測試 `tests/backtest/test_export_signals.py`＋`tests/unit/test_research_loop_prompt.py`；全套件 **3413 passed**。
 - 【偏離】start/end 預設 `None` 非 `""`；hypothesis 預設 `""`；回傳鍵對齊 plan 用 `record_count`。
 
-## Task 6 — 文件同步＋playbook（commit 0ef58f4）
+## Task 6 — 檔案同步＋playbook（commit 0ef58f4）
 
 `docs: sync tool counts and add research-loop playbook (rtk integration, 261 tools)`（3 files、+138/−11）。
 
-- 新檔 `skills/bawan-research-loop.md`：五步研究循環（hypothesis→登記→回測/導出→factor 橋→finding）、factor 橋配方（export_signals records 格式→factor_* 工具）、dedup 規則、停止條件、export_signals vs run_backtest 對比表。
-- `README.md`（6 處）＋`skills/bawan-mcp.md`（8 處）：計數 254→261／12→13 prompts；市場資料 145→146（＋list_symbols）、回測 12→14（＋generate_report、＋export_signals）、新列「研究循環 research_loop 4」；新 §17 研究循環工具條目＋backtest 兩新條目。
+- 新檔 `skills/bawan-research-loop.md`：五步研究迴圈（hypothesis→登記→回測/匯出→factor 橋→finding）、factor 橋配方（export_signals records 格式→factor_* 工具）、dedup 規則、停止條件、export_signals vs run_backtest 對比表。
+- `README.md`（6 處）＋`skills/bawan-mcp.md`（8 處）：計數 254→261／12→13 prompts；市場資料 145→146（＋list_symbols）、回測 12→14（＋generate_report、＋export_signals）、新列「研究迴圈 research_loop 4」；新 §17 研究迴圈工具條目＋backtest 兩新條目。
 - 【更正】探查期發現摘要宣稱「ledger/playbook 已寫」不實——兩檔實際皆不存在，已於本 task 補寫（git log 為證：Task 1–5 commits 全在）。
 - Gates（Step 4，全綠證據）：全套件 **3413 passed, 221 deselected, 1 xfailed**（212.73s）；lint-imports **13 contracts kept, 0 broken**。
 

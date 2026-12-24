@@ -1,7 +1,7 @@
 # KF-C5 task report — K-section close: tool-count probe, FEATURE-MAP mark, full gate
 
 Date: 2026-12-16. Task: closeout C / KF-C5 (impl-map `followup-ksection-impl-map.md:100`).
-Executor: orchestrator inline (native, user m10985 "顺序先 C 再 B"; sole writer). Gate opened by user m11677 "進行 KF-C5".
+Executor: orchestrator inline (native, user m10985 "順序先 C 再 B"; sole writer). Gate opened by user m11677 "進行 KF-C5".
 
 ## 1. Tool-count probe — 167 → 182 ✓, build_server() zero-warning ✓
 Probe: `uv run python` — `build_server()` with a WARNING-level logging capture, then
@@ -71,7 +71,7 @@ section appended after Closeout A (KF-C1→C5 chain, commits, gates, residual = 
 ## C phase — full chain summary
 | task | deliverable | commit(s) |
 |------|-------------|-----------|
-| KF-C1 | 15 single-tool spec nodes (bawan.marketdata.* namespace, template = suspended-day-trading-announcement); citations 15/15 verified (passRate 1.0); human confirm gate (user m11118「准進 KF-C2」) | store specs (non-git) |
+| KF-C1 | 15 single-tool spec nodes (bawan.marketdata.* namespace, template = suspended-day-trading-announcement); citations 15/15 verified (passRate 1.0); human confirm gate (user m11118「準進 KF-C2」) | store specs (non-git) |
 | KF-C2 | Group A 9 tools → trading/market.py EXTRA_LIST_TOOLS (new list per KF-R1; P3E lists untouched) | dab975a + report ec5839c |
 | KF-C3 | Group B 6 tools + 3 verbatim formatters + _COMPANY_NAME_HINT → company/basic_info.py EXTRA_LIST_TOOLS | d1b7b65 + report 7447146 |
 | KF-C4 | 54 behaviour tests (market 28→60, company 24→46); 3 test-literal corrections (美國指數 codepoints, span position) | 01dccd8 + report ae58544 |
@@ -81,6 +81,6 @@ Docs prerequisite: 8d09b3c (contracts + impl-maps for B and C).
 
 ## Next
 **B — Integration gate** (live adapters, 10 source families + FinMind/Anue; `integration` pytest
-marker, opt-in, network-hermetic offline suite unaffected) per user order m10985「顺序先 C 再 B」.
+marker, opt-in, network-hermetic offline suite unaffected) per user order m10985「順序先 C 再 B」.
 Trio on disk: `bawan-mcp/bawan/followup-integration-{impl-map,porting-contract}.md`. Gate to be
 opened by the user before B execution starts.

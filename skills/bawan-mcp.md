@@ -1,12 +1,12 @@
-# bawan MCP 工具界面手冊
+# bawan MCP 工具介面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是臺股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本檔案是**唯一的工具介面手冊**：每支工具的分類、引數與型別以本檔案為準。
 
-## 如何使用本文件
+## 如何使用本檔案
 
 1. 由下方「工具分類索引」找到主題，或直接按工具名搜尋 `### ` 標題。
-2. 每支工具的條目格式：名稱 → 一句話功能 → 參數清單（型別、必填／預設值、說明）。
-3. **分析流程與調用時序**見六份 playbooks（本手冊只講「怎麼呼叫」，不講「怎麼分析」）：
+2. 每支工具的條目格式：名稱 → 一句話功能 → 引數清單（型別、必填／預設值、說明）。
+3. **分析流程與呼叫時序**見六份 playbooks（本手冊只講「怎麼呼叫」，不講「怎麼分析」）：
    - `bawan-market-overview.md` — 大盤分析
    - `bawan-stock-analysis.md` — 個股技術面分析
    - `bawan-stock-fundamental-analysis.md` — 個股基本面分析
@@ -14,17 +14,17 @@ bawan 是台股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、
    - `bawan-stock-sentiment-analysis.md` — 個股情緒分析
    - `bawan-macro-analysis.md` — 總體經濟分析（twei 合併快取）
 
-## 參數慣例（所有工具通用）
+## 引數慣例（所有工具通用）
 
-- **日期格式**：西元 `YYYYMMDD`（8 碼、無連字號），例如 `"20260610"`。月度類參數（月營收、還原價格、月統計）用 `YYYYMM`。**例外**：§14 總經工具（twei 快取）的日期一律 `YYYY-MM-DD`（帶連字號），例如 `"2026-01-01"`。
+- **日期格式**：西元 `YYYYMMDD`（8 碼、無連字號），例如 `"20260610"`。月度類引數（月營收、還原價格、月統計）用 `YYYYMM`。**例外**：§14 總經工具（twei 快取）的日期一律 `YYYY-MM-DD`（帶連字號），例如 `"2026-01-01"`。
 - **留空的含義**：多數工具日期留空＝「最新交易日」或「最近 N 天／本月」，各工具的條目會註明；不確定時先留空呼叫一次看回傳。
-- **股票代號**：4 碼數字字串，例如 `"2330"`（台積電）、`"0050"`（ETF）。上櫃、興櫃代號格式相同。
-- **上市 vs 上櫃**：工具名帶 `otc_` 前綴查**上櫃**（櫃買中心），不動查**上市**（證交所）。全市場數據需要兩邊各呼叫一次再合併。
-- **必填參數**標記為（必填）；有預設值的標記為（預設 X）；未標記且無預設＝選填字串（留空即不篩選）。
+- **股票代號**：4 碼數字字串，例如 `"2330"`（臺積電）、`"0050"`（ETF）。上櫃、興櫃代號格式相同。
+- **上市 vs 上櫃**：工具名帶 `otc_` 字首查**上櫃**（櫃買中心），不動查**上市**（證交所）。全市場資料需要兩邊各呼叫一次再合併。
+- **必填引數**標記為（必填）；有預設值的標記為（預設 X）；未標記且無預設＝選填字串（留空即不篩選）。
 - **分頁**：全市場類工具多有 `limit`（預設 30～50）與 `offset`；要全部資料請自帶分頁迴圈或加篩選條件。
-- **區間上限**（超過會報錯或截斷）：期權每日行情 ≤ 1 個月；三大法人期權 ≤ 92 天；大額交易人 ≤ 1 個月；匯率 ≤ 120 個交易日；日K窗口類以單月為單位。
+- **區間上限**（超過會報錯或截斷）：期權每日行情 ≤ 1 個月；三大法人期權 ≤ 92 天；大額交易人 ≤ 1 個月；匯率 ≤ 120 個交易日；日K視窗類以單月為單位。
 - **回傳格式**：絕大多數回傳**中文文字表格**（含標題列、單位、合計行），不是 JSON；「查無契約／查無資料」訊息代表該日無資料，不是錯誤。
-- `research_` 前綴的 3 支工具為選裝元件，未安裝時呼叫會報錯，先確認伺服器回應。
+- `research_` 字首的 3 支工具為選裝元件，未安裝時呼叫會報錯，先確認伺服器回應。
 
 ## 工具分類索引
 
@@ -40,25 +40,25 @@ bawan 是台股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 22 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks、組合損益 |
 | 10 | 選股與技術分析 | 17 | 選股器（看多/看空/自訂）、開放條件選股 `screening_run_custom`、MACD、RSI、支撐壓力、K 線型態偵測 `technical_detect_patterns`、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
-| 11 | 投資組合管理 | 31 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度）、價格警示規則管理 `portfolio_price_alert_*`、一次性掃描 `price_alert_check` |
-| 12 | 回測引擎 | 15 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals`、選股×回測橋接 `backtesting_from_screener` |
-| 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
+| 11 | 投資組合管理 | 31 | `portfolio_` 字首：持倉、損益、再平衡、組合最佳化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度）、價格警示規則管理 `portfolio_price_alert_*`、一次性掃描 `price_alert_check` |
+| 12 | 回測引擎 | 15 | `backtesting_` 字首：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、訊號表匯出 `backtesting_export_signals`、選股×回測橋接 `backtesting_from_screener` |
+| 13 | 研究報告（選裝） | 3 | `research_` 字首：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
-| 15 | 因子分析 | 3 | `factor_` 前綴：因子 IC、分數量化報酬、turnover（alphalens 逆向移植、零執行期依賴） |
-| 16 | 排程 | 4 | `scheduler_` 前綴：行程內 cron 排程（APScheduler，選裝 extra）：add/list/remove/run_now |
-| 17 | 研究循環 | 4 | `research_loop_` 前綴：實驗 ledger（建案/列表/狀態推進/發現記錄；sha256 簽名 dedup、寫入本地 bawan.db） |
-| 18 | 法人預估共識 | 1 | `get_analyst_consensus`：分析師目標價、評等分布、分期 EPS 預估（Yahoo Finance 第三方彙總，非官方交換資料，僅供參考） |
-| 19 | 盤後日報编排 | 1 | `post_market_briefing`：一次組裝六節盤後快報（指數／三大法人／券資轉／大宗／重大訊息／注意股），单節失敗隔離、顶层恒 success |
+| 15 | 因子分析 | 3 | `factor_` 字首：因子 IC、分數量化報酬、turnover（alphalens 逆向移植、零執行期依賴） |
+| 16 | 排程 | 4 | `scheduler_` 字首：行程內 cron 排程（APScheduler，選裝 extra）：add/list/remove/run_now |
+| 17 | 研究迴圈 | 4 | `research_loop_` 字首：實驗 ledger（建案/列表/狀態推進/發現記錄；sha256 簽名 dedup、寫入本地 bawan.db） |
+| 18 | 法人預估共識 | 1 | `get_analyst_consensus`：分析師目標價、評等分佈、分期 EPS 預估（Yahoo Finance 第三方彙總，非官方交換資料，僅供參考） |
+| 19 | 盤後日報編排 | 1 | `post_market_briefing`：一次組裝六節盤後快報（指數／三大法人／券資轉／大宗／重大訊息／注意股），單節失敗隔離、頂層恆 success |
 
 ## 常用操作範例
 
-以下為單一工具的直接呼叫範例（參數值為示例）；多工具組成的分析流程見各 playbook。
+以下為單一工具的直接呼叫範例（引數值為示例）；多工具組成的分析流程見各 playbook。
 
 ```text
 單股今日行情與成交量
   get_stock_daily_trading(stock_no="2330")
 
-近一個月亮日K（stock_no 與 date 都必填，date＝窗口基準日）
+近一個月亮日K（stock_no 與 date 都必填，date＝視窗基準日）
   get_stock_history(stock_no="2330", date="20261216")
 
 長期趨勢（還原權息日K，比較長期報酬必用）
@@ -79,7 +79,7 @@ bawan 是台股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、
   get_company_balance_sheet(code="2330")
   get_company_cash_flow_statement(code="2330")
 
-月營收趨勢（比財報早約 10 天公布）
+月營收趨勢（比財報早約 10 天公佈）
   get_company_monthly_revenue(code="2330", start_month="202601")
 
 外資持股比率變化（個股）
@@ -88,11 +88,11 @@ bawan 是台股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、
 融資融券水位（個股）
   get_margin_balance(stock_no="2330")
 
-期貨行情總覽（TX＝台指期；填股票代號＝該股股票期貨）
+期貨行情總覽（TX＝臺指期；填股票代號＝該股股票期貨）
   get_daily_futures_market_report(contract="TX")
   get_daily_futures_market_report(contract="2330")
 
-選擇權市場情緒（台指選擇權 PCR，預設近 30 天）
+選擇權市場情緒（臺指選擇權 PCR，預設近 30 天）
   get_put_call_ratio()
   get_large_traders_options_oi(contract="TXO")
 
@@ -122,7 +122,7 @@ ETF 淨申購與折溢價（規模排序）
 
 | 想做的事 | 用這支 | 不要用 |
 |----------|--------|--------|
-| 單日收盤快照（個股或全市場） | `get_stock_daily_trading` | `get_stock_history`（日K窗口） |
+| 單日收盤快照（個股或全市場） | `get_stock_daily_trading` | `get_stock_history`（日K視窗） |
 | 個股近月日K | `get_stock_history`（stock_no＋date 必填） | `get_adjusted_price_history`（還原權息用） |
 | 長期漲跌報酬比較 | `get_adjusted_price_history`（還原股價） | 未還原的日K（除權息會產生假缺口） |
 | 盤中即時價 | `get_realtime_quote`（stock_nos 陣列） | `get_stock_daily_trading`（收盤後才更新） |
@@ -131,15 +131,15 @@ ETF 淨申購與折溢價（規模排序）
 | 法人「單日買賣超」 | `get_twse_institutional_investors_by_stock` | `get_foreign_holdings`（存量比率，非 flow） |
 | 融資融券「餘額」 | `get_margin_balance`（上市）／`get_otc_margin_balance`（上櫃） | `get_short_sale_lending_trades_history`（當日券資轉成交量值） |
 | 期貨「每日行情」 | `get_daily_futures_market_report` | `get_futures_intraday`（僅最近 30 個交易日盤中） |
-| 選擇權「履約價序列」 | `get_daily_options_market_report`（TXO/TEO/TFO） | `get_options_oi_change`（僅 TXO、無參數） |
+| 選擇權「履約價序列」 | `get_daily_options_market_report`（TXO/TEO/TFO） | `get_options_oi_change`（僅 TXO、無引數） |
 | 市場多心情緒指標 | `get_put_call_ratio`（全市場 PCR） | 個股層級情緒見 `bawan-stock-sentiment-analysis.md` |
 | 財報「數字」 | `get_company_income_statement` 等三表 | `get_company_profitability_analysis`（比率分析） |
 | 單股技術面 | `technical_get_full_technical_analysis`（ticker） | `screening_get_bullish`（全市場選股快照） |
-| 多日 OHLCV 序列（餵指標／研究用） | `market_data_get_price_history`（交易日感知快取、ISO 欄位） | `get_stock_history`（官方日K窗口、單月） |
-| 標準 TA-Lib 指標（40 函數策展子集） | `technical_compute_indicator`（需 `[indicators]` 選裝） | `technical_get_rsi_analysis` 等（內建簡易公式） |
+| 多日 OHLCV 序列（餵指標／研究用） | `market_data_get_price_history`（交易日感知快取、ISO 欄位） | `get_stock_history`（官方日K視窗、單月） |
+| 標準 TA-Lib 指標（40 函式策展子集） | `technical_compute_indicator`（需 `[indicators]` 選裝） | `technical_get_rsi_analysis` 等（內建簡易公式） |
 | ETF「申購贖回折溢價」 | `get_etf_daily_nav` | `get_etf_holdings`（成分股）／`get_etf_info`（基本資料） |
 
-**注意**：個股選擇權（個股期權）本伺服器未提供 —— 期交所選擇權商品為台指（TXO）、電子（TEO）、金融（TFO）等指數型；個股只有**股票期貨**（`get_daily_futures_market_report` 填股票代號即可）。個股層級的「選擇權情緒」以 TXO 全市場 PCR 當總經代理，見 `bawan-stock-option-analysis.md` 與 `bawan-stock-sentiment-analysis.md`。
+**注意**：個股選擇權（個股期權）本伺服器未提供 —— 期交所選擇權商品為臺指（TXO）、電子（TEO）、金融（TFO）等指數型；個股只有**股票期貨**（`get_daily_futures_market_report` 填股票代號即可）。個股層級的「選擇權情緒」以 TXO 全市場 PCR 當總經代理，見 `bawan-stock-option-analysis.md` 與 `bawan-stock-sentiment-analysis.md`。
 
 ---
 
@@ -147,35 +147,35 @@ ETF 淨申購與折溢價（規模排序）
 
 ## 1. 指數與市場總覽（15 支）
 
-大盤指數現價與歷史、市場成交熱絡度、三大法人加權成交金額、總經數據（匯率、PMI）、景氣對策燈號、台股大事曆。大盤分析的主入口。
+大盤指數現價與歷史、市場成交熱絡度、三大法人加權成交金額、總經資料（匯率、PMI）、景氣對策燈號、臺股大事曆。大盤分析的主入口。
 
 
 ### get_business_cycle_indicators
 
-查詢國發會景氣對策信號（景氣燈號）與景氣指標（領先指標、同時指標、落後指標），每月更新，資料自 1982 年起。 燈號：紅燈(38-45分，熱絡)、黃紅燈(32-37)、綠燈(23-31，穩定)、黃藍燈(17-22)、藍燈(9-16，低迷)。
+查詢國發會景氣對策訊號（景氣燈號）與景氣指標（領先指標、同時指標、落後指標），每月更新，資料自 1982 年起。 燈號：紅燈(38-45分，熱絡)、黃紅燈(32-37)、綠燈(23-31，穩定)、黃藍燈(17-22)、藍燈(9-16，低迷)。
 
 - `months`（int，預設 12）：回傳最近幾個月（預設 12，最多 60）
-- `table`（str，預設 'signal'）：資料表，預設 "signal"： signal＝景氣對策信號分數與燈號、領先/同時/落後指標綜合指數； signal_components＝燈號九項構成項目（M1B、股價指數、工業生產、出口…）； leading／coincident／lagging＝領先／同時／落後指標構成項目。可選值：signal／signal_components／leading／coincident／lagging
+- `table`（str，預設 'signal'）：資料表，預設 "signal"： signal＝景氣對策訊號分數與燈號、領先/同時/落後指標綜合指數； signal_components＝燈號九項構成專案（M1B、股價指數、工業生產、出口…）； leading／coincident／lagging＝領先／同時／落後指標構成專案。可選值：signal／signal_components／leading／coincident／lagging
 
 ### get_exchange_rates
 
-查詢中央銀行公布的每日匯率：新台幣及主要貿易對手通貨對美元匯率（1993 年起）。 為當日 16:00 銀行間即期交易匯率，適合觀察新台幣升貶與外資動向。 央行約每月更新一次檔案，最近幾週的資料可能尚未納入。
+查詢中央銀行公佈的每日匯率：新臺幣及主要貿易對手通貨對美元匯率（1993 年起）。 為當日 16:00 銀行間即期交易匯率，適合觀察新臺幣升貶與外資動向。 央行約每月更新一次檔案，最近幾週的資料可能尚未納入。
 
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填）。未指定時回傳資料中最近 10 個交易日
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設到最新）。區間最多回傳 120 個交易日
-- `currency`（str）：幣別關鍵字（選填），例如 "新台幣"、"NTD"、"JPY"、"人民幣"；可用逗號分隔多個
+- `currency`（str）：幣別關鍵字（選填），例如 "新臺幣"、"NTD"、"JPY"、"人民幣"；可用逗號分隔多個
 
 ### get_market_gain_loss_statistics
 
 查詢集中市場漲跌證券數統計表。
 
-（無參數）
+（無引數）
 
 ### get_market_holiday_schedule
 
 查詢有價證券集中交易市場開（休）市日期：全年的休市日（國定假日等）與說明。
 
-（無參數）
+（無引數）
 
 ### get_market_index_info
 
@@ -194,7 +194,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ### get_market_turnover_history
 
-查詢台灣上市市場每日成交量值（成交量、成交值，觀察量能）與發行量加權股價指數。 回傳指定月份每一個交易日的市場成交股數、成交金額、成交筆數、加權指數收盤與漲跌點數。 與 get_daily_market_trading_info（上游 OpenAPI 版，本伺服器未收錄）不同：openapi 版只回傳最近約 12 個交易日的 滾動視窗，無法指定過去月份；此工具可查任意過去月份。
+查詢臺灣上市市場每日成交量值（成交量、成交值，觀察量能）與發行量加權股價指數。 回傳指定月份每一個交易日的市場成交股數、成交金額、成交筆數、加權指數收盤與漲跌點數。 與 get_daily_market_trading_info（上游 OpenAPI 版，本伺服器未收錄）不同：openapi 版只回傳最近約 12 個交易日的 滾動視窗，無法指定過去月份；此工具可查任意過去月份。
 
 - `date`（str）：欲查詢的月份，格式 西元 YYYYMMDD（日期隨意，例如 "20260601" 查 2026 年 6 月整月；留空＝本月）
 
@@ -215,13 +215,13 @@ ETF 淨申購與折溢價（規模排序）
 
 查詢臺灣50指數歷史資料。
 
-（無參數）
+（無引數）
 
 ### get_taiwan_island_index_history
 
 查詢寶島股價指數歷史資料。
 
-（無參數）
+（無引數）
 
 ### get_taiwan_pmi
 
@@ -233,7 +233,7 @@ ETF 淨申購與折溢價（規模排序）
 
 查詢發行量加權股價報酬指數。
 
-（無參數）
+（無引數）
 
 ### get_twse_events
 
@@ -346,7 +346,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ### get_realtime_quote
 
-查詢台灣股票盤中即時報價（目前股價），支援同時查詢多支股票。 上市股與上櫃股皆可查，系統自動判斷前綴。 盤後回傳最後成交價。
+查詢臺灣股票盤中即時報價（目前股價），支援同時查詢多支股票。 上市股與上櫃股皆可查，系統自動判斷字首。 盤後回傳最後成交價。
 
 - `stock_nos`（list，必填）：股票代號列表，例如 ["2330", "0050", "2317"]
 
@@ -370,9 +370,9 @@ ETF 淨申購與折溢價（規模排序）
 
 ### get_stock_history
 
-查詢台灣上市股票歷史日K資料（歷史股價、K線）。 一次回傳指定月份的每日 OHLCV 資料，從 2010 年至今皆可查。
+查詢臺灣上市股票歷史日K資料（歷史股價、K線）。 一次回傳指定月份的每日 OHLCV 資料，從 2010 年至今皆可查。
 
-- `stock_no`（str，必填）：股票代號，例如 "2330"（台積電）、"0050"（元大台灣50）
+- `stock_no`（str，必填）：股票代號，例如 "2330"（臺積電）、"0050"（元大臺灣50）
 - `date`（str，必填）：欲查詢的月份，格式 西元 YYYYMMDD（日期隨意，例如 "20250101" 查 2025 年 1 月整月）
 
 ### get_stock_monthly_average
@@ -386,7 +386,7 @@ ETF 淨申購與折溢價（規模排序）
 
 查詢上市個股月成交資訊（每月一筆：最高價、最低價、加權平均價、成交量值、週轉率）。 預設今年至今每個月，也可查過去年度的全部 12 個月。
 
-- `stock_no`（str，必填）：股票代號，例如 "2330"（台積電）
+- `stock_no`（str，必填）：股票代號，例如 "2330"（臺積電）
 - `date`（str）：任意日期 西元 YYYYMMDD，僅年份有效，例如 "20250101" 查民國114年整年（留空＝今年）
 
 ### get_stock_price_changes
@@ -401,7 +401,7 @@ ETF 淨申購與折溢價（規模排序）
 
 查詢個股歷年成交資訊（最高價、最低價、收盤平均價），資料可回溯數十年。 與 get_stock_monthly_trading（單一年度逐月）互補，此工具是「每年一筆」的長期彙總， 適合看個股長期價格區間演變。
 
-- `stock_no`（str，必填）：股票代號，例如 "2330"（台積電）
+- `stock_no`（str，必填）：股票代號，例如 "2330"（臺積電）
 
 ### get_top_20_volume_stocks
 
@@ -414,7 +414,7 @@ ETF 淨申購與折溢價（規模排序）
 ### market_data_get_price_history
 
 取得個股 OHLCV 價格歷史（maverick 移植、交易日感知智慧快取）：以 TWSE 交易日曆為準，
-只向官方來源抓取缺失區間並寫入本地 SQLite 快取後回傳完整窗口；併發重新整理以 CAS
+只向官方來源抓取缺失區間並寫入本地 SQLite 快取後回傳完整視窗；併發重新整理以 CAS
 generation 防止互相覆寫。適合喂給指標計算或研究流程。
 
 - `ticker`（str，必填）：股票代號，例如 "2330"
@@ -441,7 +441,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 列出本地價格資料庫中所有有價格歷史的標的（rtk A1 移植）：回傳代號、公司名稱、
 首筆/末筆日期與 K 線根數，供快速盤點資料庫覆蓋範圍（例如判斷個股歷史起點）。
 
-- 無參數。
+- 無引數。
 
 回傳 `{"symbols": [{symbol, company_name, first_date, last_date, bar_count}, ...], "record_count"}`
 或 `{"status": "error", "error": ...}`。
@@ -453,7 +453,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 ### get_abnormal_accumulated_notice_stocks
 
-查詢集中市場公布注意累計次數異常資訊。
+查詢集中市場公佈注意累計次數異常資訊。
 
 - `name`（str）：股票名稱關鍵字（選填）
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
@@ -461,7 +461,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 ### get_daily_day_trading_targets
 
-查詢上市股票當日沖銷交易標的與統計：預設最新交易日，也可回溯任意過去交易日。 含全市場當沖占比、每檔可當沖股票的「暫停先賣後買」註記、當沖成交股數與買賣金額。 證交所於交易日晚間才公布當日量值（T+2 前仍可能修正），盤中查詢當天可能只有標的清單。
+查詢上市股票當日沖銷交易標的與統計：預設最新交易日，也可回溯任意過去交易日。 含全市場當沖佔比、每檔可當沖股票的「暫停先賣後買」註記、當沖成交股數與買賣金額。 證交所於交易日晚間才公佈當日量值（T+2 前仍可能修正），盤中查詢當天可能只有標的清單。
 
 - `date`（str）：查詢日期，格式 西元 YYYYMMDD，例如 "20260803"（選填，留空＝最新交易日）
 - `stock_no`（str）：股票代號（選填）
@@ -487,7 +487,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 ### get_market_disposal_stocks
 
-查詢集中市場公布處置股票。
+查詢集中市場公佈處置股票。
 
 - `name`（str）：股票名稱關鍵字（選填）
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
@@ -547,7 +547,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 ### get_today_notice_stocks
 
-查詢集中市場當日公布注意股票。
+查詢集中市場當日公佈注意股票。
 
 - `name`（str）：股票名稱關鍵字（選填）
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
@@ -631,7 +631,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 查詢集中市場外資及陸資投資類股持股比率表（最新一日，產業別匯總）。 個股外資持股與持股排行請用 get_foreign_holdings。
 
-（無參數）
+（無引數）
 
 ### get_margin_balance
 
@@ -660,7 +660,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 - `date`（str）：查詢日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `stock_no`（str）：股票代號（選填，指定時只回傳該股）
 - `name`（str）：股票名稱關鍵字（選填）
-- `category`（str）：範圍（選填）：留空＝不含權證、牛熊證（含 ETF，債券 ETF 常佔外資買賣超前幾名）； "stock"＝再排除 ETF；"etf"＝只看上櫃 ETF；"all"＝含權證；或產業代碼，例如 "24"（半導體業）
+- `category`（str）：範圍（選填）：留空＝不含權證、牛熊證（含 ETF，債券 ETF 常佔外資買賣超前幾名）； "stock"＝再排除 ETF；"etf"＝只看上櫃 ETF；"all"＝含權證；或產業程式碼，例如 "24"（半導體業）
 - `sort_by`（str，預設 'total'）：依誰的買賣超排序：total（三大法人合計，預設）、foreign（外資，含外資自營商）、 trust（投信）、dealer（自營商）。可選值：total／foreign／trust／dealer
 - `side`（str，預設 'abs'）：buy（只列買超，由大到小）、sell（只列賣超，由大到小）、abs（依絕對值混排，預設）。可選值：abs／buy／sell
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
@@ -686,7 +686,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 ### get_shareholding_distribution
 
-查詢個股「集保戶股權分散表」，觀察籌碼集中度：預設最新一週的完整級距表； weeks > 1 時改為逐週趨勢（最多 13 週）：每週的總人數、千張大戶／400張以上／10張以下散戶的 持股比例與人數，以及較前一週的增減，可看出大戶是在增持還是減持。 資料來自臺灣集中保管結算所，每週更新（通常週五／週六公布前一個交易週的資料）， 上市、上櫃、興櫃、ETF 皆可查。
+查詢個股「集保戶股權分散表」，觀察籌碼集中度：預設最新一週的完整級距表； weeks > 1 時改為逐週趨勢（最多 13 週）：每週的總人數、千張大戶／400張以上／10張以下散戶的 持股比例與人數，以及較前一週的增減，可看出大戶是在增持還是減持。 資料來自臺灣集中保管結算所，每週更新（通常週五／週六公佈前一個交易週的資料）， 上市、上櫃、興櫃、ETF 皆可查。
 
 - `code`（str，必填）：證券代號，例如 "2330"、"0050"
 - `weeks`（int，預設 1）：週數（預設 1＝最新一週的完整 17 級距表；2～13＝逐週趨勢，每多一週多一次查詢，較慢）
@@ -715,7 +715,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 查詢上市個股（或 ETF、權證）某一天的三大法人買賣超完整明細（單位：股）： 預設最新交易日，可查任意過去交易日。 要找「哪些股票被法人買超／賣超最多」請用 get_twse_institutional_investors_summary； 上櫃股票請用 get_otc_institutional(stock_no=...)。
 
-- `stock_no`（str，必填）：股票代號，例如 "2330"（台積電）、"0050"（元大台灣50）
+- `stock_no`（str，必填）：股票代號，例如 "2330"（臺積電）、"0050"（元大臺灣50）
 - `date`（str）：查詢日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 
 ### get_twse_institutional_investors_summary
@@ -723,7 +723,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 查詢上市「個股」三大法人買賣超排行（單位：股）：例如外資買超前 20 名、投信賣超最多的股票。 預設最新交易日，可查任意過去交易日；預設排除權證與牛熊證。 市場整體的法人買賣金額請用 get_market_institutional_amounts_history； 單一個股的完整明細請用 get_twse_institutional_investors_by_stock；上櫃股票請用 get_otc_institutional。
 
 - `date`（str）：查詢日期 西元 YYYYMMDD（選填，留空＝最新交易日）
-- `category`（str）：範圍（選填）：留空＝不含權證、牛熊證（含 ETF）；"stock"＝再排除 ETF （仍含少數特別股、ETN、受益證券）；"etf"＝只看 ETF；"all"＝含權證； 或產業代碼，例如 "24"（半導體業）、"28"（電子零組件業）
+- `category`（str）：範圍（選填）：留空＝不含權證、牛熊證（含 ETF）；"stock"＝再排除 ETF （仍含少數特別股、ETN、受益證券）；"etf"＝只看 ETF；"all"＝含權證； 或產業程式碼，例如 "24"（半導體業）、"28"（電子零元件業）
 - `sort_by`（str，預設 'total'）：依誰的買賣超排序：total（三大法人合計，預設）、foreign（外資，含外資自營商）、 trust（投信）、dealer（自營商）。可選值：total／foreign／trust／dealer
 - `side`（str，預設 'abs'）：buy（只列買超，由大到小）、sell（只列賣超，由大到小）、abs（買超與賣超依絕對值混排，預設）。可選值：abs／buy／sell
 - `limit`（int，預設 50）：回傳筆數上限（預設 50）
@@ -760,7 +760,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 查詢所有已申報反競爭行為法律訴訟損失的上市公司（排除零值及N/A）。
 
-（無參數）
+（無引數）
 
 ### get_companies_with_business_scope_changes
 
@@ -810,13 +810,13 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 查詢上市公司董事、監察人持股不足法定成數連續達3個月以上彙總表。
 
-（無參數）
+（無引數）
 
 ### get_company_board_pledged_shares
 
-查詢上市公司董事、監察人質權設定占董事及監察人實際持有股數彙總表。
+查詢上市公司董事、監察人質權設定佔董事及監察人實際持有股數彙總表。
 
-（無參數）
+（無引數）
 
 ### get_company_board_shareholdings
 
@@ -1158,13 +1158,13 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 查詢所有已申報普惠金融活動的上市公司（排除零值及N/A）。
 
-（無參數）
+（無引數）
 
 ### get_companies_with_refineries_in_populated_areas
 
 查詢所有已申報在人口密集區設有煉油廠的上市公司（排除零值及N/A）。
 
-（無參數）
+（無引數）
 
 ### get_company_climate_management
 
@@ -1174,7 +1174,7 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 
 ### get_company_community_relations
 
-根據股票代號查詢上市公司社區關係資訊。
+根據股票代號查詢上市公司社群關係資訊。
 
 - `code`（str，必填）
 
@@ -1326,9 +1326,9 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 ### get_central_depository_bond_redemption
 
-查詢中央登錄公債補息資料表。
+查詢中央登入公債補息資料表。
 
-（無參數）
+（無引數）
 
 ### get_etf_daily_nav
 
@@ -1340,11 +1340,11 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 ### get_etf_holdings
 
-查詢 ETF 成分股（constituents）／持股明細（投信投顧公會「基金投資明細」，涵蓋所有投信、上市與上櫃）。 預設為每月前十大持股（2021-08 起，約次月第 10 個營業日公布上月資料）； quarterly=True 改為每季占基金淨資產 1% 以上的全部持股（2021-09 起）。 每筆列出標的名稱、代號（台股代號或國外 ISIN）、上市／上櫃／國外等種類、占淨值比例與金額。 槓桿型、反向型 ETF 多半只持有期貨與現金，不在明細中；期貨 ETF 與外幣級別代號不在投信投顧公會資料中。
+查詢 ETF 成分股（constituents）／持股明細（投信投顧公會「基金投資明細」，涵蓋所有投信、上市與上櫃）。 預設為每月前十大持股（2021-08 起，約次月第 10 個營業日公佈上月資料）； quarterly=True 改為每季佔基金淨資產 1% 以上的全部持股（2021-09 起）。 每筆列出標的名稱、代號（臺股代號或國外 ISIN）、上市／上櫃／國外等種類、佔淨值比例與金額。 槓桿型、反向型 ETF 多半隻持有期貨與現金，不在明細中；期貨 ETF 與外幣級別代號不在投信投顧公會資料中。
 
 - `code`（str，必填）：ETF 代號，例如 "0050"、"00878"、"00981A"、"00679B"
 - `period`（str）：月份 西元 YYYYMM（選填，留空＝最新一期）。quarterly=True 時須為季末月，例如 "202606"
-- `quarterly`（bool，預設 False）：False＝每月前十大（預設）；True＝每季占淨值 1% 以上的全部持股
+- `quarterly`（bool，預設 False）：False＝每月前十大（預設）；True＝每季佔淨值 1% 以上的全部持股
 
 ### get_etf_info
 
@@ -1359,7 +1359,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 ### get_etf_monthly_stats
 
-查詢 ETF 每月統計（投信投顧公會月報，涵蓋所有投信、上市與上櫃）：基金規模與市占、 單位淨值、受益權單位數、受益人數（自然人／法人）、當月申購與買回金額、定期定額扣款 筆數／戶數／金額。資料自 2007 年起，通常於次月中旬公布上月資料。 指定 code 時列出該 ETF 逐月趨勢；不指定時列出單月全市場排行。
+查詢 ETF 每月統計（投信投顧公會月報，涵蓋所有投信、上市與上櫃）：基金規模與市佔、 單位淨值、受益權單位數、受益人數（自然人／法人）、當月申購與買回金額、定期定額扣款 筆數／戶數／金額。資料自 2007 年起，通常於次月中旬公佈上月資料。 指定 code 時列出該 ETF 逐月趨勢；不指定時列出單月全市場排行。
 
 - `code`（str）：ETF 代號，例如 "0050"、"00679B"（留空＝單月排行）
 - `months`（int，預設 6）：指定 code 時的月數（預設 6，最多 24；每多一個月多一次查詢，約 2–4 秒）
@@ -1371,7 +1371,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 查詢定期定額交易戶數統計排行月報表。
 
-（無參數）
+（無引數）
 
 ### get_warrant_basic_info
 
@@ -1393,7 +1393,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 查詢上市認購(售)權證交易人數檔。
 
-（無參數）
+（無引數）
 
 ### get_warrant_yearly_issuance_statistics
 
@@ -1411,21 +1411,21 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 查詢各期貨商品年成交量統計，包含年度總成交量、交易日數及平均日成交量。 可用於長期趨勢分析與商品流動性比較。 留空 contract 則顯示全部商品。
 
-- `contract`（str）：期貨契約代碼，例如 TX、MTX。留空則顯示全部。
+- `contract`（str）：期貨契約程式碼，例如 TX、MTX。留空則顯示全部。
 
 ### get_daily_futures_market_report
 
-查詢期貨每日交易行情（開高低收、漲跌、成交量、結算價、未平倉量、最後最佳買賣價）： 預設最新交易日，也可指定任意過去區間（最長一個月，資料可回溯至 2020 年以前）。 常用契約代碼：TX（臺股期貨，俗稱台指期）、MTX（小型臺指）、TE（電子期貨）、TF（金融期貨）。 也可直接填股票／ETF 代號（例如 "2330"、"0050"），會列出該標的所有股票期貨契約 （標準型與小型，例如台積電 CDF、QFF）。
+查詢期貨每日交易行情（開高低收、漲跌、成交量、結算價、未平倉量、最後最佳買賣價）： 預設最新交易日，也可指定任意過去區間（最長一個月，資料可回溯至 2020 年以前）。 常用契約程式碼：TX（臺股期貨，俗稱臺指期）、MTX（小型臺指）、TE（電子期貨）、TF（金融期貨）。 也可直接填股票／ETF 代號（例如 "2330"、"0050"），會列出該標的所有股票期貨契約 （標準型與小型，例如臺積電 CDF、QFF）。
 
-- `contract`（str，預設 'TX'）：期貨契約代碼，預設 TX；或股票／ETF 代號。留空則列出所有可用契約代碼
+- `contract`（str，預設 'TX'）：期貨契約程式碼，預設 TX；或股票／ETF 代號。留空則列出所有可用契約程式碼
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過一個月
 
 ### get_daily_options_market_report
 
-查詢選擇權每日交易行情：預設最新交易日，也可指定任意過去區間（最長一個月）。 未指定 contract_month 時，每個交易日只列有成交的履約價，依成交量由大到小取前 limit 筆，並附上可用到期月份； 指定 contract_month 時列出該到期月份的完整履約價序列。 常用契約代碼：TXO（臺指選擇權）、TEO（電子選擇權）、TFO（金融選擇權）。
+查詢選擇權每日交易行情：預設最新交易日，也可指定任意過去區間（最長一個月）。 未指定 contract_month 時，每個交易日只列有成交的履約價，依成交量由大到小取前 limit 筆，並附上可用到期月份； 指定 contract_month 時列出該到期月份的完整履約價序列。 常用契約程式碼：TXO（臺指選擇權）、TEO（電子選擇權）、TFO（金融選擇權）。
 
-- `contract`（str，預設 'TXO'）：選擇權契約代碼，預設 TXO。留空則列出所有可用契約代碼
+- `contract`（str，預設 'TXO'）：選擇權契約程式碼，預設 TXO。留空則列出所有可用契約程式碼
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過一個月
 - `contract_month`（str）：到期月份/週次，例如「202610」或「202610W1」（選填）
@@ -1434,7 +1434,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 ### get_futures_institutional
 
-查詢三大法人（自營商、投信、外資及陸資）期貨與選擇權分計交易：預設最新交易日， 也可回溯任意區間（最長 92 天，約近 3 年內）。外資期貨淨未平倉是台股最常引用的籌碼指標之一； 期貨與選擇權並列，方便比較兩者布局是否一致。期貨+選擇權合計請用 get_institutional_general。
+查詢三大法人（自營商、投信、外資及陸資）期貨與選擇權分計交易：預設最新交易日， 也可回溯任意區間（最長 92 天，約近 3 年內）。外資期貨淨未平倉是臺股最常引用的籌碼指標之一； 期貨與選擇權並列，方便比較兩者佈局是否一致。期貨+選擇權合計請用 get_institutional_general。
 
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過 92 天
@@ -1466,7 +1466,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 查詢三大法人各期貨契約的交易與未平倉：預設最新交易日，也可回溯任意區間（最長 92 天）。
 
-- `contract`（str）：契約代碼（例如 TXF 臺股期貨、MXF 小型臺指、EXF 電子期貨）或中文名稱 （例如「臺股期貨」）；留空＝全部契約。注意此處代碼與 get_daily_futures_market_report 的 TX/MTX 不同
+- `contract`（str）：契約程式碼（例如 TXF 臺股期貨、MXF 小型臺指、EXF 電子期貨）或中文名稱 （例如「臺股期貨」）；留空＝全部契約。注意此處程式碼與 get_daily_futures_market_report 的 TX/MTX 不同
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過 92 天
 
@@ -1474,7 +1474,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 查詢三大法人各選擇權契約（買權+賣權合計）的交易與未平倉：預設最新交易日，也可回溯任意區間（最長 92 天）。 買權、賣權分開請用 get_institutional_traders_calls_puts。
 
-- `contract`（str）：契約代碼（例如 TXO 臺指選擇權）或中文名稱（例如「臺指選擇權」）；留空＝全部契約
+- `contract`（str）：契約程式碼（例如 TXO 臺指選擇權）或中文名稱（例如「臺指選擇權」）；留空＝全部契約
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過 92 天
 
@@ -1482,7 +1482,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 查詢三大法人選擇權買賣權分計（CALL 與 PUT 分開）：預設最新交易日，也可回溯任意區間（最長 92 天）。 觀察法人對後市看法的重要指標，外資偏多時 CALL 淨買方未平倉通常增加。
 
-- `contract`（str）：契約代碼（例如 TXO）或中文名稱（例如「臺指選擇權」）；留空＝全部契約
+- `contract`（str）：契約程式碼（例如 TXO）或中文名稱（例如「臺指選擇權」）；留空＝全部契約
 - `call_put`（str）：篩選 CALL 或 PUT，留空則顯示全部
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過 92 天
@@ -1491,58 +1491,58 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 查詢期貨大額交易人（前五大、前十大）未沖銷部位，觀察大戶持倉方向：預設最新交易日， 也可回溯任意區間（最長一個月）。前五大、前十大部位集中度越高，代表市場籌碼越集中。 常用契約：TX（臺股期貨，含 MTX 折算）、MTX、TE、TF。
 
-- `contract`（str，預設 'TX'）：期貨契約代碼，預設 TX。留空則列出所有可用契約代碼
+- `contract`（str，預設 'TX'）：期貨契約程式碼，預設 TX。留空則列出所有可用契約程式碼
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過一個月
 
 ### get_large_traders_options_oi
 
-查詢選擇權大額交易人（前五大、前十大）未沖銷部位，觀察大戶選擇權布局：預設最新交易日， 也可回溯任意區間（最長一個月）。常用契約：TXO（臺指選擇權）。
+查詢選擇權大額交易人（前五大、前十大）未沖銷部位，觀察大戶選擇權佈局：預設最新交易日， 也可回溯任意區間（最長一個月）。常用契約：TXO（臺指選擇權）。
 
-- `contract`（str，預設 'TXO'）：選擇權契約代碼，預設 TXO。留空則列出所有可用契約代碼
+- `contract`（str，預設 'TXO'）：選擇權契約程式碼，預設 TXO。留空則列出所有可用契約程式碼
 - `call_put`（str）：篩選「買權」或「賣權」，留空則顯示全部
 - `start_date`（str）：起始日期 西元 YYYYMMDD（選填，留空＝最新交易日）
 - `end_date`（str）：結束日期 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過一個月
 
 ### get_monthly_trading_statistics
 
-查詢期貨或選擇權市場上個月的交易人結構統計，依商品類別（股價指數、股票、商品、匯率）分類， 顯示各類型交易人（散戶、自營商、投信、外資、期貨自營商）的買賣量與月底未平倉量。
+查詢期貨或選擇權市場上個月的交易人結構統計，依商品類別（股價指數、股票、商品、匯率）分類， 顯示各型別交易人（散戶、自營商、投信、外資、期貨自營商）的買賣量與月底未平倉量。
 
 - `market`（str，預設 'futures'）：futures（期貨，預設）或 options（選擇權）。可選值：futures／options
 
 ### get_options_delta
 
-查詢選擇權每日 Delta 值，可用於了解各履約價的風險敏感度與隱含方向性。 Delta 接近 1（或 -1）代表深度價內，接近 0 代表深度價外。 因資料量龐大（TXO 每月逾 200 筆），建議指定 contract_month 縮小範圍。
+查詢選擇權每日 Delta 值，可用於瞭解各履約價的風險敏感度與隱含方向性。 Delta 接近 1（或 -1）代表深度價內，接近 0 代表深度價外。 因資料量龐大（TXO 每月逾 200 筆），建議指定 contract_month 縮小範圍。
 
-- `contract`（str，預設 'TXO'）：選擇權契約代碼，預設 TXO。留空則列出所有可用契約代碼。
+- `contract`（str，預設 'TXO'）：選擇權契約程式碼，預設 TXO。留空則列出所有可用契約程式碼。
 - `contract_month`（str）：到期月份/週次，例如「202605」或「202605W1」。留空則列出可用月份。
 - `call_put`（str）：篩選「買權」或「賣權」，留空則顯示全部。
 
 ### get_options_oi_change
 
-查詢台指選擇權每日未平倉量增減，顯示今日與前一交易日的未平倉量及變化量。 未平倉大幅增加代表新部位建立，大幅減少代表部位了結或到期。
+查詢臺指選擇權每日未平倉量增減，顯示今日與前一交易日的未平倉量及變化量。 未平倉大幅增加代表新部位建立，大幅減少代表部位了結或到期。
 
-（無參數）
+（無引數）
 
 ### get_put_call_ratio
 
-查詢台指選擇權 Put/Call Ratio（PCR、賣買權比），衡量市場多空情緒（恐慌與樂觀程度）的指標：預設近 30 天， 也可指定任意過去區間。PCR > 1.5 通常視為過度悲觀，< 0.5 通常視為過度樂觀。
+查詢臺指選擇權 Put/Call Ratio（PCR、賣買權比），衡量市場多空情緒（恐慌與樂觀程度）的指標：預設近 30 天， 也可指定任意過去區間。PCR > 1.5 通常視為過度悲觀，< 0.5 通常視為過度樂觀。
 
 - `start_date`（str）：起始日期，格式 西元 YYYYMMDD，例如 "20260501"（選填，留空＝近 30 天）
 - `end_date`（str）：結束日期，格式 西元 YYYYMMDD（選填，預設同 start_date）。區間不可超過 30 天
 
 ### get_stock_futures_margin
 
-查詢股票期貨保證金一覽表，顯示各股票期貨的保證金率及分組級距。 留空 stock_code 則顯示全部；可輸入股票代號（如 2330）或期貨契約代碼（如 TXF）。
+查詢股票期貨保證金一覽表，顯示各股票期貨的保證金率及分組級距。 留空 stock_code 則顯示全部；可輸入股票代號（如 2330）或期貨契約程式碼（如 TXF）。
 
-- `stock_code`（str）：股票代號（如 2330）或期貨契約代碼（如 CAF）。留空則顯示全部。
+- `stock_code`（str）：股票代號（如 2330）或期貨契約程式碼（如 CAF）。留空則顯示全部。
 
 ### options_compute_payoffs
 
-期權組合到期損益（payoff）曲線：多腿組合（call／put／正股，long／short）在價列上的到期内在價值＋權利金淨額，附 breakeven 與 grid 掃描極值。純 numpy 無 I/O；v1 限同一到期日，`premium` 省略＝0（純内在價值、回傳標 `premium_source="intrinsic"`），不做理論权利金推算。错误回 `{"status": "error"}`。
+期權組合到期損益（payoff）曲線：多腿組合（call／put／正股，long／short）在價列上的到期內在價值＋權利金淨額，附 breakeven 與 grid 掃描極值。純 numpy 無 I/O；v1 限同一到期日，`premium` 省略＝0（純內在價值、回傳標 `premium_source="intrinsic"`），不做理論權利金推算。錯誤回 `{"status": "error"}`。
 
 - `legs`（list[dict]，必填）：非空腿列，每腿 `{type: 'call'|'put'|'stock', side: 'long'|'short', strike: float（stock 腿免）, expiry: 'YYYY-MM-DD'（stock 腿免）, premium?: float, quantity?: int=1}`；所有非 stock 腿必須同一 expiry；stock 腿 premium 欄位＝持股成本
-- `underlying_price`（float，必填）：標的价（正數；語意為 TXO 標的期貨價，現金交割）
+- `underlying_price`（float，必填）：標的價（正數；語意為 TXO 標的期貨價，現金交割）
 - `price_grid`（list[float]，選填）：自選評估價列（≥1 點）；省略時 strikes ±10% 展開 201 點
 - 回傳：`points`（[{price, pnl}…]）、`breakevens`、`max_profit`／`max_loss`（grid 掃描極值，非理論未受界限極值）、`legs_normalized`、`premium_source`（"user"／"intrinsic"）、`underlying_price`
 
@@ -1561,7 +1561,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 ### options_greeks
 
-計算 Black-76 選擇權希腊字母：delta（方向敏感度 ∂price/∂F）、gamma（∂²price/∂F²）、vega（每 1.00 波動敏感度，除以 100 得每 vol point）、theta（時間衰減，年化）＋理論價。純 numpy 解析式。
+計算 Black-76 選擇權希臘字母：delta（方向敏感度 ∂price/∂F）、gamma（∂²price/∂F²）、vega（每 1.00 波動敏感度，除以 100 得每 vol point）、theta（時間衰減，年化）＋理論價。純 numpy 解析式。
 
 - `futures_price`（float，必填）：標的期貨價（正數）
 - `strike`（float，必填）：履約價（正數）
@@ -1584,17 +1584,17 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 ### options_iv_surface_live
 
-`options_iv_surface` 的 live-fetch wrapper：自動取得標的期貨價與當日 TXO 報價列、再走同一條 IV 曲面管線。標的價 F 解析順序：显式 `futures_price` → TAIFEX 結算價 → put-call parity 中位數。報價列以 FinMind `TaiwanOptionDaily`（dataset=TXO）為主來源，需 `FINMIND_API_TOKEN` 環境變數；FinMind 無列或 F 不可解時回 `{"status":"error"}`。
+`options_iv_surface` 的 live-fetch wrapper：自動取得標的期貨價與當日 TXO 報價列、再走同一條 IV 曲面管線。標的價 F 解析順序：顯式 `futures_price` → TAIFEX 結算價 → put-call parity 中位數。報價列以 FinMind `TaiwanOptionDaily`（dataset=TXO）為主來源，需 `FINMIND_API_TOKEN` 環境變數；FinMind 無列或 F 不可解時回 `{"status":"error"}`。
 
 - `trade_date`（str，必填）：估價基準日 ISO 字串（YYYY-MM-DD）
-- `contract_month`（str，選填）：契約 token，格式 `YYYYMM`（月選，第三個週三到期）、`YYYYMMW#`（週選，第 # 個週三；W3 不存在）、`YYYYMMF#`（週選，第 # 個週五）、或群組 `YYYYMMW`／`YYYYMMF`（該月全部週選系列）；例「202701」「202701W4」「202701F3」。預設取到期日嚴格晚於 `trade_date` 的最近月選（第三個週三到期）。TAIFEX 標的價一律以 YYYYMM 前綴查詢（期貨為月選契約）；多系列時 provenance `expiry=null`、改附 `expiries` 串列
+- `contract_month`（str，選填）：契約 token，格式 `YYYYMM`（月選，第三個週三到期）、`YYYYMMW#`（週選，第 # 個週三；W3 不存在）、`YYYYMMF#`（週選，第 # 個週五）、或群組 `YYYYMMW`／`YYYYMMF`（該月全部週選系列）；例「202701」「202701W4」「202701F3」。預設取到期日嚴格晚於 `trade_date` 的最近月選（第三個週三到期）。TAIFEX 標的價一律以 YYYYMM 字首查詢（期貨為月選契約）；多系列時 provenance `expiry=null`、改附 `expiries` 串列
 - `rate`（float，預設 0.0175）：年化無風利率
-- `futures_price`（float，選填）：显式標的期貨價（覆蓋 TAIFEX／parity 自動解析）
+- `futures_price`（float，選填）：顯式標的期貨價（覆蓋 TAIFEX／parity 自動解析）
 - 回傳：同 `options_iv_surface`（`contracts`／`solved`／`skipped`／`summary`）＋ provenance（資料源、contract、到期日（多系列時 null）、`expiries` 串列、F 及其來源）
 
 ## 10. 選股與技術分析（17 支）
 
-選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描、K 線型態偵測）、TA-Lib 指標引擎（選裝 `[indicators]` extra：型錄＋40 個策展函數計算；未安裝時不註冊）。
+選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描、K 線型態偵測）、TA-Lib 指標引擎（選裝 `[indicators]` extra：型錄＋40 個策展函式計算；未安裝時不註冊）。
 
 
 ### get_stock_screener
@@ -1602,7 +1602,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 依估值條件篩選（選股）上市／上櫃股票（最新交易日）：本益比區間、股價淨值比上限、殖利率下限， 可限定產業。條件填 0 代表不設限；設定本益比條件時，本益比為空（虧損）的公司會被排除。
 
 - `market`（str，預設 'all'）：all＝上市+上櫃（預設）、listed＝上市、otc＝上櫃。可選值：all／listed／otc
-- `industry`（str）：產業代碼（選填，兩位數，例如 "24" 半導體、"28" 電子零組件、"17" 金融保險； 可由 get_company_profile 的「產業別」得知）
+- `industry`（str）：產業程式碼（選填，兩位數，例如 "24" 半導體、"28" 電子零元件、"17" 金融保險； 可由 get_company_profile 的「產業別」得知）
 - `same_industry_as`（str）：股票代號（選填），限定為與該股同產業，例如 "2330"
 - `pe_min`（float，預設 0）：本益比下限（0＝不設限）
 - `pe_max`（float，預設 0）：本益比上限（0＝不設限）
@@ -1614,7 +1614,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 ### get_technical_indicators
 
-計算上市或上櫃股票的技術指標（以最近約半年的日K計算，預設使用還原權息價避免除權息缺口干擾）： 均線 MA5/10/20/60、KD(9,3,3)、RSI(14)、MACD(12,26,9)、布林通道(20,2)、成交量均量。
+計算上市或上櫃股票的技術指標（以最近約半年的日K計算，預設使用還原權息價避免除權息缺口乾擾）： 均線 MA5/10/20/60、KD(9,3,3)、RSI(14)、MACD(12,26,9)、布林通道(20,2)、成交量均量。
 
 - `code`（str，必填）：股票代號，例如 "2330"、"6488"（自動判斷上市或上櫃）
 - `adjusted`（bool，預設 True）：是否使用還原權息價（預設 True）
@@ -1624,7 +1624,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 
 Latest snapshot across all three screens (each independently dated).
 
-（無參數）
+（無引數）
 
 ### screening_get_bearish
 
@@ -1674,17 +1674,17 @@ Recompute one screen (or all three when `screen` is omitted) and persist it.
 
 ### technical_detect_patterns
 
-偵測 `ticker` 的 K 線型態（纯 OHLC 規則、零 TA-Lib 依賴）。价格基准為 TWSE/TPEx
-還原權息 adjusted bars（PriceHistoryAdapter seam），避免除權息日人为 gap 干擾型態。
+偵測 `ticker` 的 K 線型態（純 OHLC 規則、零 TA-Lib 依賴）。價格基準為 TWSE/TPEx
+還原權息 adjusted bars（PriceHistoryAdapter seam），避免除權息日人為 gap 幹擾型態。
 第一批型態集 14 種：單根 doji、hammer、hanging man、shooting star、marubozu；
-双根 bullish/bearish engulfing、bullish/bearish harami；三根 morning star、
+雙根 bullish/bearish engulfing、bullish/bearish harami；三根 morning star、
 evening star、three white soldiers、three black crows；另有 gap 跳空標記。
-阈值集中於 `bawan/technical/patterns.py` 的 `THRESHOLDS`（doji 实体占比 ≤ 0.10、
-錘形影比 ≥ 2×实体、marubozu 实体占比 ≥ 0.95、跳空 1% 等）。
+閾值集中於 `bawan/technical/patterns.py` 的 `THRESHOLDS`（doji 實體佔比 ≤ 0.10、
+錘形影比 ≥ 2×實體、marubozu 實體佔比 ≥ 0.95、跳空 1% 等）。
 
 - `ticker`（str，必填）：股票代號，例如 "2330"
-- `start_date`（str）：窗口起始日（ISO，選填）；未填時為 `end_date` 往前 90 天
-- `end_date`（str）：窗口結束日（ISO，選填，預設今天）
+- `start_date`（str）：視窗起始日（ISO，選填）；未填時為 `end_date` 往前 90 天
+- `end_date`（str）：視窗結束日（ISO，選填，預設今天）
 - `patterns`（list[str]）：限定偵測的型態子集（選填，預設全組）；未知名稱回錯誤
 
 回傳 `{"status": "success", "ticker", "candles_scanned", "detections": [{"date", "pattern", "direction", "note"}, ...]}`（按日期排序；direction ∈ bullish／bearish／neutral）。
@@ -1724,28 +1724,28 @@ Observed low/high range for `ticker`, a support/resistance heuristic.
 ### technical_indicator_info
 
 TA-Lib 指標型錄（需 `[indicators]` extra 安裝；未安裝時本工具不註冊）：由
-`talib.get_function_groups()` 驅動，回傳所有 TA-Lib 群組與函數，標註 bawan 策展計算
-子集（40 個函數，含輸入／輸出／預設參數／最小 K 線暖機）與統一 ddof 政策。
-BIAS（中文乖離率）無 TA-Lib 對應函數、不策展；MTM 由 `MOM` 涵蓋。
+`talib.get_function_groups()` 驅動，回傳所有 TA-Lib 群組與函式，標註 bawan 策展計算
+子集（40 個函式，含輸入／輸出／預設引數／最小 K 線暖機）與統一 ddof 政策。
+BIAS（中文乖離率）無 TA-Lib 對應函式、不策展；MTM 由 `MOM` 涵蓋。
 
-- `group`（str）：TA-Lib 函數群組名（選填，例如 "Momentum Indicators"，大小寫不敏感）
+- `group`（str）：TA-Lib 函式群組名（選填，例如 "Momentum Indicators"，大小寫不敏感）
 
 回傳 `{"status": "success", "talib_version", "ddof_policy", "curated_count", "groups", "functions"}`。
 
 ### technical_compute_indicator
 
 在個股 OHLCV 歷史之上計算策展的 TA-Lib 指標（需 `[indicators]` 安裝）。`indicator` 為
-TA-Lib 函數名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"APO"、"PPO"、"OBV"、
-"ATR"；只接受所選函數適用的參數（傳入不適用參數會報錯），開頭暖機 NaN 轉為 `null`
+TA-Lib 函式名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"APO"、"PPO"、"OBV"、
+"ATR"；只接受所選函式適用的引數（傳入不適用引數會報錯），開頭暖機 NaN 轉為 `null`
 並標註 `first_valid`。
 
 - `ticker`（str，必填）：股票代號，例如 "2330"
-- `indicator`（str，必填）：TA-Lib 函數名
+- `indicator`（str，必填）：TA-Lib 函式名
 - `days`（int）：取樣 K 線根數（選填）
-- `period`（int）：單週期函數的週期（如 RSI、ATR）
+- `period`（int）：單週期函式的週期（如 RSI、ATR）
 - `fastperiod`／`slowperiod`（int）：APO／PPO／ADOSC 族快慢週期
 - `signalperiod`（int）：訊號週期
-- `matype`（int）：移動平均類型（MA 族）
+- `matype`（int）：移動平均型別（MA 族）
 - `nbdevup`／`nbdevdn`（float）：BBANDS 標準偏差倍數
 
 回傳 `{"status": "success", "ticker", "indicator", "params", "bar_count", "dates", "series", "first_valid"}`
@@ -1753,18 +1753,18 @@ TA-Lib 函數名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"
 
 ### technical_resample
 
-將個股日線 OHLCV 價格歷史重新取樣為週線或月末線（多時間框架分析）。每根聚合規則：Open＝首日開盤、High＝期間最高、Low＝期間最低、Close＝末日收盤、Volume＝期間總和；無交易日的工作期自動丢弃。
+將個股日線 OHLCV 價格歷史重新取樣為週線或月末線（多時間框架分析）。每根聚合規則：Open＝首日開盤、High＝期間最高、Low＝期間最低、Close＝末日收盤、Volume＝期間總和；無交易日的工作期自動丟棄。
 
 - `symbol`（str，必填）：股票代號，例如 "2330"
 - `freq`（str）：聚合頻率，僅接受 "W"（週線）或 "ME"（月末）；其他別名（如 "M"）會報錯
-- `start_date`（str）：起始日期 "YYYY-MM-DD"（選填，預設為 end_date 往前 `settings.default_days` 個日历日）
+- `start_date`（str）：起始日期 "YYYY-MM-DD"（選填，預設為 end_date 往前 `settings.default_days` 個日曆日）
 - `end_date`（str）：結束日期 "YYYY-MM-DD"（選填，預設今天）
 
 回傳 `{"status": "success", "symbol", "freq", "count", "bars": [{date, open, high, low, close, volume}, ...]}`（`symbol` 會轉大寫）；失敗回傳 `{"status": "error", "error": "..."}`。
 
 ## 11. 投資組合管理（31 支）
 
-建立與管理投資組合：持倉、損益、再平衡、交易記錄（25 支，前綴 portfolio_）。
+建立與管理投資組合：持倉、損益、再平衡、交易記錄（25 支，字首 portfolio_）。
 
 
 ### portfolio_add_position
@@ -1914,7 +1914,7 @@ Full detail for a single trade by ID, including the side-aware `pnl_pct` (only p
 
 ### portfolio_price_alert_remove
 
-删除一條價格警示規則。
+刪除一條價格警示規則。
 
 - `rule_id`（str，必填）：`portfolio_price_alert_add` 回傳的 `rule.id`
 
@@ -1931,10 +1931,10 @@ Full detail for a single trade by ID, including the side-aware `pnl_pct` (only p
 ### price_alert_check
 
 一次性掃描所有 enabled 價格警示規則（**pull-based：僅在呼叫時評估，無主動推播**）。
-每條規則依 `condition_type` 取現價／涨跌幅／成交量評估；命中寫入風險警報歷史
+每條規則依 `condition_type` 取現價／漲跌幅／成交量評估；命中寫入風險警報歷史
 （`portfolio_risk_alerts_list` 可查，alert_type="price_alert"）。
 
-無參數。回傳 `{"status": "success", "rules_checked": N, "hits": M, "results": [...], "notes": ["pull-based：僅在呼叫時評估，無主動推播"]}`；單檔評估失敗（停牌/無報價）記 skip 不中斷。
+無引數。回傳 `{"status": "success", "rules_checked": N, "hits": M, "results": [...], "notes": ["pull-based：僅在呼叫時評估，無主動推播"]}`；單檔評估失敗（停牌/無報價）記 skip 不中斷。
 亦可經排程被動觸發：`scheduler_add_job` 註冊 `price_alert_scan` 工作（cron）即為 push 通道；
 universe＝所有 enabled 規則（偏離設計稿處，使用者已核准）。
 
@@ -1990,25 +1990,25 @@ Acknowledge a specific risk alert. Acknowledged alerts are excluded from `unacke
 
 ### portfolio_get_historical_var
 
-計算投資組合的歷史 VaR (Value at Risk)。使用百分位數法從實際報酬分布計算，支援自訂時間窗口（日/週/月）。
+計算投資組合的歷史 VaR (Value at Risk)。使用百分位數法從實際報酬分佈計算，支援自訂時間視窗（日/週/月）。
 
-- `market_data`（PortfolioMarketDataSource，必填）：市場數據來源
+- `market_data`（PortfolioMarketDataSource，必填）：市場資料來源
 - `positions`（list[PositionPayload]，必填）：持倉清單
-- `window`（str，預設 'month'）：計算窗口 'day'（1日）/'week'（5日）/'month'（21日）
+- `window`（str，預設 'month'）：計算視窗 'day'（1日）/'week'（5日）/'month'（21日）
 - `confidence`（float，預設 0.95）：信心水平（0.95 = 95% VaR）
 
 回傳 dict 包含：
 - `var_amount`：VaR 金額（相對於組合總價值）
 - `var_pct`：VaR 百分比
 - `confidence`：使用的信心水平
-- `window`：計算窗口
+- `window`：計算視窗
 - `portfolio_value`：組合總價值
 
 ### portfolio_get_beta_exposure
 
-計算投資組合中每檔股票的 Beta 值和 Beta 暴露度。Beta 衡量相對於市場基準（TAIEX 或 SPY）的波動敏感度。
+計算投資組閤中每檔股票的 Beta 值和 Beta 暴露度。Beta 衡量相對於市場基準（TAIEX 或 SPY）的波動敏感度。
 
-- `market_data`（PortfolioMarketDataSource，必填）：市場數據來源
+- `market_data`（PortfolioMarketDataSource，必填）：市場資料來源
 - `positions`（list[PositionPayload]，必填）：持倉清單
 - `benchmark`（str，預設 'TAIEX'）：基準指數 'TAIEX'（內建，免費）或 'SPY'（需 yfinance）
 
@@ -2045,7 +2045,7 @@ Create a new named watchlist for tracking ticker symbols. The name must be uniqu
 
 List saved watchlist IDs, names, and descriptions in creation order.
 
-（無參數）
+（無引數）
 
 ### portfolio_watchlist_remove
 
@@ -2056,7 +2056,7 @@ Remove a ticker symbol from a watchlist.
 
 ## 12. 回測引擎（15 支）
 
-策略回測：執行回測、績效指標、交易明細、參數調整（15 支，前綴 backtesting_；含 HTML 圖表報告、信號表匯出與選股×回測橋接）。`backtesting_backtest_portfolio` 預設 `mode="combined"` 聯合現金池模擬（向後不相容於舊版逐檔獨立回測）。
+策略回測：執行回測、績效指標、交易明細、引數調整（15 支，字首 backtesting_；含 HTML 圖表報告、訊號表匯出與選股×回測橋接）。`backtesting_backtest_portfolio` 預設 `mode="combined"` 聯合現金池模擬（向後不相容於舊版逐檔獨立回測）。
 
 
 ### backtesting_analyze_market_regimes
@@ -2083,7 +2083,7 @@ Analyze market regimes (bear/sideways/bull) for a symbol using ML methods.
 - `fast_period`（?）
 - `slow_period`（?）
 - `period`（?）
-- `mode`（str，預設 'combined'）：`combined`＝單一 joint vectorbt 模擬——所有 symbols 共享單一現金池，每筆進場以目前總權益的 `position_size` 部署（`cash_sharing=True`、`size_type="percent"`）；`total_return`/`sharpe`/`max_drawdown` 来自合併權益曲線，`per_symbol_trades` 為各股筆數。`independent`＝舊行為——各股以自身資金切片（`initial_capital * position_size`）獨立回測，`total_return`/`average_sharpe` 為逐股平均、`max_drawdown` 取最差（最負）的個別回撤而非聯合組合計算。其他 `mode` 值直接回錯誤 payload。注意：預設值已由舊版逐檔獨立模式改為 `combined`，向後不相容。
+- `mode`（str，預設 'combined'）：`combined`＝單一 joint vectorbt 模擬——所有 symbols 共享單一現金池，每筆進場以目前總權益的 `position_size` 部署（`cash_sharing=True`、`size_type="percent"`）；`total_return`/`sharpe`/`max_drawdown` 來自合併權益曲線，`per_symbol_trades` 為各股筆數。`independent`＝舊行為——各股以自身資金切片（`initial_capital * position_size`）獨立回測，`total_return`/`average_sharpe` 為逐股平均、`max_drawdown` 取最差（最負）的個別回撤而非聯合組合計算。其他 `mode` 值直接回錯誤 payload。注意：預設值已由舊版逐檔獨立模式改為 `combined`，向後不相容。
 
 ### backtesting_compare_strategies
 
@@ -2107,7 +2107,7 @@ Create and backtest a weighted ensemble of base strategies across multiple symbo
 
 ### backtesting_export_signals
 
-匯出策略信號時間序列（RD-Agent B2 移植）：每 bar 一筆 `{"ticker", "date", "value": 1.0|0.0}` record，供 `factor_ic`／`factor_quantile_returns`／`factor_turnover` 橋接評估。不執行回測、不寫入任何資料。
+匯出策略訊號時間序列（RD-Agent B2 移植）：每 bar 一筆 `{"ticker", "date", "value": 1.0|0.0}` record，供 `factor_ic`／`factor_quantile_returns`／`factor_turnover` 橋接評估。不執行回測、不寫入任何資料。
 
 - `symbol`（str，必填）
 - `strategy`（str，預設 'sma_cross'）
@@ -2118,11 +2118,11 @@ Create and backtest a weighted ensemble of base strategies across multiple symbo
 
 ### backtesting_from_screener
 
-選股×回測橋接（P1 roadmap）：以選股器結果為 universe，逐檔執行指定策略回測並彙總績效。`screen` 選 universe：`bullish`／`bearish` 讀取最新持久化篩選快照；`custom` 以 `filters` 作為 ScreeningCriteria 套用——**同樣只讀最新快照，不會對即時行情重跑條件**。單檔回測失敗隔離（該檔標 error、其餘繼續）；快照早於 `start_date` 時附 warning。未知策略參數 key 回 error dict。
+選股×回測橋接（P1 roadmap）：以選股器結果為 universe，逐檔執行指定策略回測並彙總績效。`screen` 選 universe：`bullish`／`bearish` 讀取最新持久化篩選快照；`custom` 以 `filters` 作為 ScreeningCriteria 套用——**同樣只讀最新快照，不會對即時行情重跑條件**。單檔回測失敗隔離（該檔標 error、其餘繼續）；快照早於 `start_date` 時附 warning。未知策略引數 key 回 error dict。
 
 - `screen`（str，預設 'bullish'）：'bullish'／'bearish'／'custom'
 - `filters`（dict，選填）：custom 模式的篩選條件（`min_momentum_score`／`min_volume`／`max_price`／`min_combined_score`）
-- `strategy`（str，預設 'sma_cross'）、`strategy_params`（dict，選填：僅接受该策略模板＋回測 override 存在的 key）
+- `strategy`（str，預設 'sma_cross'）、`strategy_params`（dict，選填：僅接受該策略模板＋回測 override 存在的 key）
 - `start_date`／`end_date`（?）
 - `max_symbols`（int，預設 20）：universe 上限；超出截斷並標 `truncated=true`
 
@@ -2132,7 +2132,7 @@ Create and backtest a weighted ensemble of base strategies across multiple symbo
 
 執行回測並寫入自包含 HTML 圖表報告（rtk A4 移植；plotly＋jinja2 模板，圖表資料不離開模組），回傳精簡統計＋路徑。
 
-- 參數與 `backtesting_run_backtest` 完全相同（symbol 必填、strategy 預設 'sma_cross'、start/end/initial_capital 與各策略參數）
+- 引數與 `backtesting_run_backtest` 完全相同（symbol 必填、strategy 預設 'sma_cross'、start/end/initial_capital 與各策略引數）
 - `out_dir`（str，預設 "reports"）：報告輸出目錄；檔名含 timestamp＋策略＋symbol
 
 回傳 `{"status": "success", "path": ..., "strategy": ..., "symbol": ..., "timestamp": ..., "stats": {...}}`；失敗回 error dict。
@@ -2141,7 +2141,7 @@ Create and backtest a weighted ensemble of base strategies across multiple symbo
 
 List every available rule-based strategy template with its default parameters.
 
-（無參數）
+（無引數）
 
 ### backtesting_monte_carlo_simulation
 
@@ -2238,7 +2238,7 @@ Roll a strategy forward through repeated optimize/test windows to gauge robustne
 
 ## 13. 研究報告（選裝）（3 支）
 
-新聞與研究報告查詢（3 支，前綴 research_；需選裝元件，未安裝時呼叫會報錯）。
+新聞與研究報告查詢（3 支，字首 research_；需選裝元件，未安裝時呼叫會報錯）。
 
 
 ### research_analyze_company
@@ -2269,13 +2269,13 @@ Run comprehensive web-search-backed research on a financial topic.
 
 ## 14. 總經資料（twei 合併快取）（15 支）
 
-7 個官方來源（央行 API、央行經研處月報、國發會、內政部、data.gov.tw 外匯利率、財政部關稅署、上市櫃自結盈餘）同步到本地 SQLite 快取，提供總經查詢與分析儀表板。**日期一律 `YYYY-MM-DD`（帶連字號）**，與其餘工具的 `YYYYMMDD` 慣例不同。分析流程見 `bawan-macro-analysis.md`。
+7 個官方來源（央行 API、央行經研處月報、國發會、內政部、data.gov.tw 外匯利率、財政部關稅署、上市櫃自結盈餘）同步到本地 SQLite 快取，提供總經查詢與分析儀錶板。**日期一律 `YYYY-MM-DD`（帶連字號）**，與其餘工具的 `YYYYMMDD` 慣例不同。分析流程見 `bawan-macro-analysis.md`。
 
 快取路徑由環境變數 `BAWAN_MACRO_DB` 設定（預設 `<bawan-mcp 根>/macro.db`）；`rows=0` 或資料過舊時先呼叫 `macro_sync`。
 
 ### macro_sync
 
-同步指定來源（或不帶參數同步全部 7 源）到本地 SQLite 快取；滾動視窗來源（mol/bot/stocks）反覆同步可累積歷史。回傳各來源 status/rows/message。
+同步指定來源（或不帶引數同步全部 7 源）到本地 SQLite 快取；滾動視窗來源（mol/bot/stocks）反覆同步可累積歷史。回傳各來源 status/rows/message。
 
 - `sources`（list[str]，選填）：要同步的來源代號（cbc/securities/ndc/mol/bot/customs/stocks）；留空＝全部
 
@@ -2283,7 +2283,7 @@ Run comprehensive web-search-backed research on a financial topic.
 
 回報各來源最近一次同步時間、狀態與列數，用於確認資料 freshness。
 
-（無參數）
+（無引數）
 
 ### macro_search_indicators
 
@@ -2327,52 +2327,52 @@ Run comprehensive web-search-backed research on a financial topic.
 
 ### macro_business_cycle
 
-景氣循環儀表板：NDC 燈號/分數、領先/同時/落後指標 mom/yoy，輸出 phase（expansion/peak_risk/recovery/contraction）與 signals 旗標。與 §1 `get_business_cycle_indicators`（即時 API 版）互補，日常分析以本工具為準。
+景氣迴圈儀錶板：NDC 燈號/分數、領先/同時/落後指標 mom/yoy，輸出 phase（expansion/peak_risk/recovery/contraction）與 signals 旗標。與 §1 `get_business_cycle_indicators`（即時 API 版）互補，日常分析以本工具為準。
 
-（無參數）
+（無引數）
 
 ### macro_export_momentum
 
-出口動能儀表板：出口/進口/出超 yoy、3 月滾動 yoy、歷史新高旗標、趨勢方向（customs 來源）。
+出口動能儀錶板：出口/進口/出超 yoy、3 月滾動 yoy、歷史新高旗標、趨勢方向（customs 來源）。
 
-（無參數）
+（無引數）
 
 ### macro_term_structure
 
-利率期限結構儀表板：政策利率/五大銀行存放款/臺美利差等五大利率、長短利差、倒掛/壓縮旗標。
+利率期限結構儀錶板：政策利率/五大銀行存放款/臺美利差等五大利率、長短利差、倒掛/壓縮旗標。
 
-（無參數）
+（無引數）
 
 ### macro_credit_conditions
 
-信用條件儀表板：放款/消費貸/建築貸/M1B/M2 年增率、放款−M2 gap、擴張/過熱旗標。
+信用條件儀錶板：放款/消費貸/建築貸/M1B/M2 年增率、放款−M2 gap、擴張/過熱旗標。
 
-（無參數）
+（無引數）
 
 ### macro_market_valuation
 
-整體市場估值儀表板：上市/上櫃 PE、PBR、ERP（歷史百分位）、市值/GDP、周轉率與估值旗標。
+整體市場估值儀錶板：上市/上櫃 PE、PBR、ERP（歷史百分位）、市值/GDP、周轉率與估值旗標。
 
-（無參數）
+（無引數）
 
 ### macro_market_sentiment
 
-大盤情緒儀表板：融資餘額、成交值、股價、證券劃撥存款水位，risk-on/價量背離旗標。
+大盤情緒儀錶板：融資餘額、成交值、股價、證券劃撥存款水位，risk-on/價量背離旗標。
 
-（無參數）
+（無引數）
 
 ### macro_global_environment
 
-國際環境儀表板：美/歐 GDP、CPI、出口年增（bot 來源，2022 起年頻）、臺美利差、USD/TWD 匯率。
+國際環境儀錶板：美/歐 GDP、CPI、出口年增（bot 來源，2022 起年頻）、臺美利差、USD/TWD 匯率。
 
-（無參數）
+（無引數）
 
 ### macro_derive
 
-自訂派生計算（本地快取序列）：既有儀表板覆蓋不到的計算（兩序列比值、滾動 z-score、自訂加權複合指標）。
+自訂派生計算（本地快取序列）：既有儀錶板覆蓋不到的計算（兩序列比值、滾動 z-score、自訂加權複合指標）。
 
 - `legs`（list[dict]，必填）：序列來源，每項 `{"source","code","dims"?}` 或 `{"tool":<既有分析工具>,"series_key":<序列名>}`
-- `op`（str，必填）：運算類型，yoy／mom／pct_rank／zscore／spread／ratio／composite
+- `op`（str，必填）：運算型別，yoy／mom／pct_rank／zscore／spread／ratio／composite
 - `window`（int，選填）：滾動視窗筆數（yoy／mom／zscore／pct_rank 等適用）
 - `weights`（dict，選填）：composite 專用 `{leg_label: weight}`
 - `threshold`（float，選填）：composite 專用：偵測穿越的門檻值
@@ -2418,8 +2418,8 @@ Run comprehensive web-search-backed research on a financial topic.
 
 行程內 cron 排程器（APScheduler BackgroundScheduler，選裝 extra `[scheduler]`；apscheduler 缺席時零註冊＋一行 warning，portfolio-opt 前例）。
 核心在 `bawan/platform/scheduler.py`（infra；registry discovery 跳過 platform 包）；job registry 以 in-memory 為準
-（JSON 快照／程序重啟還原列為延伸項）。task 白名單內建 `noop`，其餘經 `SchedulerService.register_task()`
-註冊（僅同步 callable；async task 於註冊時拒绝，AsyncIOScheduler 列為延伸項）。
+（JSON 快照／程式重啟還原列為延伸項）。task 白名單內建 `noop`，其餘經 `SchedulerService.register_task()`
+註冊（僅同步 callable；async task 於註冊時拒絕，AsyncIOScheduler 列為延伸項）。
 
 ### scheduler_add_job
 
@@ -2428,7 +2428,7 @@ Run comprehensive web-search-backed research on a financial topic.
 - `name`（str，必填）：job 唯一名稱（同名已存在回 error）
 - `task`（str，必填）：白名單 task 名稱（內建 `noop`；未註冊回 error）
 - `cron`（str，必填）：5 欄位 cron 表示式（分 時 日 月 週，如 `"0 2 * * *"`）
-- `args`（dict，選填）：傳給 task 的 dict 參數
+- `args`（dict，選填）：傳給 task 的 dict 引數
 
 回傳 `{"status": "success", "job": {name, task, cron, args, status, last_run, last_error, run_count}}`；失敗回傳 `{"status": "error", "error": "..."}`。
 
@@ -2454,9 +2454,9 @@ Run comprehensive web-search-backed research on a financial topic.
 
 回傳成功 `{"status": "success", "job": name, "result": ...}`；task 例外或 job 不存在 `{"status": "error", "error": "..."}`。
 
-## 17. 研究循環（4 支）
+## 17. 研究迴圈（4 支）
 
-RD-Agent 式研究循環的實驗 ledger（B1 移植）：假說登記→證據記錄→狀態推進。只讀寫本地 SQLite `bawan.db`，不讀任何外部資料源；always registered（無 extra gate）。
+RD-Agent 式研究迴圈的實驗 ledger（B1 移植）：假說登記→證據記錄→狀態推進。只讀寫本地 SQLite `bawan.db`，不讀任何外部資料源；always registered（無 extra gate）。
 
 ### research_loop_create_experiment
 
@@ -2490,14 +2490,14 @@ RD-Agent 式研究循環的實驗 ledger（B1 移植）：假說登記→證據�
 
 ### research_loop_record_finding
 
-挂發現到實驗。
+掛發現到實驗。
 
 - `experiment_id`（int，必填）
 - `kind`（str，必填）：hypothesis_test｜metric_observation｜factor_evaluation｜other
 - `content`（str，必填）
 - `metrics`（dict，選填）：結構化載荷（如 `{"ic": 0.03}`）
 
-循環走法與 factor 橋配方見 `skills/bawan-research-loop.md`。
+迴圈走法與 factor 橋配方見 `skills/bawan-research-loop.md`。
 
 ## 18. 法人預估共識（1 支）
 
@@ -2505,21 +2505,21 @@ Yahoo Finance quoteSummary 第三方彙總法人預估（非官方交換資料�
 
 ### get_analyst_consensus
 
-查詢單檔股票的法人預估共識：分析師目標價（平均/中位數/最高/最低）、評等分布（strong_buy/buy/hold/sell/strong_sell 人數字與均值）、分期 EPS 預估（當季/下季/今年/明年，含低標/高標/覆蓋人數）。
+查詢單檔股票的法人預估共識：分析師目標價（平均/中位數/最高/最低）、評等分佈（strong_buy/buy/hold/sell/strong_sell 人數字與均值）、分期 EPS 預估（當季/下季/今年/明年，含低標/高標/覆蓋人數）。
 
 - `symbol`（str，必填）：股票代號（如 `"2330"`、`"00713B"`）
 
-回傳繁體中文文字報告：公司代號、幣別、覆蓋分析師人數、評等分布、目標價區間、現價、EPS 預估表，恆附來源標註（Yahoo Finance）與查詢時間。查無此代號回「Yahoo 查無此代號」提示；空白代號報 InvalidArgument。
+回傳繁體中文文字報告：公司代號、幣別、覆蓋分析師人數、評等分佈、目標價區間、現價、EPS 預估表，恆附來源標註（Yahoo Finance）與查詢時間。查無此代號回「Yahoo 查無此代號」提示；空白代號報 InvalidArgument。
 
-## 19. 盤後日報编排（1 支）
+## 19. 盤後日報編排（1 支）
 
-一次組裝盤後快報的编排層工具：直接呼叫各官方資料源、平行抓取、单節失敗／超時隔離，適合盤後一鍵總覽。與各單項工具（第 1／3／4／5 分類）互補：單項工具給完整明細，本工具給輕量彙總＋前三強。
+一次組裝盤後快報的編排層工具：直接呼叫各官方資料源、平行抓取、單節失敗／超時隔離，適合盤後一鍵總覽。與各單項工具（第 1／3／4／5 分類）互補：單項工具給完整明細，本工具給輕量彙總＋前三強。
 
 ### post_market_briefing
 
-組裝六節盤後日報：market_overview（發行量加權指數收盘）、institutional（三大法人買賣超全市場加總＋個股前三強）、credit（券資轉：資貸＋券资轉＋借券賣出加總）、block_trades（大宗交易）、news（MOPS 重大訊息頭條）、movers（注意股／處置股要點）。
+組裝六節盤後日報：market_overview（發行量加權指數收盤）、institutional（三大法人買賣超全市場加總＋個股前三強）、credit（券資轉：資貸＋券資轉＋借券賣出加總）、block_trades（大宗交易）、news（MOPS 重大訊息頭條）、movers（注意股／處置股要點）。
 
 - `date`（str，選填）：報告日，`YYYYMMDD` 或 `YYYY-MM-DD`；省略時取最近交易日（只查一次、未發布不回退）
 - `focus`（list[str]，選填）：只跑選中節（可選值同六節名）；未知節名回錯誤
 
-回傳顶层恒 `{"status": "success", "date": "YYYYMMDD", "sections": {...}}`；每節 `{"status": "success", "data": ..., "note": null}`，单節失敗／超時 `{"status": "error", "error": ...}`（不拖垮整體），未發布 `{"status": "success", "data": null, "note": "not_yet_published"}`（不算錯誤）。
+回傳頂層恆 `{"status": "success", "date": "YYYYMMDD", "sections": {...}}`；每節 `{"status": "success", "data": ..., "note": null}`，單節失敗／超時 `{"status": "error", "error": ...}`（不拖垮整體），未發布 `{"status": "success", "data": null, "note": "not_yet_published"}`（不算錯誤）。

@@ -2,7 +2,7 @@
 
 Date: 2026-12-16. Task: closeout C / KF-C3 (impl-map `followup-ksection-impl-map.md`).
 Contract: `followup-ksection-porting-contract.md`. Reference: `TWSEMCPServer/tools/company/basic_info.py` (read-only oracle).
-Executor: orchestrator inline (native, user m10985 "顺序先 C 再 B"; sole writer). Gate opened by user m11313 "准进 KF-C3".
+Executor: orchestrator inline (native, user m10985 "順序先 C 再 B"; sole writer). Gate opened by user m11313 "準進 KF-C3".
 
 ## Files created / modified
 - `bawan/market_data/company/basic_info.py` (313 → 394 lines, +81) — three module-level formatters +

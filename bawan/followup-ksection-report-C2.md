@@ -2,7 +2,7 @@
 
 Date: 2026-12-16. Task: closeout C / KF-C2 (impl-map `followup-ksection-impl-map.md:97`).
 Contract: `followup-ksection-porting-contract.md`. Reference: `TWSEMCPServer/tools/trading/market.py`.
-Executor: orchestrator inline (native, user m10985 "顺序先 C 再 B"; sole writer).
+Executor: orchestrator inline (native, user m10985 "順序先 C 再 B"; sole writer).
 
 ## Files created / modified
 - `bawan/market_data/trading/market.py` — new `EXTRA_LIST_TOOLS: List[ListToolSpec]` container (line 48) with the 9 Group A entries spliced contiguously at lines 49-108; registration loop extended to consume it alongside `P3E_LIST_TOOLS`. `P3E_LIST_TOOLS` untouched (KF-R1: never append to it).

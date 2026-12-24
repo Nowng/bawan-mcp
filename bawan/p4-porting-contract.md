@@ -17,8 +17,8 @@ Two categories, never mixed:
    have NO maverick source. Implement exactly the operations/invariants of their contract docs;
    the verbatim rule does not apply. Header per §2 (contract-authored form).
 
-**RULING RECEIVED (2026-12-15, user): 「台股專屬 vs verbatim」通過 — confirms FEATURE-MAP
-決策 #2: maverick agent architecture retained, providers replaced with 台股專屬
+**RULING RECEIVED (2026-12-15, user): 「臺股專屬 vs verbatim」透過 — confirms FEATURE-MAP
+決策 #2: maverick agent architecture retained, providers replaced with 臺股專屬
 (FinMind＋TWSE官方＋Anue/CMoney). Consequences:** `providers/exa.py` and
 `providers/searxng.py` are **CANCELLED** (not ported; kept as P4e reference material).
 `providers/base.py` (provider-agnostic architecture) and `service.py` (architecture kept,
@@ -214,13 +214,13 @@ against the copied lines — identical modulo §1/§2 adaptations. Report the di
 `providers/base.py`, `providers/exa.py`, `providers/searxng.py` (nor `service.py`, which
 imports them at module scope, service.py:110-112) until the ruling arrives.**
 
-The tension: `bawan/FEATURE-MAP.md:124`（決策#2）says providers were swapped to 台股專屬
+The tension: `bawan/FEATURE-MAP.md:124`（決策#2）says providers were swapped to 臺股專屬
 （「FinMind＋TWSE 官方＋Anue/CMoney 輔助」, also :110）, and `bawan/docs/node-inventory.md:344`
 records exa/searxng as 「replaced per 決策#2 … derives-from adaptation」— yet the confirmed spec
 node bodies for `bawan.research.provider-exa` / `bawan.research.provider-searxng` describe
 maverick's Exa/SearXNG behavior VERBATIM. Store notes were added 2026-12-15 by the
 orchestrator to both nodes: ruling needed — (a) verbatim port maverick Exa/SearXNG, or
-(b) rewrite as TW-specific providers (nodes then need re-authoring). 「在裁決前此節點暂缓实作」.
+(b) rewrite as TW-specific providers (nodes then need re-authoring). 「在裁決前此節點暫緩實作」.
 Note: store notes exist only on the two concrete provider nodes; `providers-base.py` is held by
 this contract's directive (its ABC defines the provider interface the ruling would redefine),
 and `service.py` is held by import dependency.

@@ -1,7 +1,7 @@
 # KF-D task report — K-section remainder: ESG ×19 + financials ×1 + broker ×9 (182 → 211 tools)
 
 Date: 2026-12-16. Task: K-section remainder batch KF-D.
-Executor: orchestrator inline (native, sole writer). Scope rulings: user「准進」(KF-D 執行授權) plus
+Executor: orchestrator inline (native, sole writer). Scope rulings: user「準進」(KF-D 執行授權) plus
 the earlier Q1–Q3 confirm-gate rulings (ESG-19 / financials-1 / broker-9 spec nodes).
 Plan: `stock/bawan/2026-12-16-bawan-ksection-remainder-plan.md`.
 
@@ -65,9 +65,9 @@ All 28 endpoints reachable list-of-dicts on live probe (ESG L_1–L_20 families 
 broker t187ap01/18/19/20/21, OpenData_BRK01/02, secRegData, brokerList n=1–48,685 rows).
 
 ### Live drift findings (RECORD ONLY — port is byte-identical; drift is reference-identical)
-- **t187ap01** (券商负责人): live fields 主辦會計/內部稽核/內部稽核-模型管理/公司治理人員 differ from
+- **t187ap01** (券商負責人): live fields 主辦會計/內部稽核/內部稽核-模型管理/公司治理人員 differ from
   the ref formatter's 職位/合計/受託買賣/自行買賣 → renders all N/A live.
-- **t187ap18** (证券商申报): live keys 交割專戶帳號/交割金融機構/代辦交割證券商(證券IB)代號/備註 differ
+- **t187ap18** (證券商申報): live keys 交割專戶帳號/交割金融機構/代辦交割證券商(證券IB)代號/備註 differ
   from formatter fields 券商(證券IB)簡稱/證券代號/設立日期.
 Per STOP rule「記錄為 drift、不粉飾」— no silent fix of a verbatim port.
 

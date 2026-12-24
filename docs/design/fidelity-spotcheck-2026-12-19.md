@@ -34,7 +34,7 @@
 
 - Cited: ../../../docs/design/2026-12-17-bawan-twei-merge-plan.md:1-127
 - Verdict: **drift**
-- Note: Body states the OLD naming scheme (all 15 tools bawan_ prefix; 9 generic get twei_ infix; cites user decision m14535) — which the cited plan §1 does contain. BUT the node's own title says "統一 macro_ 前綴" and the node's review-edit note records rename ruling m15163: "all 15 macro tools unified to macro_ prefix (supersedes m14535 bawan_twei_/bawan_ scheme); code/tests/docs/specs all renamed." The body was never updated after the same-day rename ruling, so it states a superseded scheme as a current SHALL and contradicts the title. Misleading to a future implementer → drift.
+- Note: Body states the OLD naming scheme (all 15 tools bawan_ prefix; 9 generic get twei_ infix; cites user decision m14535) — which the cited plan §1 does contain. BUT the node's own title says "統一 macro_ 字首" and the node's review-edit note records rename ruling m15163: "all 15 macro tools unified to macro_ prefix (supersedes m14535 bawan_twei_/bawan_ scheme); code/tests/docs/specs all renamed." The body was never updated after the same-day rename ruling, so it states a superseded scheme as a current SHALL and contradicts the title. Misleading to a future implementer → drift.
 
 ## 6. bawan.taalgo.portfolio-optimizer-reverse
 

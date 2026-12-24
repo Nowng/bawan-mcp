@@ -2,7 +2,7 @@
 
 Date: 2026-12-16. Task: closeout C / KF-C4 (impl-map `followup-ksection-impl-map.md`).
 Contract: `followup-ksection-porting-contract.md` §5 (coverage matrix) + §6 (test conventions).
-Executor: orchestrator inline (native, user m10985 "顺序先 C 再 B"; sole writer). Gate opened by user m11447 "准".
+Executor: orchestrator inline (native, user m10985 "順序先 C 再 B"; sole writer). Gate opened by user m11447 "準".
 Harness: `scripted_server` + `create_list_tool` (P3e pattern); no live network; deterministic rows.
 
 ## Files created / modified
@@ -46,7 +46,7 @@ shared-pagination behaviours are proven once per group rather than 15×.
 
 ## Three test-literal corrections (found by first pytest run; code points are truth)
 1. **指數 label** (3 lines: test_trading_market.py:403, 526, 527): ported formatter
-   `bawan/market_data/trading/market.py:67` emits 台灣指數 (cps U+53F0 U+7063 U+6307 U+6578),
+   `bawan/market_data/trading/market.py:67` emits 臺灣指數 (cps U+53F0 U+7063 U+6307 U+6578),
    matching reference `TWSEMCPServer/tools/trading/market.py:50` and the field name `FormosaIndex`.
    My initial literals had 美國指數 (U+7F8E U+570B = "USA Index") — wrong; replaced 3× via byte-exact
    python. The port itself was verbatim/correct; only the test literals were wrong.
