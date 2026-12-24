@@ -39,7 +39,7 @@ READ_ONLY = ToolAnnotations(
 # applies. A deployment can serve a subset (show_only_sources). The names, in this order, open the
 # server instructions.
 SOURCES: dict[str, str] = {
-    "twse": "證交所",          # OpenAPI, website rwd / exchangeReport, MIS quotes
+    "twse": "證交所",  # OpenAPI, website rwd / exchangeReport, MIS quotes
     "tpex": "櫃買中心",
     "taifex": "期交所",
     "mops": "公開資訊觀測站",
@@ -52,19 +52,27 @@ SOURCES: dict[str, str] = {
     "moi": "內政部",
     "mof": "財政部關稅署",
     "fsc": "金融監督管理委員會證券期貨局",
+    # bawan.analyst: Yahoo Finance quoteSummary v10 第三方彙總法人預估（非官方交換資料）
+    "yahoo": "Yahoo 奇摩股市（Yahoo Finance）",
 }
 
 # Maps bawan tool-domain package paths (Python module paths, underscore form) to the data sources
 # their tools read. Longest dotted-prefix match in ``source_tags``. Per-domain source mapping is
 # refined in P2/P3 as real tool-domain packages land.
 SOURCE_TAGS: dict[str, frozenset[str]] = {
-    "bawan.market_data": frozenset({"twse", "tpex"}),       # price series and snapshots of both markets
+    "bawan.market_data": frozenset({"twse", "tpex"}),  # price series and snapshots of both markets
     "bawan.derivatives": frozenset({"taifex"}),
-    "bawan.chips": frozenset({"tdcc", "twse", "tpex", "mops"}),  # 三大法人、融資融券、當沖、集保、內部人、OTC 法人
-    "bawan.technical": frozenset({"twse", "tpex"}),      # computed from both markets' adjusted price series (R10)
+    "bawan.chips": frozenset(
+        {"tdcc", "twse", "tpex", "mops"}
+    ),  # 三大法人、融資融券、當沖、集保、內部人、OTC 法人
+    "bawan.technical": frozenset(
+        {"twse", "tpex"}
+    ),  # computed from both markets' adjusted price series (R10)
     "bawan.screening": frozenset({"twse", "tpex"}),
     "bawan.backtest": frozenset({"twse", "tpex"}),
-    "bawan.factor": frozenset({"twse", "tpex"}),  # 因子 IC/quantile/turnover，讀兩者價格序列算前視報酬
+    "bawan.factor": frozenset(
+        {"twse", "tpex"}
+    ),  # 因子 IC/quantile/turnover，讀兩者價格序列算前視報酬
     "bawan.portfolio": frozenset({"twse", "tpex"}),
     "bawan.research": frozenset({"mops", "twse", "tpex", "sitca"}),
     # twei port: local SQLite cache of 7 official feeds — cbc/securities/bot→cbc, ndc→ndc,
@@ -76,6 +84,8 @@ SOURCE_TAGS: dict[str, frozenset[str]] = {
     # RD-Agent B1：實驗ledger網域——只讀寫本地 bawan.db，不讀任何外部資料源；
     # 空 tag 集合即為聲明（scheduler 先例 :72-74）。
     "bawan.research_loop": frozenset(),
+    # 法人預估共識：Yahoo Finance quoteSummary 第三方彙總預估（僅yahoo一個來源）。
+    "bawan.analyst": frozenset({"yahoo"}),
 }
 
 
@@ -83,7 +93,9 @@ def source_tags(module_path: str) -> frozenset[str]:
     """The source tags of a tool module (its longest prefix in ``SOURCE_TAGS``); a module without one is an error."""
     prefixes = [p for p in SOURCE_TAGS if module_path == p or module_path.startswith(p + ".")]
     if not prefixes:
-        raise LookupError(f"{module_path} has no entry in registry.SOURCE_TAGS: say which source(s) its tools read")
+        raise LookupError(
+            f"{module_path} has no entry in registry.SOURCE_TAGS: say which source(s) its tools read"
+        )
     return SOURCE_TAGS[max(prefixes, key=len)]
 
 
@@ -92,11 +104,14 @@ def enabled_sources(include: str = "", exclude: str = "") -> frozenset[str]:
 
     An unknown name is an error rather than ignored, since a typo would hide tools without a word.
     """
+
     def names(text: str) -> set:
         found = {name.strip().lower() for name in text.split(",") if name.strip()}
         unknown = found - set(SOURCES)
         if unknown:
-            raise ValueError(f"unknown data source(s) {sorted(unknown)}; known sources: {', '.join(SOURCES)}")
+            raise ValueError(
+                f"unknown data source(s) {sorted(unknown)}; known sources: {', '.join(SOURCES)}"
+            )
         return found
 
     served = frozenset((names(include) or set(SOURCES)) - names(exclude))
@@ -126,8 +141,12 @@ def show_only_sources(mcp: "FastMCP", sources: frozenset[str]) -> None:
 class RegisteredTools:
     """What ``register_all_tools`` registered."""
 
-    tags: dict[str, frozenset[str]] = field(default_factory=dict)  # every tool's source tags, by name
-    structured: set[str] = field(default_factory=set)  # tools with an output schema (platform.structured)
+    tags: dict[str, frozenset[str]] = field(
+        default_factory=dict
+    )  # every tool's source tags, by name
+    structured: set[str] = field(
+        default_factory=set
+    )  # tools with an output schema (platform.structured)
 
     @property
     def text_tools(self) -> frozenset[str]:
@@ -152,8 +171,12 @@ class ToolRegistrar:
     prompts take their tags from it, and the response cap leaves structured tools out).
     """
 
-    def __init__(self, mcp: "FastMCP", tags: frozenset[str] = frozenset(),
-                 registered: RegisteredTools | None = None):
+    def __init__(
+        self,
+        mcp: "FastMCP",
+        tags: frozenset[str] = frozenset(),
+        registered: RegisteredTools | None = None,
+    ):
         self._mcp = mcp
         self._tags = tags
         self._registered = registered
@@ -243,10 +266,25 @@ def register_all_tools(mcp: "FastMCP", client: Optional["TWSEAPIClient"] = None)
         logger.info(f"Registering tools from: {module_path}")
         module = importlib.import_module(module_path)
         if not hasattr(module, "register_tools"):
-            raise ImportError(f"Tool module {module_path} has no register_tools(mcp, client) function")
-        module.register_tools(ToolRegistrar(mcp, tags=source_tags(module_path), registered=registered), client)
+            raise ImportError(
+                f"Tool module {module_path} has no register_tools(mcp, client) function"
+            )
+        module.register_tools(
+            ToolRegistrar(mcp, tags=source_tags(module_path), registered=registered), client
+        )
     return registered
 
 
-__all__ = ['OPENAPI_PACKAGES', 'READ_ONLY', 'SOURCES', 'SOURCE_TAGS', 'RegisteredTools', 'ToolRegistrar',
-           'discover_tool_modules', 'enabled_sources', 'register_all_tools', 'show_only_sources', 'source_tags']
+__all__ = [
+    "OPENAPI_PACKAGES",
+    "READ_ONLY",
+    "SOURCES",
+    "SOURCE_TAGS",
+    "RegisteredTools",
+    "ToolRegistrar",
+    "discover_tool_modules",
+    "enabled_sources",
+    "register_all_tools",
+    "show_only_sources",
+    "source_tags",
+]

@@ -11,7 +11,7 @@
 本專案以**規格驅動（spec-driven）**方式開發：自兩個 MIT 授權上游專案（[TWSEMCPServer](https://github.com/twjackysu/TWStockMCPServer)、[maverick-mcp](https://github.com/wshobson/maverick-mcp)）以 wagui 規格 store 提取、確認規格後逐階段移植，並通過契約測試與雜湊驗證保持與參照行為等價（詳見 [§5 開發過程](#5-開發過程簡述wagui-規格驅動)）。
 
 - 版本：0.1.0｜執行環境：Python ≥ 3.12｜框架：FastMCP 4.1.3
-- 規模：**266 個 MCP 工具**、**13 個 prompt 範本**（9 個工具使用範本＋4 個工作流程 prompt；其中 `run_backtest_workflow`、`run_research_loop` 需 `[backtesting]` 選裝，未安裝時為 11 個）
+- 規模：**267 個 MCP 工具**、**13 個 prompt 範本**（9 個工具使用範本＋4 個工作流程 prompt；其中 `run_backtest_workflow`、`run_research_loop` 需 `[backtesting]` 選裝，未安裝時為 11 個）
 - 傳輸：stdio（預設）或 streamable HTTP（預設 `127.0.0.1:8003`，路徑 `/mcp`）
 
 ## 目錄
@@ -45,6 +45,7 @@
 | `backtest` | 回測引擎與策略（含 HTML 圖表報告、信號表匯出；需選裝 extra） |
 | `portfolio` | 自選股、交易日誌、風險分析 |
 | `macro` | 總經資料（twei 合併）：7 官方來源本地 SQLite 快取（央行/國發會/內政部/關稅署…），景氣儀表板、出口動能、利率曲線、信用條件、市場估值/情緒、總經查詢（15 支工具） |
+| `analyst` | 法人預估共識：分析師目標價、評等分布、分期 EPS 預估（Yahoo Finance 第三方彙總，僅供參考；1 支工具） |
 | `platform` | 伺服器組裝、HTTP 用戶端、快取、分頁、錯誤處理、registry |
 
 ### 設計原則
@@ -137,7 +138,7 @@ uv run python -m bawan.platform.app
 uv run python -m bawan.platform.app --transport http --port 8003 &
 curl http://127.0.0.1:8003/health        # → ok
 
-# 工具註冊探針（應列出 266 tools，無 warning）
+# 工具註冊探針（應列出 267 tools，無 warning）
 uv run python -c "from bawan.platform.server import build_server; \
 m = build_server(); print('ok', m.name)"
 ```
@@ -169,7 +170,7 @@ m = build_server(); print('ok', m.name)"
 
 ## 4. MCP 工具簡介
 
-### 分類總覽（266 個工具）
+### 分類總覽（267 個工具）
 
 | 分類 | 數量 | 內容與示例提問 |
 |---|---|---|
@@ -185,6 +186,7 @@ m = build_server(); print('ok', m.name)"
 | **研究** `research`（選裝 extra） | 3 | `research_run_comprehensive`、`research_analyze_company`、`research_analyze_sentiment`：多來源新聞／sentiment 聚合的 deep research 報告。*"幫我製作一份台積電的全面研究報告"* |
 | **研究循環** `research_loop` | 4 | `research_loop_` 前綴：實驗 ledger（create/list/update/record_finding；sha256 簽名 dedup、寫入本地 bawan.db）——RD-Agent 式研究循環的登記基礎設施。*"把這個假說登記進研究 ledger"* |
 | **總經** `macro`（twei 合併） | 15 | 7 官方來源本地 SQLite 快取：景氣循環/出口動能/利率曲線/信用條件/市場估值/大盤情緒/國際環境儀表板＋總經序列查詢（FTS 搜尋、多序列比較、自訂派生計算）。*"現在處於景氣循環哪個階段？" / "出口年增率最近轉正了嗎？"* |
+| **法人預估** `analyst` | 1 | `get_analyst_consensus`：分析師共識目標價（平均/中位數/最高/最低）、評等分布、分期 EPS 預估——Yahoo Finance 第三方彙總（非官方交換資料），輸出恆附來源標註與查詢時間。*"法人對台積電的目標價估多少？"* |
 
 ### 資料來源
 
@@ -203,6 +205,7 @@ m = build_server(); print('ok', m.name)"
 | `bot` | 央行外匯/利率類統計 | data.gov.tw JSON（macro 快取，滾動 ~3 年） |
 | `customs` | 財政部關稅署 | 進出口統計（macro 快取，2014 起） |
 | `stocks` | 上市/上櫃公司 | 每月自結盈餘（macro 快取，data.gov.tw） |
+| `yahoo` | Yahoo Finance（奇摩股市） | 法人預估共識：分析師目標價、評等分布、分期 EPS（第三方彙總，非官方交換資料；bawan.analyst） |
 | （研究通道） | Anue/中時、FinMind、SearXNG | 新聞搜尋與情緒分析來源；FinMind 需 token、SearXNG 需自架 |
 
 各資料之使用受其機構之開放資料/服務條款規範。
@@ -224,7 +227,7 @@ bawan 不是手寫的重複實作，而是以 wagui spec store 為核心的**逆
 
 ### 階段史
 
-P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）→ twei 總經合併（同作者 MIT 專案 twei 的 15 支總經工具與同步堆疊移植為 `bawan/macro`，live 同步等價比對後凍存歸檔 twei repo）→ parallel-rtk 整合（2026-12-22：A1–A5 工具整合＋B1–B4 RD-Agent 研究循環；254→261 tools、12→13 prompts；ledger `../bawan/2026-12-22-bawan-rtk-integration-ledger.md`）→ portfolio risk persistence（2026-12-23：快照儲存、警報歷史、確認機制；261→264 tools）→ risk metrics enhancement（2026-12-23：Historical VaR、Beta 暴露度計算；264→266 tools）。
+P1 平台骨架 → P2 市場資料/籌碼/衍生性 → P3 平台擴充（工廠、快取、DB）→ P4 研究/評測 → P4e 契約移植 → K-section 追補（對照上游工具清單逐批補齊；上游 177 個工具中已覆蓋 176，唯一未做者為經裁示排除的 `get_block_trades_daily`）→ twei 總經合併（同作者 MIT 專案 twei 的 15 支總經工具與同步堆疊移植為 `bawan/macro`，live 同步等價比對後凍存歸檔 twei repo）→ parallel-rtk 整合（2026-12-22：A1–A5 工具整合＋B1–B4 RD-Agent 研究循環；254→261 tools、12→13 prompts；ledger `../bawan/2026-12-22-bawan-rtk-integration-ledger.md`）→ portfolio risk persistence（2026-12-23：快照儲存、警報歷史、確認機制；261→264 tools）→ risk metrics enhancement（2026-12-23：Historical VaR、Beta 暴露度計算；264→266 tools）→ analyst consensus（2026-12-24：get_analyst_consensus，Yahoo Finance 第三方彙總法人預估；266→267 tools）。
 
 ### 變更管理（範例）
 
