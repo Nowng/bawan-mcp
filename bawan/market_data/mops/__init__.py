@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Optional
 from . import (
     dividend,
     financial_statements,
+    health_check,
     investor_conference,
     major_news,
     monthly_revenue,
@@ -25,6 +26,7 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     """Register the MOPS tools with the MCP instance."""
     dividend.register_tools(registrar, client)
     financial_statements.register_tools(registrar, client)
+    health_check.register_tools(registrar, client)
     investor_conference.register_tools(registrar, client)
     major_news.register_tools(registrar, client)
     monthly_revenue.register_tools(registrar, client)
