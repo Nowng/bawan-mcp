@@ -56,7 +56,7 @@ bawan-mcp 目前所有外部資料源均為官方/公開 API（TWSE、TPEX、MOP
 
 ### D2：Yahoo 客戶端落 `bawan/sources/yahoo_analyst/`，重用 `TWSEAPIClient`
 
-- 复用 `TWSEAPIClient.fetch_bytes()`（絕對 URL、支援 headers）→ 自動獲得
+- 復用 `TWSEAPIClient.fetch_bytes()`（絕對 URL、支援 headers）→ 自動獲得
   throttle/circuit-breaker/TTL cache/single-flight。
 - `throttle_key()` 取 host 後三標：`query1.finance.yahoo.com` → `yahoo.com`，
   自然成為獨立節流桶（REQUEST_INTERVAL=0.5s），不與 TWSE 互搶配額。
@@ -64,13 +64,29 @@ bawan-mcp 目前所有外部資料源均為官方/公開 API（TWSE、TPEX、MOP
   `threading.Lock` 保護；crumb/cookie 失效（回應非 JSON 或 error）時重新握手一次。
 - quoteSummary 用 `fetch_bytes(cache_ttl=86400)`（共識資料日更即可）。
 
-### D3：symbol 後綴解析（.TW → .TWO fallback）
+### D3：symbol 轉換規則（bawan 裸代號 → Yahoo 後綴，2026-12-24 實測驗證）
 
-- 輸入正規化：strip、upper；已含後綴（`.TW`/`.TWO`）照字用。
-- 裸 6 位數：先試 `.TW`，body 為 `error.code == "Not Found"` 時改試 `.TWO`；
-  兩者皆 404 → 拋 `InvalidArgument`（中文訊息：Yahoo 查無此代號，請確認上市/上櫃）。
-- 解析結果（裸代號→完整符號）進 in-process dict 網存（後綴歸屬穩定，不加 TTL）。
-- TPEx 股第一次會多浪費一次 404 請求——可接受（解析結果有網存，且 yahoo.com 独立節流桶）。
+**兩邊編碼對照（實測證據）：**
+
+| bawan 內部 | Yahoo 編碼 | 實測結果 |
+|---|---|---|
+| 裸 4 碼普通股（如 "2330"） | `2330.TW` | 200 ✓（臺積電） |
+| 裸 4 碼上櫃股（如 "3529"） | `3529.TWO` | `.TW` 404、`.TWO` 200 ✓（易威 eMemory） |
+| 裸 6 碼 ETF（如 "006208"） | `006208.TW` | 200 ✓ |
+| 英數債券 ETF（如 "00713B"） | — | `00713B.TW` 404；**`00713.TW` 是另一檔 ETF**（元大高股息低波動）——不可去字母 |
+| TWSE/TPEx 代號空間 | — | 不重疊（3529/6443 各自只在一邊命中），`.TW` 優先 fallback 安全 |
+
+**規則（寫死在 `resolve_symbol`＋client）：**
+
+1. 輸入正規化：strip、upper；已含後綴（`.TW`/`.TWO`）照字用（單候補）。
+2. 裸代號（數字或英數皆可）：先試 `.TW`，body 為 `error.code == "Not Found"` 時改試 `.TWO`；
+   兩者皆 404 → 拋 `InvalidArgument`（中文訊息：Yahoo 查無此代號，請確認上市/上櫃）。
+3. **禁止 stripping/改寫英數字**：`00713B` 只試 `00713B.TW`/`00713B.TWO`，兩者 404 即 miss。
+   去字母會誤指到不同標的（00713.TW＝高股息低波動 ETF ≠ 00713B 債券 ETF），
+   錯資料比缺資料更危險。
+4. 解析結果（裸代號→完整符號）進 in-process dict 網存（後綴歸屬穩定，不加 TTL）。
+5. 工具輸出會 echo 解析後的完整 Yahoo 符號（如「2330.TW」），讓引用端可追溯。
+6. TPEx 股第一次會多浪費一次 404 請求——可接受（解析結果有網存，且 yahoo.com 獨立節流桶）。
 
 ### D4：MCP 工具 `get_analyst_consensus(symbol: str) -> str`
 
@@ -92,7 +108,7 @@ bawan-mcp 目前所有外部資料源均為官方/公開 API（TWSE、TPEX、MOP
 - 核心純函數 `audit_symbols(symbols, fetcher, *, thin_threshold=3) -> list[AuditRow]`
   （fetcher 注入，測試用 fake，不打真實 API）。
 - 每檔輸出：解析後符號、覆蓋狀態（hit / thin（分析師 < 3 人）/ miss）、覆蓋人數、
-  0y/+1y EPS、目標價均值、評等。末尾統計摘要（hit/thin/miss 幾檔、覆盖率）。
+  0y/+1y EPS、目標價均值、評等。末尾統計摘要（hit/thin/miss 幾檔、覆蓋率）。
 - 跨網域 import（analyst→portfolio.watchlist 資料表）無契約禁止
   （import-linter forbidden 契約皆約束各網域 core **向外**import；先例：research 讀 technical
   有顯式 P3c R6 註解）。腳本加註解說明。
@@ -121,7 +137,7 @@ bawan-mcp 目前所有外部資料源均為官方/公開 API（TWSE、TPEX、MOP
   - `test_audit.py`：fake fetcher——hit/thin/miss 分類、摘要統計。
   - `test_live.py`：`@pytest.mark.integration`（預設被 `-m "not integration"` 排除）——
     真實 API smoke（2330.TW 共識非空）。
-- 回归：全量 pytest、ruff（line-length 100）、import-linter 13 契約、macro 註冊測試（265）。
+- 回歸：全量 pytest、ruff（line-length 100）、import-linter 13 契約、macro 註冊測試（265）。
 
 ## 風險
 
