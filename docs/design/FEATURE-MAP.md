@@ -297,6 +297,38 @@ Black-Scholes/Black-76 方法論逆向＋dataprobe（`bawan/p2e-options-dataprob
 
 ---
 
+## R. P2 路線：加值模型、警示、開放選股（2026-12-24）
+
+spec store nodes（under_review，待使用者 review）：`bawan.market_data.river-chart-tool`、
+`bawan.market_data.health-check-tool`、`bawan.portfolio.price-alert-tool`、
+`bawan.screening.custom-catalog-tool`。設計：`docs/design/2026-12-24-p2-roadmap-design.md`；
+計劃：`docs/superpowers/plans/2026-12-24-p2-roadmap.md`；ledger：`docs/design/2026-12-24-p2-roadmap-ledger.md`。
+工具總數 271→**278**。
+
+- **P2-8a `get_pe_river_chart` 本益比河流圖**（commit 53f8d98）：歷史 EPS 季度帶＋分位歷史 PER 乘上
+  帶寬，繪出河流圖帶位；`bawan/market_data/` 新模組，PriceHistoryAdapter seam。
+- **P2-8b `get_company_health_check` 財報健檢評分**（commit c3fd4d6）：純函式評分（同步 raise、
+  工具壳轉 dict），多構面財報健康檢查。
+- **P2-7a/7b 價格警示**（commits d11f749、9aa2a6a）：`pf_price_alert_rules` 表（五類
+  condition_type：price_above/price_below/change_pct_above/change_pct_below/volume_spike）＋
+  規則管理工具＋`price_alert_check` 掃描（`bawan/portfolio/alerts.py` scan_price_alerts、
+  scheduler 共享單例 `get_scheduler_service()`、PriceHistoryAdapter seam）。
+  偏離設計稿两处（使用者已核准，m02354）：警示 universe 以既有持仓＋watchlist 規則即
+  universe；scheduler 共享單例 wiring。
+- **P2-9a/9b 開放條件選股**（commits 495a01e、3d07f7c）：`bawan/screening/custom_catalog.py`
+  20 欄目錄（技術面 13＋估値 3＋籌碼 4）×六運算子（<、<=、>、>=、==、between）×一層
+  all/any；`screening_run_custom` 工具三來源 wiring（技術面全重算、估値 market_snapshot、
+  籌碼 t86_flows；best-effort 缺值記 data_notes；universe 上限截斷）。
+  紅線：不改既有 screens.py／ScreeningCriteria／ScreenName／scr_results；不合併 value_tools（§E 裁示）。
+
+**邊界記錄（裁示，零工量）**：
+
+- **P2-6 分點/分支籌碼**：close as known boundary — 主档工具已现成，重開＝願付費買源
+  （`docs/design/2026-12-24-p2-discussion-notes.md` P2-6）。
+- **P2-10 全球行情**：維持 FEATURE-MAP A8 不採用；重開＝使用者明确表態（discussion-notes P2-10）。
+
+---
+
 ## 汇总：bawan 建議構成
 
 | 層 | 來源 | 說明 |

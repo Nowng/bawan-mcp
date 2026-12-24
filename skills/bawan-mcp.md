@@ -39,7 +39,7 @@ bawan 是台股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、
 | 7 | ESG 與企業社會責任 | 17 | 氣候、能源、水廢、供應鏈、CSR |
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 22 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks、組合損益 |
-| 10 | 選股與技術分析 | 16 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、K 線型態偵測 `technical_detect_patterns`、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
+| 10 | 選股與技術分析 | 17 | 選股器（看多/看空/自訂）、開放條件選股 `screening_run_custom`、MACD、RSI、支撐壓力、K 線型態偵測 `technical_detect_patterns`、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
 | 11 | 投資組合管理 | 31 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度）、價格警示規則管理 `portfolio_price_alert_*`、一次性掃描 `price_alert_check` |
 | 12 | 回測引擎 | 15 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals`、選股×回測橋接 `backtesting_from_screener` |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
@@ -1592,7 +1592,7 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 - `futures_price`（float，選填）：显式標的期貨價（覆蓋 TAIFEX／parity 自動解析）
 - 回傳：同 `options_iv_surface`（`contracts`／`solved`／`skipped`／`summary`）＋ provenance（資料源、contract、到期日（多系列時 null）、`expiries` 串列、F 及其來源）
 
-## 10. 選股與技術分析（16 支）
+## 10. 選股與技術分析（17 支）
 
 選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描、K 線型態偵測）、TA-Lib 指標引擎（選裝 `[indicators]` extra：型錄＋40 個策展函數計算；未安裝時不註冊）。
 
@@ -1762,7 +1762,7 @@ TA-Lib 函數名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"
 
 回傳 `{"status": "success", "symbol", "freq", "count", "bars": [{date, open, high, low, close, volume}, ...]}`（`symbol` 會轉大寫）；失敗回傳 `{"status": "error", "error": "..."}`。
 
-## 11. 投資組合管理（30 支）
+## 11. 投資組合管理（31 支）
 
 建立與管理投資組合：持倉、損益、再平衡、交易記錄（25 支，前綴 portfolio_）。
 
