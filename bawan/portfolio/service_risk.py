@@ -296,15 +296,15 @@ async def get_beta_exposure(
 
 async def _fetch_taiex_history(start_date: date, end_date: date) -> pd.DataFrame | None:
     """Fetch TAIEX (加權指數) history and convert to DataFrame.
-    
+
     Returns DataFrame with columns: Open, High, Low, Close and DatetimeIndex.
     """
     try:
-        from bawan.sources.twse.mi_5mins_hist import taiex_history
         from bawan.platform.api_client import TWSEAPIClient
-        
+        from bawan.sources.twse.mi_5mins_hist import taiex_history
+
         client = TWSEAPIClient.get_instance()
-        
+
         # Fetch history for each month in the range
         all_days = []
         current = start_date
@@ -326,16 +326,16 @@ async def _fetch_taiex_history(start_date: date, end_date: date) -> pd.DataFrame
                 current = current.replace(year=current.year + 1, month=1)
             else:
                 current = current.replace(month=current.month + 1)
-        
+
         if not all_days:
             return None
-        
+
         # Convert to DataFrame
         df = pd.DataFrame(all_days)
         df["date"] = pd.to_datetime(df["date"])
         df.set_index("date", inplace=True)
         df.sort_index(inplace=True)
-        
+
         return df
     except Exception as e:
         logger.warning("portfolio: failed to fetch TAIEX history: %s", e)
@@ -346,26 +346,26 @@ async def _fetch_spy_history(
     market_data: "PortfolioMarketDataSource", start_date: date, end_date: date
 ) -> pd.DataFrame | None:
     """Fetch SPY history via yfinance.
-    
+
     Returns DataFrame with columns: Open, High, Low, Close and DatetimeIndex.
     """
     try:
         import yfinance as yf
-        
+
         # Convert dates to string format for yfinance
         start_str = start_date.strftime("%Y-%m-%d")
         end_str = (end_date + timedelta(days=1)).strftime("%Y-%m-%d")  # yfinance end is exclusive
-        
+
         # Fetch SPY data
         spy = yf.Ticker("SPY")
         df = spy.history(start=start_str, end=end_str)
-        
+
         if df.empty:
             return None
-        
+
         # Standardize column names to match expected format
         df.columns = [col.title() for col in df.columns]
-        
+
         return df
     except Exception as e:
         logger.warning("portfolio: failed to fetch SPY history via yfinance: %s", e)
