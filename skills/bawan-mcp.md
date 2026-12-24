@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **273 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **276 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -40,7 +40,7 @@ bawan 是台股股市 MCP 伺服器，提供 **273 支**工具，涵蓋行情、
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 22 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks、組合損益 |
 | 10 | 選股與技術分析 | 16 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、K 線型態偵測 `technical_detect_patterns`、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
-| 11 | 投資組合管理 | 27 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度） |
+| 11 | 投資組合管理 | 30 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度）、價格警示規則管理 `portfolio_price_alert_*` |
 | 12 | 回測引擎 | 15 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals`、選股×回測橋接 `backtesting_from_screener` |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
@@ -143,7 +143,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（273 支，依分類）
+# 工具型錄（276 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1753,9 +1753,9 @@ TA-Lib 函數名（大小寫不敏感），例如 "RSI"、"BBANDS"、"STOCH"、"
 
 回傳 `{"status": "success", "symbol", "freq", "count", "bars": [{date, open, high, low, close, volume}, ...]}`（`symbol` 會轉大寫）；失敗回傳 `{"status": "error", "error": "..."}`。
 
-## 11. 投資組合管理（27 支）
+## 11. 投資組合管理（30 支）
 
-建立與管理投資組合：持倉、損益、再平衡、交易記錄（22 支，前綴 portfolio_）。
+建立與管理投資組合：持倉、損益、再平衡、交易記錄（25 支，前綴 portfolio_）。
 
 
 ### portfolio_add_position
@@ -1891,6 +1891,33 @@ Full detail for a single trade by ID, including the side-aware `pnl_pct` (only p
 - `user_id`（str，預設 'default'）／`portfolio_name`（str，預設 'My Portfolio'）：要讀取持倉的組合
 
 回傳 `{"status": "success", "objective", "weights": {ticker: weight}, "diagnostics", "resolved_tickers", "window": {start, end}}`；失敗回傳 `status: error` 與錯誤訊息。
+
+### portfolio_price_alert_add
+
+新增價格警示規則（**被動規則**——無主動推播；評估需搭配 `price_alert_check` 一次性掃描或排程掃描工作）。
+
+- `symbol`（str，必填）：4 位數字股票代號，如 "2330"
+- `condition_type`（str，必填）：封閉列舉 `price_above`／`price_below`／`change_pct_above`／`change_pct_below`／`volume_spike`
+- `threshold`（float，必填）：門檻值。price_* 需正數；change_pct_* 允許負數（百分比）；volume_spike 需 >= 1（均量倍數）
+- `note`（str）：備註（選填，最長 200 字）
+
+回傳 `{"status": "success", "rule": {id, symbol, condition_type, threshold, enabled, note, created_at, updated_at}}`；輸入非法（symbol 非 4 位數字、condition_type 不在列舉、threshold 不合規則）回傳 `status: error`。
+
+### portfolio_price_alert_remove
+
+删除一條價格警示規則。
+
+- `rule_id`（str，必填）：`portfolio_price_alert_add` 回傳的 `rule.id`
+
+回傳 `{"status": "success", "removed": true}`；找不到規則回傳 `status: error`。
+
+### portfolio_price_alert_list
+
+列出價格警示規則。
+
+- `enabled_only`（bool，預設 false）：true 只列 enabled 的規則
+
+回傳 `{"status": "success", "rules": [{id, symbol, condition_type, threshold, enabled, note, created_at, updated_at}, ...]}`。
 
 ### portfolio_remove_position
 

@@ -61,6 +61,7 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     from bawan.portfolio.service_journal import JournalService
 
     from . import tools as portfolio_tools
+    from . import tools_alerts as portfolio_tools_alerts
     from . import tools_risk as portfolio_tools_risk
 
     if client is None:
@@ -72,4 +73,6 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     journal = JournalService(engine)
     portfolio_tools.configure(portfolio, journal_service=journal)
     portfolio_tools_risk.configure(portfolio)
+    # P2 roadmap Task 3 — price-alert rule tools use the same engine.
+    portfolio_tools_alerts.configure(engine)
     portfolio_tools.register(registrar)

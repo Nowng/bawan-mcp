@@ -1407,6 +1407,10 @@ _EXPECTED_TOOL_NAMES = {
     "portfolio_risk_alert_acknowledge",
     "portfolio_get_historical_var",
     "portfolio_get_beta_exposure",
+    # P2 roadmap Task 3 — price-alert rule tools (bawan/portfolio/tools_alerts.py).
+    "portfolio_price_alert_add",
+    "portfolio_price_alert_remove",
+    "portfolio_price_alert_list",
 }
 
 _READ_ONLY_NAMES = {
@@ -1430,7 +1434,7 @@ _READ_ONLY_NAMES = {
 }
 
 
-async def test_register_attaches_twenty_five_tools(stub_service):
+async def test_register_attaches_twenty_eight_tools(stub_service):
     mcp = FastMCP("test")
     tools.register(ToolRegistrar(mcp))
 

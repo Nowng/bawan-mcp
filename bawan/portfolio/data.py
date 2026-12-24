@@ -29,13 +29,15 @@ Ports `maverick/portfolio/data.py` verbatim (spec node `bawan.portfolio.data`).
 Import adaptations per `bawan/p3b-porting-contract.md` §1; all other lines identical.
 """
 
+import re
 import uuid
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import cast
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     Column,
     CursorResult,
     Date,
@@ -453,3 +455,124 @@ def acknowledge_alert(
         .one()
     )
     return _row_to_alert_record(row)
+
+
+# ---------------------------------------------------------------------------
+# P2 roadmap Task 3 — price-alert rules (new functionality; not part of the
+# maverick verbatim port above).
+# ---------------------------------------------------------------------------
+
+PRICE_ALERT_CONDITION_TYPES = frozenset(
+    {
+        "price_above",
+        "price_below",
+        "change_pct_above",
+        "change_pct_below",
+        "volume_spike",
+    }
+)
+
+PF_PRICE_ALERT_RULES = Table(
+    "pf_price_alert_rules",
+    METADATA,
+    Column("id", Uuid, primary_key=True, default=uuid.uuid4),
+    Column("symbol", String(10), nullable=False, index=True),
+    Column("condition_type", String(20), nullable=False),
+    Column("threshold", Numeric(18, 4), nullable=False),
+    Column("enabled", Boolean, nullable=False, default=True),
+    Column("note", String(200), nullable=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+)
+
+
+def _validate_rule_fields(
+    symbol: str, condition_type: str, threshold: object
+) -> tuple[str, str, Decimal]:
+    if not isinstance(symbol, str) or re.fullmatch(r"\d{4}", symbol.strip()) is None:
+        raise ValueError(f"Invalid symbol {symbol!r}: must be exactly 4 digits")
+    if condition_type not in PRICE_ALERT_CONDITION_TYPES:
+        raise ValueError(
+            f"Invalid condition_type {condition_type!r}: "
+            f"must be one of {sorted(PRICE_ALERT_CONDITION_TYPES)}"
+        )
+    try:
+        value = Decimal(str(threshold))
+    except (InvalidOperation, ValueError, TypeError) as exc:
+        raise ValueError(f"Invalid threshold {threshold!r}: must be a number") from exc
+    if condition_type in {"price_above", "price_below"} and value <= 0:
+        raise ValueError(
+            f"Invalid threshold {value} for {condition_type}: price thresholds must be positive"
+        )
+    if condition_type == "volume_spike" and value < 1:
+        raise ValueError(
+            f"Invalid threshold {value} for volume_spike: must be >= 1 (a multiple of average volume)"
+        )
+    return symbol.strip(), condition_type, value
+
+
+def add_price_alert_rule(
+    session: Session,
+    symbol: str,
+    condition_type: str,
+    threshold: object,
+    note: str | None = None,
+) -> dict:
+    """Insert one rule row and return it as a plain dict. Raises ValueError on
+    invalid input (symbol must be 4 digits; condition_type a closed enum;
+    threshold validated per condition type)."""
+    symbol, condition_type, value = _validate_rule_fields(symbol, condition_type, threshold)
+    now = datetime.now(UTC)
+    rule_id = uuid.uuid4()
+    session.execute(
+        insert(PF_PRICE_ALERT_RULES).values(
+            id=rule_id,
+            symbol=symbol,
+            condition_type=condition_type,
+            threshold=value,
+            enabled=True,
+            note=note,
+            created_at=now,
+            updated_at=now,
+        )
+    )
+    return {
+        "id": str(rule_id),
+        "symbol": symbol,
+        "condition_type": condition_type,
+        "threshold": value,
+        "enabled": True,
+        "note": note,
+        "created_at": now.isoformat(),
+        "updated_at": now.isoformat(),
+    }
+
+
+def remove_price_alert_rule(session: Session, rule_id: str | uuid.UUID) -> bool:
+    """Delete one rule by id. Returns False when the id does not exist."""
+    try:
+        key = rule_id if isinstance(rule_id, uuid.UUID) else uuid.UUID(str(rule_id))
+    except ValueError:
+        return False
+    result = session.execute(delete(PF_PRICE_ALERT_RULES).where(PF_PRICE_ALERT_RULES.c.id == key))
+    return result.rowcount > 0
+
+
+def list_price_alert_rules(session: Session, enabled_only: bool = False) -> list[dict]:
+    stmt = select(PF_PRICE_ALERT_RULES)
+    if enabled_only:
+        stmt = stmt.where(PF_PRICE_ALERT_RULES.c.enabled.is_(True))
+    stmt = stmt.order_by(PF_PRICE_ALERT_RULES.c.created_at)
+    return [
+        {
+            "id": str(row["id"]),
+            "symbol": row["symbol"],
+            "condition_type": row["condition_type"],
+            "threshold": row["threshold"],
+            "enabled": bool(row["enabled"]),
+            "note": row["note"],
+            "created_at": row["created_at"].isoformat(),
+            "updated_at": row["updated_at"].isoformat(),
+        }
+        for row in session.execute(stmt).mappings().all()
+    ]

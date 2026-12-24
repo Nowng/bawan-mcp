@@ -10,7 +10,7 @@ import logging
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-from bawan.portfolio import optimizer, tools_journal, tools_risk
+from bawan.portfolio import optimizer, tools_alerts, tools_journal, tools_risk
 from bawan.portfolio.service import PortfolioService
 from bawan.portfolio.service_journal import JournalService
 from bawan.portfolio.tools_journal import (
@@ -575,4 +575,6 @@ def register(registrar: "ToolRegistrar") -> None:
         portfolio_journal_close_trade
     )
     tools_risk.register(registrar)
+    # P2 roadmap Task 3 — register the price-alert rule tools directly.
+    tools_alerts.register(registrar)
     registrar.resource("portfolio://my-holdings")(_my_holdings_resource)
