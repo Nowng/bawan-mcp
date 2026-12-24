@@ -3,8 +3,10 @@
 # (spec node bawan.screening.tools).
 # Import adaptations per bawan/p3c-porting-contract.md §1; all other lines identical.
 
+import json
 from typing import TYPE_CHECKING, Any, cast
 
+from bawan.screening import custom_service
 from bawan.screening.service import ScreeningService
 from bawan.screening.types import ScreeningCriteria, ScreeningResult, ScreenName
 
@@ -154,17 +156,46 @@ async def screening_run_screens(screen: str | None = None) -> dict[str, Any]:
         return {"status": "error", "error": str(exc)}
 
 
+async def screening_run_custom(
+    filter: str, symbols: list[str] | None = None
+) -> dict[str, Any]:
+    """Screen with an open custom criteria filter (P2 roadmap Task 6).
+
+    `filter` is a JSON string with exactly one top-level group:
+    ``{"all": [{"field": ..., "op": ..., "threshold": ...}, ...]}`` or
+    ``{"any": [...]}``. The 20 catalog fields span 技術面 (13), 估値 (3)
+    and 籌碼 (4); see `bawan/screening/custom_catalog.py` for fields,
+    operators, and Chinese error messages. Independent of the three
+    built-in screens (no `scr_results` write).
+
+    `symbols` optionally narrows the universe to an explicit list;
+    otherwise the whole local universe is screened (capped at
+    `universe_max`, reported via `truncated` + `data_notes`).
+    """
+    try:
+        filter_json = json.loads(filter)
+        if not isinstance(filter_json, dict):
+            return {
+                "status": "error",
+                "error": "filter 必須是 JSON 物件，例如 {\"all\": [{\"field\": \"close\", \"op\": \">\", \"threshold\": 100}]}",
+            }
+        return await custom_service.run_custom_screen(filter_json, symbols)
+    except Exception as exc:
+        return {"status": "error", "error": str(exc)}
+
+
 _READ_ONLY_TOOLS = (
     screening_get_bullish,
     screening_get_bearish,
     screening_get_supply_demand,
     screening_get_all,
     screening_get_by_criteria,
+    screening_run_custom,
 )
 
 
 def register(mcp: "ToolRegistrar") -> None:
-    """Register all six screening tools on `mcp` with honest annotations."""
+    """Register all screening tools on `mcp` with honest annotations."""
     for fn in _READ_ONLY_TOOLS:
         mcp.tool(name=fn.__name__, annotations=_READ_ONLY_ANNOTATIONS)(fn)
     mcp.tool(

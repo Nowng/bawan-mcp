@@ -22,16 +22,26 @@ def register_tools(registrar: "ToolRegistrar", client: Optional["TWSEAPIClient"]
     from bawan.platform.api_client import TWSEAPIClient
     from bawan.platform.config import get_platform_settings
     from bawan.platform.db import create_engine_from_settings
-    from bawan.screening import tools, value_tools
+    from bawan.screening import custom_service, tools, value_tools
     from bawan.screening.service import ScreeningService
     from bawan.technical.price_adapter import PriceHistoryAdapter
 
     settings = get_platform_settings()
     engine = create_engine_from_settings(settings.database)
+    twse_client = client or TWSEAPIClient.get_instance()
+    price_adapter = PriceHistoryAdapter(twse_client)
     tools.configure(
         ScreeningService(
             engine,
-            market_data=PriceHistoryAdapter(client or TWSEAPIClient.get_instance()),
+            market_data=price_adapter,
+        )
+    )
+    # P2 roadmap Task 6: custom open-criteria screening (three-source wiring).
+    custom_service.configure(
+        custom_service.CustomScreenService(
+            twse_client,
+            market_data=price_adapter,
+            engine=engine,
         )
     )
     tools.register(registrar)

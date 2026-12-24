@@ -331,7 +331,7 @@ async def test_run_screens_service_exception_returns_error_payload(stub_service)
 
 
 # ---------------------------------------------------------------------------
-# register: attaches six tools with honest annotations
+# register: attaches seven tools with honest annotations
 # ---------------------------------------------------------------------------
 
 
@@ -342,10 +342,11 @@ _EXPECTED_TOOL_NAMES = {
     "screening_get_all",
     "screening_get_by_criteria",
     "screening_run_screens",
+    "screening_run_custom",  # P2 roadmap Task 6
 }
 
 
-async def test_register_attaches_six_tools_with_screening_names(stub_service):
+async def test_register_attaches_seven_tools_with_screening_names(stub_service):
     mcp = FastMCP("test")
     tools.register(ToolRegistrar(mcp))
 

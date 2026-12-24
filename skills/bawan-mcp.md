@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **277 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **278 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -143,7 +143,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（277 支，依分類）
+# 工具型錄（278 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1656,6 +1656,15 @@ Top supply/demand breakout screen results, newest snapshot only.
 
 - `limit`（int，預設 20）
 - `min_momentum_score`（?）
+
+### screening_run_custom
+
+Open custom-criteria screening: screen the universe against a caller-supplied filter over the 20-field catalog（技術面 13 欄、估値 3 欄、籌碼 4 欄），independent of the three built-in screens. Unknown fields return a Chinese suggestion. See `bawan/screening/custom_catalog.py` for fields/operators（<, <=, >, >=, ==, between）and units.
+
+- `filter`（str，必填）：JSON 字串，頂層恰好一組 `all` 或 `any`，例 `{"all": [{"field": "close", "op": ">", "threshold": 100}]}`；between 用 `[lo, hi]`
+- `symbols`（list[str]）：縮限股票池（選填，預設全本地 universe，超過上限截斷並在 `truncated`/`data_notes` 回報）
+
+回傳 `{"status": "success", "filter_normalized", "universe_size", "matched", "results": [{"symbol", "name", "values"}], "truncated", "data_notes"}`；filter 非法時 `{"status": "error", "error": <中文原因>}`。
 
 ### screening_run_screens
 
