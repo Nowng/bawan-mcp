@@ -41,6 +41,7 @@ MARKET_GROUP_TOOLS = SIMPLE_TOOLS | {
     "get_taiwan_50_index_history",
     "get_taiwan_total_return_index",
     "get_real_time_trading_stats",
+    "get_pe_river_chart",  # P2 roadmap Task 1 (market/valuation_river.py).
 } | {
     # KF-D: broker.py BROKER_TOOLS (TWSEMCPServer/tools/broker.py:9-70), node bawan.marketdata.broker-tools-batch.
     "get_broker_service_personnel",
