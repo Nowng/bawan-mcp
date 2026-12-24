@@ -222,13 +222,29 @@ def register_tools(registrar: ToolRegistrar, client: TWSEAPIClient | None = None
     from bawan.backtest.tools_support import backtesting_extra_available
 
     if backtesting_extra_available():
+        from bawan.backtest import tools as _tools_mod  # noqa: F401  (ensure bridge import side)
         from bawan.backtest.service import BacktestingService
+        from bawan.backtest.tools import configure_screening
         from bawan.platform.api_client import TWSEAPIClient
         from bawan.technical.price_adapter import PriceHistoryAdapter
 
+        market_adapter = PriceHistoryAdapter(client or TWSEAPIClient.get_instance())
         tools.configure(
             BacktestingService(
-                market_data=PriceHistoryAdapter(client or TWSEAPIClient.get_instance()),
+                market_data=market_adapter,
+            )
+        )
+        # P1 roadmap Task 4: the screener bridge tool needs a ScreeningService
+        # seam too (mirrors bawan/screening/__init__.py wiring: engine from
+        # platform settings, same market-data seam as P3a/P3b).
+        from bawan.platform.config import get_platform_settings
+        from bawan.platform.db import create_engine_from_settings
+        from bawan.screening.service import ScreeningService
+
+        configure_screening(
+            ScreeningService(
+                create_engine_from_settings(get_platform_settings().database),
+                market_data=market_adapter,
             )
         )
     tools.register(registrar)  # never raises: warns + registers zero tools when extra missing

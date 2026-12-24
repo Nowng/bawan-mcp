@@ -21,7 +21,7 @@ not server state. `backtesting_export_signals` (the RD-Agent B2 port) computes s
 only -- no backtest, no artifact.
 
 Tool functions 8-11 (the ML-strategy tools) live in `tools_ml.py`, split out to keep this file
-under the repo's 500-line-per-file cap; `_READ_ONLY_TOOLS` below still registers all 14.
+under the repo's 500-line-per-file cap; `_READ_ONLY_TOOLS` below still registers all 15.
 
 **Tool 12, `backtesting_parse_strategy`,** is unlike the other 13: it needs no
 `BacktestingService`/`vectorbt` at all (`strategies.parser.StrategyParser` is pure-Python plus,
@@ -38,6 +38,11 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any
 
+from bawan.backtest.service_screener_bridge import (
+    configure_screening,
+    require_screening_service,
+    run_screener_backtests,
+)
 from bawan.backtest.strategies.parser import StrategyParser
 from bawan.backtest.tools_ml import (
     backtesting_analyze_market_regimes,
@@ -61,7 +66,7 @@ if TYPE_CHECKING:
     from bawan.backtest.service import BacktestingService  # noqa: F401
     from bawan.platform.registry import ToolRegistrar
 
-__all__ = ["configure", "register"]
+__all__ = ["configure", "configure_screening", "register"]
 
 logger = logging.getLogger(__name__)
 
@@ -385,6 +390,41 @@ async def backtesting_parse_strategy(description: str) -> dict[str, Any]:
         return {"status": "error", "error": str(exc)}
 
 
+async def backtesting_from_screener(
+    screen: str = "bullish",
+    filters: dict[str, Any] | None = None,
+    strategy: str = "sma_cross",
+    strategy_params: dict[str, Any] | None = None,
+    start_date: str | None = None,
+    end_date: str | None = None,
+    max_symbols: int = 20,
+) -> dict[str, Any]:
+    """Run a strategy's backtest over a screening universe (P1 roadmap Task 4).
+
+    `screen` selects the universe: "bullish" / "bearish" read the latest
+    persisted screening snapshot; "custom" applies `filters` as
+    ScreeningCriteria against that same latest snapshot -- it does **not**
+    re-run criteria against live market data. Per-symbol backtest failures are
+    isolated: the batch continues and the failing entry carries its error.
+    """
+    try:
+        screening_service = require_screening_service()
+        service = _require_service()
+        return await run_screener_backtests(
+            screening_service,
+            service,
+            screen=screen,
+            strategy=strategy,
+            strategy_params=strategy_params,
+            filters=filters,
+            start_date=start_date,
+            end_date=end_date,
+            max_symbols=max_symbols,
+        )
+    except Exception as exc:
+        return {"status": "error", "error": str(exc)}
+
+
 _READ_ONLY_TOOLS = (
     backtesting_run_backtest,
     backtesting_generate_report,
@@ -400,11 +440,12 @@ _READ_ONLY_TOOLS = (
     backtesting_analyze_market_regimes,
     backtesting_create_strategy_ensemble,
     backtesting_parse_strategy,
-)  # all 14: nothing persists server-side (see module docstring), so nothing is non-read-only.
+    backtesting_from_screener,
+)  # all 15: nothing persists server-side (see module docstring), so nothing is non-read-only.
 
 
 def register(mcp: ToolRegistrar) -> None:
-    """Register all 14 `backtesting_*` tools, or zero of them with one clear warning log if the
+    """Register all 15 `backtesting_*` tools, or zero of them with one clear warning log if the
     `[backtesting]` extra isn't installed -- the phase's availability contract. Never raises
     either way."""
     if not _backtesting_extra_available():

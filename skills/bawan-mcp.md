@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **268 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **271 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -39,9 +39,9 @@ bawan 是台股股市 MCP 伺服器，提供 **268 支**工具，涵蓋行情、
 | 7 | ESG 與企業社會責任 | 17 | 氣候、能源、水廢、供應鏈、CSR |
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 22 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks、組合損益 |
-| 10 | 選股與技術分析 | 15 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
+| 10 | 選股與技術分析 | 16 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、K 線型態偵測 `technical_detect_patterns`、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
 | 11 | 投資組合管理 | 27 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度） |
-| 12 | 回測引擎 | 14 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals` |
+| 12 | 回測引擎 | 15 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals`、選股×回測橋接 `backtesting_from_screener` |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
 | 15 | 因子分析 | 3 | `factor_` 前綴：因子 IC、分數量化報酬、turnover（alphalens 逆向移植、零執行期依賴） |
@@ -143,7 +143,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（268 支，依分類）
+# 工具型錄（271 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1991,9 +1991,9 @@ Remove a ticker symbol from a watchlist.
 - `watchlist_id`（int，必填）
 - `symbol`（str，必填）
 
-## 12. 回測引擎（14 支）
+## 12. 回測引擎（15 支）
 
-策略回測：執行回測、績效指標、交易明細、參數調整（14 支，前綴 backtesting_；含 HTML 圖表報告與信號表匯出）。`backtesting_backtest_portfolio` 預設 `mode="combined"` 聯合現金池模擬（向後不相容於舊版逐檔獨立回測）。
+策略回測：執行回測、績效指標、交易明細、參數調整（15 支，前綴 backtesting_；含 HTML 圖表報告、信號表匯出與選股×回測橋接）。`backtesting_backtest_portfolio` 預設 `mode="combined"` 聯合現金池模擬（向後不相容於舊版逐檔獨立回測）。
 
 
 ### backtesting_analyze_market_regimes
@@ -2052,6 +2052,18 @@ Create and backtest a weighted ensemble of base strategies across multiple symbo
 - `fast_period`／`slow_period`／`period`／`oversold`／`overbought`／`signal_period`／`std_dev`／`lookback`／`threshold`／`z_score_threshold`／`breakout_factor`（?，依策略）
 
 回傳 `{"status": "success", "records": [...], "record_count": N}`；`date` 格式 `YYYY-MM-DD`（帶連字號）；warmup 窗內 `value`＝0.0（float，非 NaN）；未知策略回 error dict。
+
+### backtesting_from_screener
+
+選股×回測橋接（P1 roadmap）：以選股器結果為 universe，逐檔執行指定策略回測並彙總績效。`screen` 選 universe：`bullish`／`bearish` 讀取最新持久化篩選快照；`custom` 以 `filters` 作為 ScreeningCriteria 套用——**同樣只讀最新快照，不會對即時行情重跑條件**。單檔回測失敗隔離（該檔標 error、其餘繼續）；快照早於 `start_date` 時附 warning。未知策略參數 key 回 error dict。
+
+- `screen`（str，預設 'bullish'）：'bullish'／'bearish'／'custom'
+- `filters`（dict，選填）：custom 模式的篩選條件（`min_momentum_score`／`min_volume`／`max_price`／`min_combined_score`）
+- `strategy`（str，預設 'sma_cross'）、`strategy_params`（dict，選填：僅接受该策略模板＋回測 override 存在的 key）
+- `start_date`／`end_date`（?）
+- `max_symbols`（int，預設 20）：universe 上限；超出截斷並標 `truncated=true`
+
+回傳 `{"status": "success", "universe": ["2330", ...], "results": [{"symbol", "status", "metrics"?, "error"?}, ...], "aggregate": {"count", "avg_total_return", "median_total_return", "win_rate", "avg_sharpe_ratio"}, "warnings": [...], "truncated": bool}`；universe 為空回 success＋提示。
 
 ### backtesting_generate_report
 

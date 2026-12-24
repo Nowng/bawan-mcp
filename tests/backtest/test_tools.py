@@ -760,10 +760,11 @@ _EXPECTED_TOOL_NAMES = {
     "backtesting_analyze_market_regimes",
     "backtesting_create_strategy_ensemble",
     "backtesting_parse_strategy",
+    "backtesting_from_screener",
 }
 
 
-async def test_register_attaches_fourteen_tools(stub_service):
+async def test_register_attaches_fifteen_tools(stub_service):
     mcp = FastMCP("test")
     tools.register(mcp)
 
