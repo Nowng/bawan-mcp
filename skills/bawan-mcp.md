@@ -38,7 +38,7 @@ bawan 是台股股市 MCP 伺服器，提供 **267 支**工具，涵蓋行情、
 | 6 | 財務、估值與股利 | 14 | 財報三表、獲利能力、EPS、月營收、股利、估值、同業 |
 | 7 | ESG 與企業社會責任 | 17 | 氣候、能源、水廢、供應鏈、CSR |
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
-| 9 | 期貨與選擇權 | 20 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks |
+| 9 | 期貨與選擇權 | 21 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks |
 | 10 | 選股與技術分析 | 15 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
 | 11 | 投資組合管理 | 27 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度） |
 | 12 | 回測引擎 | 14 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals` |
@@ -247,7 +247,7 @@ ETF 淨申購與折溢價（規模排序）
 - `start_date`（str）：起始日期（格式 西元 YYYYMMDD），預設為當月第一天
 - `end_date`（str）：結束日期（格式 西元 YYYYMMDD），預設為當月最後一天
 
-## 2. 個股行情與交易（21 支）
+## 2. 個股行情與交易（22 支）
 
 個股／ETF 的單日行情、日K歷史、月K、年K、月均價、漲跌統計、即時報價、盤後與零股、上櫃行情與估值。
 
@@ -425,6 +425,16 @@ results 內、不影響其他檔；共用的日期無效或超過上限則整批
 - `end_date`（str）：同上（整批共用）
 
 回傳 `{"status": "success", "results": {ticker: ...}, "success_count", "error_count", "tickers"}`。
+
+### market_data_list_symbols
+
+列出本地價格資料庫中所有有價格歷史的標的（rtk A1 移植）：回傳代號、公司名稱、
+首筆/末筆日期與 K 線根數，供快速盤點資料庫覆蓋範圍（例如判斷個股歷史起點）。
+
+- 無參數。
+
+回傳 `{"symbols": [{symbol, company_name, first_date, last_date, bar_count}, ...], "record_count"}`
+或 `{"status": "error", "error": ...}`。
 
 ## 3. 風險標示與交易限制（13 支）
 
