@@ -55,7 +55,7 @@ bawan 反向移植計畫 **P1–P4 全部完成並結案**。規格 store 237 �
 - 1 × `.py`「changed」— `bawan.backtest.ml-adaptive` 引 `maverick-mcp/.../ml/adaptive.py [141,164]`；facts 為 function `[141,161]` + class `[37,276]` overlap → range-alignment 假陽性，內容未變。
 
 **教訓（供後續 run）**：
-1. 非 C-family repo 必須帶 extractor manifest 跑 `wg_scan`（或手動餵 extractor stdin），否則 facts 全空 → drift 全錯覺。
+1. ~~非 C-family repo 必須帶 extractor manifest 跑 `wg_scan`~~ **更正（2026-12-24）**：wagui 預設 registry 已涵蓋 13 種語言（c、cpp、javascript、typescript、**python**、go、java、rust、bash、php、ruby、verilog、perl），Python repo 不需 extractor manifest。當時誤判源自 `wg_scan` 工具描述裡过时的 "tree-sitter (C-family)" 字樣，誤導本 run 以為 Python 需走 manifest 路；修復為更正後的描述 + `wg_scan` 自我回報 `skipped`（extension → 未被任何註冊語言涵蓋的檔案數），factCount 異常偏低時先查 `skipped`。本報告引用的 facts 數字（10,344 facts / 1,025 files）為 2026-12-15 当时值。
 2. `wg_coverage` 的 `root` 要傳 **store root**（傳 repo root 會covered 0）。
 3. store_open 必帶 `sourceRoot`，citation 路徑才解析得到。
 4. `.md` / 宣告塊 citation 在 drift 報表中的「missing」是預期噪音；以 `wg_verify_citations` 為準。
