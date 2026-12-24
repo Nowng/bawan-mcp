@@ -1574,9 +1574,9 @@ ETF 淨值與持股、ETF 月統計與定投排名、權證基本資料、日行
 - `futures_price`（float，選填）：显式標的期貨價（覆蓋 TAIFEX／parity 自動解析）
 - 回傳：同 `options_iv_surface`（`contracts`／`solved`／`skipped`／`summary`）＋ provenance（資料源、contract、到期日（多系列時 null）、`expiries` 串列、F 及其來源）
 
-## 10. 選股與技術分析（15 支）
+## 10. 選股與技術分析（16 支）
 
-選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描）、TA-Lib 指標引擎（選裝 `[indicators]` extra：型錄＋40 個策展函數計算；未安裝時不註冊）。
+選股器（看多／看空／自訂條件／供需／批次執行）、技術分析（MACD、RSI、支撐壓力、完整技術掃描、K 線型態偵測）、TA-Lib 指標引擎（選裝 `[indicators]` extra：型錄＋40 個策展函數計算；未安裝時不註冊）。
 
 
 ### get_stock_screener
@@ -1644,6 +1644,23 @@ Top supply/demand breakout screen results, newest snapshot only.
 Recompute one screen (or all three when `screen` is omitted) and persist it.
 
 - `screen`（?）
+
+### technical_detect_patterns
+
+偵測 `ticker` 的 K 線型態（纯 OHLC 規則、零 TA-Lib 依賴）。价格基准為 TWSE/TPEx
+還原權息 adjusted bars（PriceHistoryAdapter seam），避免除權息日人为 gap 干擾型態。
+第一批型態集 14 種：單根 doji、hammer、hanging man、shooting star、marubozu；
+双根 bullish/bearish engulfing、bullish/bearish harami；三根 morning star、
+evening star、three white soldiers、three black crows；另有 gap 跳空標記。
+阈值集中於 `bawan/technical/patterns.py` 的 `THRESHOLDS`（doji 实体占比 ≤ 0.10、
+錘形影比 ≥ 2×实体、marubozu 实体占比 ≥ 0.95、跳空 1% 等）。
+
+- `ticker`（str，必填）：股票代號，例如 "2330"
+- `start_date`（str）：窗口起始日（ISO，選填）；未填時為 `end_date` 往前 90 天
+- `end_date`（str）：窗口結束日（ISO，選填，預設今天）
+- `patterns`（list[str]）：限定偵測的型態子集（選填，預設全組）；未知名稱回錯誤
+
+回傳 `{"status": "success", "ticker", "candles_scanned", "detections": [{"date", "pattern", "direction", "note"}, ...]}`（按日期排序；direction ∈ bullish／bearish／neutral）。
 
 ### technical_get_full_technical_analysis
 

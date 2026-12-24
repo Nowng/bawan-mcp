@@ -55,8 +55,8 @@ async def test_all_fifteen_macro_tools_registered(monkeypatch, tmp_path):
     registered = {t.name for t in await mcp.list_tools()}
     assert MACRO_TOOLS <= registered
     assert (
-        len(registered) == 268
-    )  # 222 existing + 15 macro + 2 TA-Lib + 2 price-history (Phase 1) + 1 resample (§2C) + 1 portfolio_optimize (§2B) + 4 scheduler (§3D) + 3 options (§3c) + 1 options_iv_surface_live (§3C follow-up) + 3 factor (§15) + 1 symbols (rtk A1) + 1 generate_report (rtk A4) + 4 research_loop (rtk B1) + 1 export_signals (rtk B2) + 3 portfolio risk persistence (snapshot save / alerts list / ack) + 1 analyst (get_analyst_consensus) + 1 options_compute_payoffs (P1 roadmap Task 1)
+        len(registered) == 269
+    )  # 222 existing + 15 macro + 2 TA-Lib + 2 price-history (Phase 1) + 1 resample (§2C) + 1 portfolio_optimize (§2B) + 4 scheduler (§3D) + 3 options (§3c) + 1 options_iv_surface_live (§3C follow-up) + 3 factor (§15) + 1 symbols (rtk A1) + 1 generate_report (rtk A4) + 4 research_loop (rtk B1) + 1 export_signals (rtk B2) + 3 portfolio risk persistence (snapshot save / alerts list / ack) + 1 analyst (get_analyst_consensus) + 1 options_compute_payoffs (P1 roadmap Task 1) + 1 technical_detect_patterns (P1 roadmap Task 2)
 
 
 async def test_macro_tool_naming_convention():

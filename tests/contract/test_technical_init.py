@@ -90,7 +90,7 @@ def test_import_settings_accessor_from_package():
     assert callable(get_technical_settings)
 
 
-def test_register_tools_wires_all_nine_group_tools():
+def test_register_tools_wires_all_ten_group_tools():
     from fastmcp import FastMCP
 
     from bawan.technical import register_tools
@@ -111,6 +111,7 @@ def test_register_tools_wires_all_nine_group_tools():
         "technical_get_macd_analysis",
         "technical_get_support_resistance",
         "technical_get_full_technical_analysis",
+        "technical_detect_patterns",
         "technical_indicator_info",
         "technical_compute_indicator",
         "technical_resample",

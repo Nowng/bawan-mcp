@@ -298,10 +298,11 @@ _EXPECTED_TOOL_NAMES = {
     "technical_get_macd_analysis",
     "technical_get_support_resistance",
     "technical_get_full_technical_analysis",
+    "technical_detect_patterns",
 }
 
 
-async def test_register_attaches_four_tools_with_technical_names(stub_service):
+async def test_register_attaches_five_tools_with_technical_names(stub_service):
     mcp = FastMCP("test")
     tools.register(ToolRegistrar(mcp))
 
