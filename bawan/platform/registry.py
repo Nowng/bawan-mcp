@@ -86,6 +86,9 @@ SOURCE_TAGS: dict[str, frozenset[str]] = {
     "bawan.research_loop": frozenset(),
     # 法人預估共識：Yahoo Finance quoteSummary 第三方彙總預估（僅yahoo一個來源）。
     "bawan.analyst": frozenset({"yahoo"}),
+    # §3d 盤後日報编排：六節彙總 TWSE 法人/券資轉/大宗/指數/注意股＋MOPS 重大訊息；
+    # tpex/tdcc declarative 涵蓋（裁示 9：全有全無隱藏語意一致）。
+    "bawan.briefing": frozenset({"twse", "tpex", "tdcc", "mops"}),
 }
 
 

@@ -48,6 +48,7 @@ bawan 是台股股市 MCP 伺服器，提供 **268 支**工具，涵蓋行情、
 | 16 | 排程 | 4 | `scheduler_` 前綴：行程內 cron 排程（APScheduler，選裝 extra）：add/list/remove/run_now |
 | 17 | 研究循環 | 4 | `research_loop_` 前綴：實驗 ledger（建案/列表/狀態推進/發現記錄；sha256 簽名 dedup、寫入本地 bawan.db） |
 | 18 | 法人預估共識 | 1 | `get_analyst_consensus`：分析師目標價、評等分布、分期 EPS 預估（Yahoo Finance 第三方彙總，非官方交換資料，僅供參考） |
+| 19 | 盤後日報编排 | 1 | `post_market_briefing`：一次組裝六節盤後快報（指數／三大法人／券資轉／大宗／重大訊息／注意股），单節失敗隔離、顶层恒 success |
 
 ## 常用操作範例
 
@@ -2434,3 +2435,16 @@ Yahoo Finance quoteSummary 第三方彙總法人預估（非官方交換資料�
 - `symbol`（str，必填）：股票代號（如 `"2330"`、`"00713B"`）
 
 回傳繁體中文文字報告：公司代號、幣別、覆蓋分析師人數、評等分布、目標價區間、現價、EPS 預估表，恆附來源標註（Yahoo Finance）與查詢時間。查無此代號回「Yahoo 查無此代號」提示；空白代號報 InvalidArgument。
+
+## 19. 盤後日報编排（1 支）
+
+一次組裝盤後快報的编排層工具：直接呼叫各官方資料源、平行抓取、单節失敗／超時隔離，適合盤後一鍵總覽。與各單項工具（第 1／3／4／5 分類）互補：單項工具給完整明細，本工具給輕量彙總＋前三強。
+
+### post_market_briefing
+
+組裝六節盤後日報：market_overview（發行量加權指數收盘）、institutional（三大法人買賣超全市場加總＋個股前三強）、credit（券資轉：資貸＋券资轉＋借券賣出加總）、block_trades（大宗交易）、news（MOPS 重大訊息頭條）、movers（注意股／處置股要點）。
+
+- `date`（str，選填）：報告日，`YYYYMMDD` 或 `YYYY-MM-DD`；省略時取最近交易日（只查一次、未發布不回退）
+- `focus`（list[str]，選填）：只跑選中節（可選值同六節名）；未知節名回錯誤
+
+回傳顶层恒 `{"status": "success", "date": "YYYYMMDD", "sections": {...}}`；每節 `{"status": "success", "data": ..., "note": null}`，单節失敗／超時 `{"status": "error", "error": ...}`（不拖垮整體），未發布 `{"status": "success", "data": null, "note": "not_yet_published"}`（不算錯誤）。
