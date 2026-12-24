@@ -143,6 +143,7 @@ def test_tools_register_three_names():
         "portfolio_price_alert_add",
         "portfolio_price_alert_remove",
         "portfolio_price_alert_list",
+        "price_alert_check",  # P2 Task 4：同模組加掛 one-shot 掃描工具
     }
 
 

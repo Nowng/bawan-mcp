@@ -1411,6 +1411,8 @@ _EXPECTED_TOOL_NAMES = {
     "portfolio_price_alert_add",
     "portfolio_price_alert_remove",
     "portfolio_price_alert_list",
+    # P2 roadmap Task 4 — one-shot price-alert scan (same module).
+    "price_alert_check",
 }
 
 _READ_ONLY_NAMES = {

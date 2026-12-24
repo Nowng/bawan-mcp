@@ -1,6 +1,6 @@
 # bawan MCP 工具界面手冊
 
-bawan 是台股股市 MCP 伺服器，提供 **276 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
+bawan 是台股股市 MCP 伺服器，提供 **277 支**工具，涵蓋行情、財報、籌碼、期權、ESG、選股、技術分析、總經資料、投資組合、回測、因子分析、排程與法人預估共識。本文件是**唯一的工具界面手冊**：每支工具的分類、參數與型別以本文件為準。
 
 ## 如何使用本文件
 
@@ -40,7 +40,7 @@ bawan 是台股股市 MCP 伺服器，提供 **276 支**工具，涵蓋行情、
 | 8 | ETF、權證與證券商 | 19 | ETF 淨值申購、權證、證券商業務、金融債券 |
 | 9 | 期貨與選擇權 | 22 | 期權每日行情、法人期權動向、未平倉、PCR、Delta、保證金、IV/Greeks、組合損益 |
 | 10 | 選股與技術分析 | 16 | 選股器（看多/看空/自訂）、MACD、RSI、支撐壓力、K 線型態偵測 `technical_detect_patterns`、TA-Lib 指標引擎（選裝 extra）、多時間框架聚合 `technical_resample` |
-| 11 | 投資組合管理 | 30 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度）、價格警示規則管理 `portfolio_price_alert_*` |
+| 11 | 投資組合管理 | 31 | `portfolio_` 前綴：持倉、損益、再平衡、組合優化 `portfolio_optimize`（選裝 extra）、風險持久化（快照/警報歷史/確認）、風險指標（Historical VaR、Beta 暴露度）、價格警示規則管理 `portfolio_price_alert_*`、一次性掃描 `price_alert_check` |
 | 12 | 回測引擎 | 15 | `backtesting_` 前綴：策略回測與績效、HTML 圖表報告 `backtesting_generate_report`、信號表匯出 `backtesting_export_signals`、選股×回測橋接 `backtesting_from_screener` |
 | 13 | 研究報告（選裝） | 3 | `research_` 前綴：新聞與研究報告 |
 | 14 | 總經資料（twei 合併快取） | 15 | 7 官方來源本地 SQLite 快取：景氣燈號、進出口、物價、貨幣信用、利率匯率、估值情緒 |
@@ -143,7 +143,7 @@ ETF 淨申購與折溢價（規模排序）
 
 ---
 
-# 工具型錄（276 支，依分類）
+# 工具型錄（277 支，依分類）
 
 ## 1. 指數與市場總覽（15 支）
 
@@ -1918,6 +1918,16 @@ Full detail for a single trade by ID, including the side-aware `pnl_pct` (only p
 - `enabled_only`（bool，預設 false）：true 只列 enabled 的規則
 
 回傳 `{"status": "success", "rules": [{id, symbol, condition_type, threshold, enabled, note, created_at, updated_at}, ...]}`。
+
+### price_alert_check
+
+一次性掃描所有 enabled 價格警示規則（**pull-based：僅在呼叫時評估，無主動推播**）。
+每條規則依 `condition_type` 取現價／涨跌幅／成交量評估；命中寫入風險警報歷史
+（`portfolio_risk_alerts_list` 可查，alert_type="price_alert"）。
+
+無參數。回傳 `{"status": "success", "rules_checked": N, "hits": M, "results": [...], "notes": ["pull-based：僅在呼叫時評估，無主動推播"]}`；單檔評估失敗（停牌/無報價）記 skip 不中斷。
+亦可經排程被動觸發：`scheduler_add_job` 註冊 `price_alert_scan` 工作（cron）即為 push 通道；
+universe＝所有 enabled 規則（偏離設計稿處，使用者已核准）。
 
 ### portfolio_remove_position
 

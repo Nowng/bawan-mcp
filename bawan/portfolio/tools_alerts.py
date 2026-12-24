@@ -4,15 +4,17 @@ Own `_engine` seam with `configure`/`reset` so the three rule-management
 tools register without touching `tools.py`'s wiring, mirroring the
 `tools_risk.py` pattern. Honesty boundary: these rules are pull-based —
 there is no proactive push; evaluating them requires `price_alert_check`
-(one-shot) or a scheduled scan job (see Task 4).
+(one-shot) or a scheduled scan job (Task 4: `alerts.price_alert_scan_sync`).
 """
 
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import Engine
 from sqlalchemy.orm import sessionmaker
 
 from bawan.platform.db import ensure_schema, session_scope
+from bawan.portfolio import alerts
 from bawan.portfolio.data import (
     METADATA,
     add_price_alert_rule,
@@ -35,10 +37,17 @@ _WRITE_ANNOTATIONS = {
 }
 
 
-def configure(engine: Engine) -> None:
+def configure(
+    engine: Engine,
+    *,
+    quote_fetcher: Callable[[str], Awaitable[dict | None]] | None = None,
+    price_adapter: Any = None,
+) -> None:
+    """Configure the rule-tool seam and forward the scan seams to `alerts`."""
     global _engine, _session_factory
     _engine = engine
     _session_factory = sessionmaker(bind=engine)
+    alerts.configure(engine, quote_fetcher=quote_fetcher, price_adapter=price_adapter)
 
 
 def reset() -> None:
@@ -47,6 +56,7 @@ def reset() -> None:
     _engine = None
     _session_factory = None
     _schema_ready = False
+    alerts.reset()
 
 
 def _require_session_factory():
@@ -140,8 +150,38 @@ def portfolio_price_alert_list(enabled_only: bool = False) -> dict[str, Any]:
         return {"status": "error", "error": str(exc)}
 
 
+async def price_alert_check() -> dict[str, Any]:
+    """價格警示 one-shot 掃描（pull-based：呼叫時才評估，無主動推播）。
+
+    評估所有 enabled 規則（五類 condition_type），命中寫入 pf_risk_alerts
+    （alert_type="price_alert"，同日重掃 dedup）。停牌／無報價的規則記進
+    skipped 不計為命中。
+
+    Returns:
+        {"status": "success", "rules_checked": int, "triggers": [...],
+        "skipped": [...], "evaluated_at": ISO, "notes": [...]};
+        失败：{"status": "error", "error": "..."}。
+
+    Example:
+        price_alert_check()  # 回傳本次掃描摘要與命中清單
+    """
+    _ensure_schema_once()  # seam check raises before the error-dict wrapper
+    try:
+        result = await alerts.scan_all()
+        return {
+            "status": "success",
+            "rules_checked": result["rules_checked"],
+            "triggers": result["triggers"],
+            "skipped": result["skipped"],
+            "evaluated_at": result["evaluated_at"],
+            "notes": ["pull-based：僅在呼叫時評估，無主動推播"],
+        }
+    except Exception as exc:  # noqa: BLE001 — any failure becomes {"status":"error"}
+        return {"status": "error", "error": str(exc)}
+
+
 def register(registrar: "ToolRegistrar") -> None:
-    """Register the three price-alert rule tools on `registrar`."""
+    """Register the price-alert rule tools + one-shot check on `registrar`."""
     registrar.tool(name=portfolio_price_alert_add.__name__, annotations=_WRITE_ANNOTATIONS)(
         portfolio_price_alert_add
     )
@@ -150,4 +190,7 @@ def register(registrar: "ToolRegistrar") -> None:
     )
     registrar.tool(name=portfolio_price_alert_list.__name__, annotations=_READ_ANNOTATIONS)(
         portfolio_price_alert_list
+    )
+    registrar.tool(name=price_alert_check.__name__, annotations=_READ_ANNOTATIONS)(
+        price_alert_check
     )

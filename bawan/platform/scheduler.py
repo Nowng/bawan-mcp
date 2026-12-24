@@ -204,3 +204,20 @@ class SchedulerService:
             "last_error": rec.last_error,
             "run_count": rec.run_count,
         }
+
+
+# -- 行程內單例（P2 roadmap Task 4） ------------------------------------------
+
+_scheduler_service: SchedulerService | None = None
+
+
+def get_scheduler_service() -> SchedulerService:
+    """回傳行程內共用的 SchedulerService 單例（lazy 建立）。
+
+    MCP 工具層與 domain wiring 共享同一實例，避免每個 caller 各建一個
+    BackgroundScheduler。測試可 monkeypatch ``_scheduler_service`` 重設。
+    """
+    global _scheduler_service
+    if _scheduler_service is None:
+        _scheduler_service = SchedulerService()
+    return _scheduler_service
