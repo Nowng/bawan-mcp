@@ -75,3 +75,11 @@
   4. coverage 初回 covered=0 → facts 以 repoRoot=bawan-mcp 掃描致 paths `bawan/…` 與 citations `bawan-mcp/bawan/…` 字首不一致 → 以 repoRoot=/…/works/stock 重掃（7202 facts）後覆蓋恢復。
   5. specs 存於 `specs/{requirements,design,impl,tests,_meta}/*.md`（YAML frontmatter）而非 specs.json → coverage/drift 計算需自 frontmatter 解析 sources。
   6. commit 遺失 ×2（Task 1 首輪、Task 4「99e3909」）：session 中斷致 work 未落 git → 教訓：**每個 _task 結束必須 `git log` 驗證 commit 存在**，重做前先看 git status。
+## Store 對齊修復（2026-12-25，P2 收尾後、入庫前）
+
+- 背景: spec store 自 `stock/.wagui/stores/bawan` 移入 repo 內 `.wagui/stores/bawan/`（specs 入庫、facts 忽略）。P1/P2 演化與文件轉換使既有 2026-12-15 mining 節點之 citation 行號相對於現行程式漂移；入庫前執行完整對齊檢查。
+- 方法: 以 `verifyCandidates(nodes, sourceRoot=stock)`＋`checkDrift` 逐項比對全部 791 nodes；漂移項分類（docRecompute 27／movedReanchor 186／changedReanchor 219／changedExact 42／noDrift 7），以 git 歷史比對（mining commits: 2c6d7d0/317cac8/dab975a/a0738fe/d84bc22 等）重錨行號＋digest；7 項無法自動matcher者手動比對歷史內容後錨定。
+- 結果: **282 nodes updated、481 citations 重錨、0 problems**；複驗 `verify` 791/791 nodes、**0 failed citations**；EARS 本文不變（僅 sources 行號/digest＋note）。
+- 殘留判讀: `checkDrift` 仍報 175 項（missing 74／changed 101）——皆粒度假陽性：citation 為合法子範圍引用、digest 與現行檔匹配（verify 全過），drift 僅比整函式 fact digest。
+- 工具注意: `wg_reverse_report` 之 passRate 0.64 為假象——MCP server `openStore(root)` 不傳 sourceRoot，`bawan-mcp/…` citation 路徑解析錯誤；正確基準＝node 腳本 `verifyCandidates(nodes, stock/)`＝0 failures。sourceRoot 未持久化於 store。
+- 舊副本 `stock/.wagui/stores/bawan` 已刪除（其他專案 maverick/twsemcp store 不受影響）。

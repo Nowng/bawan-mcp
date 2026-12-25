@@ -9,4 +9,5 @@ macro.db
 macro.db-journal
 bawan.db
 bawan.db-journal
-.wagui/
+# wagui spec store：specs（規格節點＋audit log）入庫；僅忽略衍生性 facts
+.wagui/stores/*/facts/

@@ -240,7 +240,7 @@ P1 平臺骨架 → P2 市場資料/籌碼/衍生性 → P3 平臺擴充（工�
 - `../bawan/*-porting-contract.md` — 各階段移植契約（等價性定義）
 - `../bawan/*-ledger.md` — 決策 ledger（裁示、偏離、closeout）
 - `../bawan/*-verification-report.md` — 驗證報告
-- spec store：工作區 `stock/.wagui/stores/bawan`（規格節點＋引用 digest＋audit log）
+- spec store：repo 內 `.wagui/stores/bawan/`（規格節點＋引用 digest＋audit log；引用路徑以 repo 上層目錄 `stock/` 為根，故帶 `bawan-mcp/` 前綴）
 
 ### 本機重現驗證
 

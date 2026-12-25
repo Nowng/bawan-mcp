@@ -64,4 +64,4 @@ wagui store open .wagui/stores/bawan
 
 1. **路徑引用**: 設計檔案中的路徑已更新為相對於 `docs/design/` 目錄
 2. **Spec 引用**: Spec 檔案中的 `path` 欄位使用 `bawan-mcp/` 字首（相對於 stock/ 目錄）
-3. **Git 管理**: `.wagui/` 目錄已加入 `.gitignore`（如需版本控制請調整）
+3. **Git 管理**: spec store `.wagui/stores/bawan/specs/`（規格節點＋audit log）已入庫版控；衍生性 facts（`.wagui/stores/*/facts/`）加入 `.gitignore`
